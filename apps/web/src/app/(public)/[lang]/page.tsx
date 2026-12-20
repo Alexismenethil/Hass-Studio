@@ -2,17 +2,35 @@ import Link from "next/link";
 import { pageMetadata } from "@/lib/server/metadata";
 import { getContent } from "@/lib/server/content";
 import { shapesOf } from "@/lib/server/shape";
-import { text, copy, isVideo, pad, workCover, workMedia, type Locale, type Work } from "@/lib/content";
+import {
+  cloudinaryUrl,
+  copy,
+  isCloudinary,
+  isVideo,
+  pad,
+  text,
+  workCover,
+  workMedia,
+  type Locale,
+  type Work,
+} from "@/lib/content";
+import { imageSource } from "@/lib/media";
 import { Arrow } from "@/components/icon";
 import { Media } from "@/components/media";
 import { Words } from "@/components/text";
-import { HeroFlight, type FlightCard } from "@/components/hero-flight";
+import { HeroLumen, type LumenTile } from "@/components/hero-lumen";
 import { WorkChapters, type Chapter } from "@/components/work-chapters";
 
 const stillsOf = (w: Work) =>
   Array.from(new Set([w.cover, ...w.gallery].filter((m) => m && !isVideo(m))));
 
-/** The journey: a flight through the work, the work itself, the studio behind it. */
+/** A picture cut to the size of its place on the bubble's sheet, top kept. */
+const tileSource = (src: string, tall: boolean) => {
+  const [w, h] = tall ? [204, 446] : [512, 320];
+  return isCloudinary(src) ? cloudinaryUrl(src, `c_fill,g_north,w_${w},h_${h},q_auto:good,f_auto`) : imageSource(src, w, h);
+};
+
+/** The journey: a bubble papered with the work, the work itself, the person behind it. */
 export default async function Home({ params }: { params: Promise<{ lang: Locale }> }) {
   const { lang } = await params;
   const { settings: s, works, categories } = await getContent();
@@ -25,34 +43,28 @@ export default async function Home({ params }: { params: Promise<{ lang: Locale 
     return c ? text(c.title, lang) : "";
   };
 
-  // Every picture of the work, project after project, a phone every third card.
-  const queues = shown.map((w) => {
-    const stills = stillsOf(w);
-    return {
-      w,
-      wide: stills.filter((m) => shapes.get(m) !== "tall"),
-      tall: stills.filter((m) => shapes.get(m) === "tall"),
-    };
-  });
-  const cards: FlightCard[] = [];
-  for (let round = 0; cards.length < 18 && queues.some((q) => q.wide.length || q.tall.length); round++)
-    for (const q of queues) {
-      if (cards.length >= 18) break;
-      const wantTall = (cards.length + 1) % 3 === 0;
-      const from = (wantTall ? q.tall : q.wide).length ? (wantTall ? q.tall : q.wide) : wantTall ? q.wide : q.tall;
-      const src = from.shift();
-      if (!src) continue;
-      cards.push({
-        src,
-        tall: shapes.get(src) === "tall",
-        title: q.w.title,
-        label: service(q.w),
-        href: "/" + lang + "/work/" + q.w.slug,
-      });
-    }
+  // The bubble is papered with every project in turn: pages first, then phones.
+  const deal = (pick: (src: string) => boolean, limit: number) => {
+    const queues = shown.map((w) => stillsOf(w).filter(pick));
+    const out: string[] = [];
+    while (out.length < limit && queues.some((q) => q.length))
+      for (const q of queues) {
+        const src = q.shift();
+        if (src && out.length < limit) out.push(src);
+      }
+    return out;
+  };
+  const tiles: LumenTile[] = [
+    ...deal((m) => shapes.get(m) !== "tall", 20).map((src) => ({ src: tileSource(src, false), tall: false })),
+    ...deal((m) => shapes.get(m) === "tall", 10).map((src) => ({ src: tileSource(src, true), tall: true })),
+  ];
 
+  // Beside the laptop: a phone for its phone screens, or a tablet for a game
+  // that only has wide ones.
   const chapters: Chapter[] = shown.map((w) => {
     const stills = stillsOf(w);
+    const phone = stills.find((m) => shapes.get(m) === "tall");
+    const tablet = !phone && w.kind === "mobile" ? stills.filter((m) => shapes.get(m) !== "tall")[1] : "";
     return {
       slug: w.slug,
       title: w.title,
@@ -60,18 +72,15 @@ export default async function Home({ params }: { params: Promise<{ lang: Locale 
       year: w.year,
       description: text(w.description, lang),
       screen: workMedia(w)[0] || workCover(w),
-      phone: stills.find((m) => shapes.get(m) === "tall") || "",
+      phone: phone || tablet || "",
+      phoneWide: !phone && !!tablet,
       aura: workCover(w),
     };
   });
 
   return (
     <main id="main">
-      <HeroFlight
-        cards={cards}
-        title={text(s.heroTitle, lang)}
-        locale={lang}
-      />
+      <HeroLumen tiles={tiles} title={text(s.heroTitle, lang)} locale={lang} />
 
       {chapters.length > 0 && (
         <WorkChapters items={chapters} heading={text(s.workTitle, lang)} locale={lang} />
@@ -89,7 +98,11 @@ export default async function Home({ params }: { params: Promise<{ lang: Locale 
           </div>
           <figure className="note-figure" data-arch>
             <div className="note-drift" data-parallax>
-              <Media src={s.detailImage || s.studioImage} sizes="(max-width: 859px) 80vw, 34vw" alt="" />
+              <Media
+                src={s.portrait || s.detailImage || s.studioImage}
+                sizes="(max-width: 859px) 80vw, 34vw"
+                alt={s.portrait ? s.name : ""}
+              />
             </div>
           </figure>
         </div>

@@ -23,6 +23,8 @@ export type Chapter = {
   description: string;
   screen: string;
   phone: string;
+  /** The device beside the laptop is a tablet held sideways (a game, say). */
+  phoneWide?: boolean;
   aura: string;
 };
 
@@ -169,11 +171,11 @@ export function WorkChapters({
                     </OpeningLaptop>
                   </div>
                   {item.phone && (
-                    <div className="ch-phone" aria-hidden="true">
+                    <div className={"ch-phone" + (item.phoneWide ? " is-wide" : "")} aria-hidden="true">
                       <span className="ch-phone-body">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
-                          src={sizedSource(item.phone, 440)}
+                          src={sizedSource(item.phone, item.phoneWide ? 760 : 440)}
                           alt=""
                           decoding="async"
                         />

@@ -19,8 +19,7 @@ export function SiteNav({
     header = useRef<HTMLElement>(null),
     dialog = useRef<HTMLDialogElement>(null),
     [dark, setDark] = useState(false),
-    [hidden, setHidden] = useState(false),
-    [scrolled, setScrolled] = useState(false);
+    [hidden, setHidden] = useState(false);
   const other = locale === "en" ? "es" : "en";
   useEffect(() => {
     document.documentElement.lang = locale;
@@ -48,7 +47,6 @@ export function SiteNav({
       let scene: HTMLElement | null = null;
       for (const zone of zones) if (line >= zone.top && line < zone.bottom) scene = zone.el;
       setDark(scene?.dataset.header === "dark");
-      setScrolled(y > 40);
       if (y > 220 && y > last + 4) setHidden(true);
       else if (y < last - 4 || y <= 220) setHidden(false);
       last = y;
@@ -87,63 +85,48 @@ export function SiteNav({
       </a>
       <header
         ref={header}
-        className={
-          "site-header" +
-          (dark ? " on-dark" : " on-light") +
-          (scrolled ? " is-scrolled" : "") +
-          (hidden ? " is-hidden" : "")
-        }
+        className={"site-header" + (dark ? " on-dark" : " on-light") + (hidden ? " is-hidden" : "")}
       >
-        <Link
-          className="wordmark"
-          href={"/" + locale}
-          aria-label={settings.brand + " " + t.home}
-        >
-          {settings.logo ? (
-            <Image src={settings.logo} {...loaderFor(settings.logo)} width={110} height={46} alt={settings.brand} />
-          ) : (
-            <>
-              <span>HASS</span>
-              <small>STUDIO</small>
-            </>
-          )}
-        </Link>
-        <nav className="desktop-nav" aria-label="Main">
-          {links.map(([k, href]) => (
-            <Link
-              key={k}
-              className={path.startsWith(href) ? "active" : ""}
-              href={href}
-            >
-              {t[k]}
-            </Link>
-          ))}
-        </nav>
+        <div className="nav-pill">
+          <Link className="wordmark" href={"/" + locale} aria-label={settings.brand + " " + t.home}>
+            {settings.logo ? (
+              <Image src={settings.logo} {...loaderFor(settings.logo)} width={110} height={46} alt={settings.brand} />
+            ) : (
+              <>
+                <span className="pearl" aria-hidden="true" />
+                <b>HASS</b>
+                <small>STUDIO</small>
+              </>
+            )}
+          </Link>
+          <nav className="desktop-nav" aria-label="Main">
+            {links.slice(0, 3).map(([k, href]) => (
+              <Link key={k} className={path.startsWith(href) ? "active" : ""} href={href}>
+                {t[k]}
+              </Link>
+            ))}
+          </nav>
+          <button className="menu-button" aria-label={t.menu} onClick={() => dialog.current?.showModal()}>
+            <span />
+            <span />
+          </button>
+        </div>
         <div className="header-right">
           <Link
-            className="language-switch"
-            href={
-              path.replace(/^\/(en|es)/, "/" + other) +
-              (search.size ? "?" + search.toString() : "")
-            }
+            className="language-switch header-lang"
+            href={path.replace(/^\/(en|es)/, "/" + other) + (search.size ? "?" + search.toString() : "")}
             aria-label={other === "es" ? "Cambiar a español" : "Switch to English"}
           >
             <span className={locale === "en" ? "current" : ""}>EN</span>
             <i>/</i>
             <span className={locale === "es" ? "current" : ""}>ES</span>
           </Link>
-          <Link className="nav-cta" href={"/" + locale + "/contact"} data-magnetic="0.25">
+          <Link className="nav-cta" href={"/" + locale + "/contact"}>
             <span>{t.talk}</span>
-            <Arrow diagonal />
+            <i>
+              <Arrow diagonal />
+            </i>
           </Link>
-          <button
-            className="menu-button"
-            aria-label={t.menu}
-            onClick={() => dialog.current?.showModal()}
-          >
-            <span />
-            <span />
-          </button>
         </div>
       </header>
       <dialog ref={dialog} className="mobile-menu">

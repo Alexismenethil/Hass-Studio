@@ -5,7 +5,7 @@
     "email": "alexishr005@gmail.com",
     "whatsapp": "+51 917 785 052",
     "logo": "",
-    "portrait": "",
+    "portrait": "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742934/byhass-alexis-retrato.png",
     "heroImage": "/images/coast.webp",
     "detailImage": "/images/olive.webp",
     "studioImage": "/images/courtyard.webp",
@@ -153,9 +153,9 @@
       "title": "Golden Pearl",
       "category_id": "websites",
       "year": 2026,
-      "cover": "https://res.cloudinary.com/dcifl4uyj/image/upload/v1791562225/hass-golden-pearl-web-01.jpg",
-      "video": "https://res.cloudinary.com/dcifl4uyj/video/upload/v1791562224/hass-golden-pearl-recorrido.mp4",
-      "url": "https://golden-pearl.onrender.com",
+      "cover": "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742866/byhass-golden-pearl-web-01.jpg",
+      "video": "https://res.cloudinary.com/dcifl4uyj/video/upload/v1797742879/byhass-golden-pearl-recorrido.mp4",
+      "url": "https://goldenpearlcleaningservices.com",
       "description": {
         "es": "Sitio bilingüe y panel propio para una empresa de limpieza residencial: fotografía cálida, servicios contados como capítulos y una cotización guiada en pocos pasos.",
         "en": "A bilingual website and in-house panel for a residential cleaning company: warm photography, services told as chapters and a guided quote in a few steps."
@@ -175,16 +175,17 @@
         "Content panel"
       ],
       "gallery": [
-        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1791562225/hass-golden-pearl-web-01.jpg",
-        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1791562226/hass-golden-pearl-web-02.jpg",
-        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1791562227/hass-golden-pearl-web-03.jpg",
-        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1791562227/hass-golden-pearl-web-04.jpg",
-        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1791562228/hass-golden-pearl-web-05.jpg",
-        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1791562229/hass-golden-pearl-web-06.jpg",
-        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1791562230/hass-golden-pearl-web-07.jpg",
-        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1791562231/hass-golden-pearl-web-08.jpg",
-        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1791562222/hass-golden-pearl-movil-01.jpg",
-        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1791562223/hass-golden-pearl-movil-02.jpg"
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742866/byhass-golden-pearl-web-01.jpg",
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742867/byhass-golden-pearl-web-02.jpg",
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742868/byhass-golden-pearl-web-03.jpg",
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742869/byhass-golden-pearl-web-04.jpg",
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742870/byhass-golden-pearl-web-05.jpg",
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742871/byhass-golden-pearl-web-06.jpg",
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742872/byhass-golden-pearl-web-07.jpg",
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742874/byhass-golden-pearl-movil-01.jpg",
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742875/byhass-golden-pearl-movil-02.jpg",
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742875/byhass-golden-pearl-movil-03.jpg",
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742877/byhass-golden-pearl-movil-04.jpg"
       ],
       "featured": true,
       "published": true,
@@ -193,13 +194,200 @@
       "sort_order": 0
     },
     {
+      "id": "4b92ae1c-5109-4566-9adc-68a2351fee46",
+      "slug": "edukids",
+      "title": "EduKids",
+      "category_id": "mobile",
+      "year": 2026,
+      "cover": "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742925/byhass-edukids-juego-01.jpg",
+      "video": "https://res.cloudinary.com/dcifl4uyj/video/upload/v1797742932/byhass-edukids-recorrido.mp4",
+      "url": "",
+      "description": {
+        "es": "Un videojuego educativo para tablets que recorre la Sierra, la Selva y la Costa del Perú: matemática, comunicación y ciencia para 6.° de primaria, 100 % sin internet en el aula.",
+        "en": "An educational game for tablets that travels through Peru's highlands, rainforest and coast: maths, language and science for 6th grade, fully offline in the classroom."
+      },
+      "challenge": {
+        "es": "Que repasar se sintiera como jugar, en aulas donde no siempre hay internet, y que el docente pudiera seguir el avance de cada niño.",
+        "en": "Make revision feel like play, in classrooms that don't always have internet, and let the teacher follow each child's progress."
+      },
+      "approach": {
+        "es": "Hecho en Godot, con Kuntur el cóndor y el zorro Atoq como guías, figuritas coleccionables y un mapa que se abre región por región; un panel docente sigue el progreso. La versión 0.10.0 estrena «El quipu de los saberes».",
+        "en": "Built in Godot, with Kuntur the condor and Atoq the fox as guides, collectible stickers and a map that opens region by region; a teacher panel follows progress. Version 0.10.0 introduces “El quipu de los saberes”."
+      },
+      "services": [
+        "Game design",
+        "UI/UX",
+        "Godot development",
+        "Offline-first"
+      ],
+      "gallery": [
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742925/byhass-edukids-juego-01.jpg",
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742930/byhass-edukids-juego-06.jpg",
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742926/byhass-edukids-juego-02.jpg",
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742927/byhass-edukids-juego-03.jpg",
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742928/byhass-edukids-juego-04.jpg",
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742929/byhass-edukids-juego-05.jpg"
+      ],
+      "featured": true,
+      "published": true,
+      "concept": false,
+      "kind": "mobile",
+      "sort_order": 1
+    },
+    {
+      "id": "d7ec67b8-7d9f-4a1c-b942-5a8a3b7736d0",
+      "slug": "sabor-a-retablo",
+      "title": "Sabor a Retablo",
+      "category_id": "websites",
+      "year": 2026,
+      "cover": "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742902/byhass-sabor-a-retablo-web-03.jpg",
+      "video": "https://res.cloudinary.com/dcifl4uyj/video/upload/v1797742909/byhass-sabor-a-retablo-recorrido.mp4",
+      "url": "https://saboraretablo.com",
+      "description": {
+        "es": "Web y sistema de pedidos para una cafetería de Ayacucho: un retablo que se abre al deslizar, la carta con delivery y, por dentro, salón, cocina y caja conectados.",
+        "en": "A website and ordering system for a café in Ayacucho: a retablo that opens as you scroll, a menu with delivery and, behind it, floor, kitchen and till connected."
+      },
+      "challenge": {
+        "es": "Una cafetería con alma ayacuchana —café, crepes y helados— que quería que su web se sintiera como entrar al local, y recibir pedidos sin perder ninguno en la hora punta.",
+        "en": "A café with an Ayacucho soul — coffee, crêpes and ice cream — that wanted its website to feel like walking in, and to take orders without losing one at rush hour."
+      },
+      "approach": {
+        "es": "Dirección de arte inspirada en los retablos ayacuchanos: unas puertas pintadas que se abren con el scroll y dejan ver la carta. Delivery y recojo en el local, y por detrás pedidos que llegan al instante a cocina y caja.",
+        "en": "Art direction drawn from Ayacucho's retablos: painted doors that open with the scroll to reveal the menu. Delivery and pick-up, and behind it orders that reach the kitchen and the till instantly."
+      },
+      "services": [
+        "Art direction",
+        "Web design",
+        "Online ordering",
+        "Development"
+      ],
+      "gallery": [
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742900/byhass-sabor-a-retablo-web-01.jpg",
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742901/byhass-sabor-a-retablo-web-02.jpg",
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742902/byhass-sabor-a-retablo-web-03.jpg",
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742902/byhass-sabor-a-retablo-web-04.jpg",
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742903/byhass-sabor-a-retablo-web-05.jpg",
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742904/byhass-sabor-a-retablo-web-06.jpg",
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742905/byhass-sabor-a-retablo-movil-01.jpg",
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742906/byhass-sabor-a-retablo-movil-02.jpg",
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742907/byhass-sabor-a-retablo-movil-03.jpg",
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742907/byhass-sabor-a-retablo-movil-04.jpg",
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742908/byhass-sabor-a-retablo-movil-05.jpg"
+      ],
+      "featured": true,
+      "published": true,
+      "concept": false,
+      "kind": "website",
+      "sort_order": 2
+    },
+    {
+      "id": "566471fc-ee4a-4957-8246-084c83f4eb1d",
+      "slug": "subeya",
+      "title": "SubeYA",
+      "category_id": "mobile",
+      "year": 2026,
+      "cover": "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742891/byhass-subeya-web-01.jpg",
+      "video": "https://res.cloudinary.com/dcifl4uyj/video/upload/v1797742899/byhass-subeya-recorrido.mp4",
+      "url": "https://subeya.site",
+      "description": {
+        "es": "Una app para descubrir los lugares y negocios de Ayacucho y moverse por la ciudad: rutas en el mapa, reels, turismo y una web donde cada negocio publica el suyo.",
+        "en": "An app to discover the places and businesses of Ayacucho and move around the city: routes on the map, reels, tourism and a website where every business publishes its own."
+      },
+      "challenge": {
+        "es": "Reunir en una sola app lo que una ciudad recomienda de boca en boca —dónde comer, qué visitar, qué combi tomar— y que los negocios locales aparecieran sin intermediarios.",
+        "en": "Bring into one app what a city recommends by word of mouth — where to eat, what to see, which bus to take — and let local businesses appear without middlemen."
+      },
+      "approach": {
+        "es": "App nativa para Android, con iOS en camino; una API en tiempo real con mapas y rutas; y una web pública donde cada negocio sube sus fotos, con un panel de aprobación detrás.",
+        "en": "A native Android app, with iOS on the way; a real-time API with maps and routes; and a public website where each business uploads its photos, with an approvals panel behind it."
+      },
+      "services": [
+        "Product design",
+        "Mobile app",
+        "Web platform",
+        "Maps & routes"
+      ],
+      "gallery": [
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742891/byhass-subeya-web-01.jpg",
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1791562231/hass-subeya-app-01.jpg",
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742892/byhass-subeya-web-02.jpg",
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742893/byhass-subeya-web-03.jpg",
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742894/byhass-subeya-web-04.jpg",
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1791562232/hass-subeya-app-02.jpg",
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1791562232/hass-subeya-app-03.jpg",
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1791562233/hass-subeya-app-04.jpg",
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1791562234/hass-subeya-app-05.jpg",
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1791562234/hass-subeya-app-06.jpg",
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742895/byhass-subeya-movil-01.jpg",
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742896/byhass-subeya-movil-02.jpg",
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742897/byhass-subeya-movil-03.jpg",
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742898/byhass-subeya-movil-04.jpg"
+      ],
+      "featured": true,
+      "published": true,
+      "concept": false,
+      "kind": "mobile",
+      "sort_order": 3
+    },
+    {
+      "id": "072d12b4-1c38-4521-9962-0852deecf5fa",
+      "slug": "venddy",
+      "title": "Venddy",
+      "category_id": "systems",
+      "year": 2026,
+      "cover": "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742911/byhass-venddy-web-01.jpg",
+      "video": "https://res.cloudinary.com/dcifl4uyj/video/upload/v1797742923/byhass-venddy-app.mp4",
+      "url": "https://venddy.store",
+      "description": {
+        "es": "Una plataforma para negocios de comida: carta por QR, pedidos que llegan al instante a cocina, caja, inventario y reportes, con un asistente que responde sobre tus ventas.",
+        "en": "A platform for food businesses: a QR menu, orders that reach the kitchen instantly, till, inventory and reports, with an assistant that answers questions about your sales."
+      },
+      "challenge": {
+        "es": "En la hora punta, el pedido viaja en papel: se pierde, se repite o llega tarde a cocina. Y al cerrar el día nadie sabe bien qué se vendió.",
+        "en": "At rush hour, orders travel on paper: they get lost, repeated or reach the kitchen late. And at closing time nobody quite knows what was sold."
+      },
+      "approach": {
+        "es": "Un monolito modular con Clean Architecture, un subdominio para cada negocio y tiempo real por estación. Cobros mixtos, inventario y reportes; una IA que arma la carta a partir de una descripción y lee los reportes contigo.",
+        "en": "A modular monolith with Clean Architecture, a subdomain for every business and real time per station. Split payments, inventory and reports; an AI that builds the menu from a description and reads the reports with you."
+      },
+      "services": [
+        "Product design",
+        "SaaS platform",
+        "Real-time systems",
+        "AI assistant"
+      ],
+      "gallery": [
+        "https://res.cloudinary.com/dcifl4uyj/video/upload/v1797742924/byhass-venddy-recorrido.mp4",
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742914/byhass-venddy-app-01.jpg",
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742914/byhass-venddy-app-02.jpg",
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742915/byhass-venddy-app-03.jpg",
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742916/byhass-venddy-app-04.jpg",
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742917/byhass-venddy-app-05.jpg",
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742911/byhass-venddy-web-01.jpg",
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742912/byhass-venddy-web-02.jpg",
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742913/byhass-venddy-web-03.jpg",
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742918/byhass-venddy-movil-01.jpg",
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742919/byhass-venddy-movil-02.jpg",
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742919/byhass-venddy-movil-03.jpg",
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742920/byhass-venddy-movil-04.jpg",
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742921/byhass-venddy-movil-05.jpg",
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742921/byhass-venddy-movil-06.jpg",
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742922/byhass-venddy-movil-07.jpg"
+      ],
+      "featured": true,
+      "published": true,
+      "concept": false,
+      "kind": "dashboard",
+      "sort_order": 4
+    },
+    {
       "id": "81830a72-ea81-4027-ba22-fe9924e6ab99",
       "slug": "ffc-siding-solutions",
       "title": "FFC Siding Solutions",
       "category_id": "websites",
       "year": 2026,
-      "cover": "https://res.cloudinary.com/dcifl4uyj/image/upload/v1791562216/hass-ffc-siding-web-01.jpg",
-      "video": "https://res.cloudinary.com/dcifl4uyj/video/upload/v1791562215/hass-ffc-siding-recorrido.mp4",
+      "cover": "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742880/byhass-ffc-siding-web-01.jpg",
+      "video": "https://res.cloudinary.com/dcifl4uyj/video/upload/v1797742889/byhass-ffc-siding-recorrido.mp4",
       "url": "https://ffcsidingsolutions.com",
       "description": {
         "es": "Web bilingüe para una empresa familiar de revestimientos en Carolina del Norte: casas reales a pantalla completa, seis servicios contados como capítulos y contacto directo desde el teléfono.",
@@ -220,70 +408,22 @@
         "Performance"
       ],
       "gallery": [
-        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1791562216/hass-ffc-siding-web-01.jpg",
-        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1791562217/hass-ffc-siding-web-02.jpg",
-        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1791562218/hass-ffc-siding-web-03.jpg",
-        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1791562218/hass-ffc-siding-web-04.jpg",
-        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1791562220/hass-ffc-siding-web-05.jpg",
-        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1791562221/hass-ffc-siding-web-06.jpg",
-        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1791562221/hass-ffc-siding-web-07.jpg",
-        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1791562210/hass-ffc-siding-movil-01.jpg",
-        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1791562210/hass-ffc-siding-movil-02.jpg",
-        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1791562212/hass-ffc-siding-movil-03.jpg"
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742880/byhass-ffc-siding-web-01.jpg",
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742881/byhass-ffc-siding-web-02.jpg",
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742882/byhass-ffc-siding-web-03.jpg",
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742882/byhass-ffc-siding-web-04.jpg",
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742884/byhass-ffc-siding-web-05.jpg",
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742885/byhass-ffc-siding-web-06.jpg",
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742886/byhass-ffc-siding-movil-01.jpg",
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742886/byhass-ffc-siding-movil-02.jpg",
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742887/byhass-ffc-siding-movil-03.jpg",
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742888/byhass-ffc-siding-movil-04.jpg"
       ],
       "featured": true,
       "published": true,
       "concept": false,
       "kind": "website",
-      "sort_order": 1
-    },
-    {
-      "id": "566471fc-ee4a-4957-8246-084c83f4eb1d",
-      "slug": "subeya",
-      "title": "SubeYA",
-      "category_id": "mobile",
-      "year": 2026,
-      "cover": "https://res.cloudinary.com/dcifl4uyj/image/upload/v1791562239/hass-subeya-web-01.jpg",
-      "video": "https://res.cloudinary.com/dcifl4uyj/video/upload/v1791562237/hass-subeya-recorrido.mp4",
-      "url": "https://www.subeya.site",
-      "description": {
-        "es": "Una app para descubrir los lugares y negocios de Ayacucho y moverse por la ciudad: rutas en el mapa, reels, turismo y una web donde cada negocio publica el suyo.",
-        "en": "An app to discover the places and businesses of Ayacucho and move around the city: routes on the map, reels, tourism and a website where every business publishes its own."
-      },
-      "challenge": {
-        "es": "Reunir en una sola app lo que una ciudad recomienda de boca en boca —dónde comer, qué visitar, qué combi tomar— y que los negocios locales aparecieran sin intermediarios.",
-        "en": "Bring into one app what a city recommends by word of mouth — where to eat, what to see, which bus to take — and let local businesses appear without middlemen."
-      },
-      "approach": {
-        "es": "App nativa para Android, con iOS en camino; una API en tiempo real con mapas y rutas; y una web pública donde cada negocio sube sus fotos, con un panel de aprobación detrás.",
-        "en": "A native Android app, with iOS on the way; a real-time API with maps and routes; and a public website where each business uploads its photos, with an approvals panel behind it."
-      },
-      "services": [
-        "Product design",
-        "Mobile app",
-        "Web platform",
-        "Maps & routes"
-      ],
-      "gallery": [
-        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1791562231/hass-subeya-app-01.jpg",
-        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1791562232/hass-subeya-app-02.jpg",
-        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1791562232/hass-subeya-app-03.jpg",
-        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1791562233/hass-subeya-app-04.jpg",
-        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1791562234/hass-subeya-app-05.jpg",
-        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1791562234/hass-subeya-app-06.jpg",
-        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1791562239/hass-subeya-web-01.jpg",
-        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1791562239/hass-subeya-web-02.jpg",
-        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1791562240/hass-subeya-web-03.jpg",
-        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1791562241/hass-subeya-web-04.jpg",
-        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1791562241/hass-subeya-web-05.jpg",
-        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1791562235/hass-subeya-movil-01.jpg",
-        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1791562236/hass-subeya-movil-02.jpg"
-      ],
-      "featured": true,
-      "published": true,
-      "concept": false,
-      "kind": "mobile",
-      "sort_order": 2
+      "sort_order": 5
     }
   ]
 }

@@ -1,0 +1,246 @@
+"use client";
+import { FRAGMENT, MAX_TILES, VERTEX } from "./shader";
+
+export type Tile = { src: string; tall: boolean };
+
+/** Everything the shader needs for one frame. */
+export type Frame = {
+  time: number;
+  intro: number;
+  curve: number;
+  zoom: number;
+  pan: [number, number];
+  card: number;
+  squash: number;
+  aber: number;
+  dive: number;
+  night: number;
+  clear: number;
+  clearShape: [number, number];
+  lens: [number, number, number, number];
+};
+
+/*
+ * The atlas: every picture of the work on one 2048 px sheet, so the whole
+ * opening is one texture and one draw. Website screens sit in the first five
+ * rows; phone screens share the last strip.
+ */
+const SHEET = 2048;
+const WEB = { w: 512, h: 320, cols: 4, rows: 5, top: 0 };
+const TALL = { w: 204, h: 446, cols: 10, rows: 1, top: 1600 };
+const BLEED = 4;
+
+function load(src: string): Promise<HTMLImageElement | null> {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.decoding = "async";
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = src;
+  });
+}
+
+/** Draws an image into a slot as "object-fit: cover", keeping its top. */
+function drawCover(ctx: CanvasRenderingContext2D, img: HTMLImageElement, x: number, y: number, w: number, h: number) {
+  const ir = img.naturalWidth / img.naturalHeight;
+  const sr = w / h;
+  let sw = img.naturalWidth;
+  let sh = img.naturalHeight;
+  let sx = 0;
+  const sy = 0;
+  if (ir > sr) {
+    sw = sh * sr;
+    sx = (img.naturalWidth - sw) / 2;
+  } else sh = sw / sr;
+  ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
+}
+
+export function createLumen(canvas: HTMLCanvasElement) {
+  const gl = canvas.getContext("webgl2", {
+    alpha: false,
+    antialias: false,
+    depth: false,
+    stencil: false,
+    premultipliedAlpha: false,
+    powerPreference: "high-performance",
+  });
+  if (!gl) return null;
+
+  const compile = (type: number, source: string) => {
+    const shader = gl.createShader(type)!;
+    gl.shaderSource(shader, source);
+    gl.compileShader(shader);
+    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+      console.warn(gl.getShaderInfoLog(shader));
+      gl.deleteShader(shader);
+      return null;
+    }
+    return shader;
+  };
+  const vs = compile(gl.VERTEX_SHADER, VERTEX);
+  const fs = compile(gl.FRAGMENT_SHADER, FRAGMENT);
+  if (!vs || !fs) return null;
+  const program = gl.createProgram()!;
+  gl.attachShader(program, vs);
+  gl.attachShader(program, fs);
+  gl.bindAttribLocation(program, 0, "position");
+  gl.linkProgram(program);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+    console.warn(gl.getProgramInfoLog(program));
+    return null;
+  }
+  gl.useProgram(program);
+
+  // One triangle that covers the screen.
+  const vao = gl.createVertexArray();
+  gl.bindVertexArray(vao);
+  const buffer = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+
+  const at = (name: string) => gl.getUniformLocation(program, name);
+  const u = {
+    res: at("uRes"),
+    time: at("uTime"),
+    atlas: at("uAtlas"),
+    atlasPx: at("uAtlasPx"),
+    rect: at("uRect"),
+    webCount: at("uWebCount"),
+    tallCount: at("uTallCount"),
+    lens: at("uLens"),
+    intro: at("uIntro"),
+    curve: at("uCurve"),
+    zoom: at("uZoom"),
+    pan: at("uPan"),
+    card: at("uCard"),
+    squash: at("uSquash"),
+    aber: at("uAber"),
+    dive: at("uDive"),
+    night: at("uNight"),
+    clear: at("uClear"),
+    clearShape: at("uClearShape"),
+  };
+
+  const texture = gl.createTexture();
+  gl.activeTexture(gl.TEXTURE0);
+  gl.bindTexture(gl.TEXTURE_2D, texture);
+  // A pearl sheet until the pictures arrive.
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([236, 231, 224, 255]));
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.uniform1i(u.atlas, 0);
+  gl.uniform2f(u.atlasPx, 1, 1);
+  const rects = new Float32Array(MAX_TILES * 4).fill(0);
+  for (let i = 0; i < MAX_TILES; i++) rects.set([0, 0, 1, 1], i * 4);
+  gl.uniform4fv(u.rect, rects);
+  gl.uniform1i(u.webCount, 1);
+  gl.uniform1i(u.tallCount, 0);
+
+  let lost = false;
+  canvas.addEventListener("webglcontextlost", (e) => {
+    e.preventDefault();
+    lost = true;
+  });
+
+  /** Lays the pictures out on the sheet and uploads it. Resolves with how many made it. */
+  const setTiles = async (tiles: Tile[]) => {
+    const web = tiles.filter((t) => !t.tall).slice(0, WEB.cols * WEB.rows);
+    const tall = tiles.filter((t) => t.tall).slice(0, TALL.cols * TALL.rows);
+    const [webImages, tallImages] = await Promise.all([
+      Promise.all(web.map((t) => load(t.src))),
+      Promise.all(tall.map((t) => load(t.src))),
+    ]);
+    if (lost) return 0;
+    const sheet = document.createElement("canvas");
+    sheet.width = SHEET;
+    sheet.height = SHEET;
+    const ctx = sheet.getContext("2d");
+    if (!ctx) return 0;
+    ctx.fillStyle = "#ece7e0";
+    ctx.fillRect(0, 0, SHEET, SHEET);
+    const list: number[] = [];
+    let webCount = 0;
+    let tallCount = 0;
+    webImages.forEach((img) => {
+      if (!img) return;
+      const i = webCount++;
+      const x = (i % WEB.cols) * WEB.w;
+      const y = WEB.top + Math.floor(i / WEB.cols) * WEB.h;
+      drawCover(ctx, img, x, y, WEB.w, WEB.h);
+      list.push((x + BLEED) / SHEET, (y + BLEED) / SHEET, (WEB.w - BLEED * 2) / SHEET, (WEB.h - BLEED * 2) / SHEET);
+    });
+    tallImages.forEach((img) => {
+      if (!img) return;
+      const i = tallCount++;
+      const x = (i % TALL.cols) * TALL.w;
+      const y = TALL.top + Math.floor(i / TALL.cols) * TALL.h;
+      drawCover(ctx, img, x, y, TALL.w, TALL.h);
+      list.push((x + BLEED) / SHEET, (y + BLEED) / SHEET, (TALL.w - BLEED * 2) / SHEET, (TALL.h - BLEED * 2) / SHEET);
+    });
+    if (!webCount) return 0;
+    gl.bindTexture(gl.TEXTURE_2D, texture);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, sheet);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    const aniso = gl.getExtension("EXT_texture_filter_anisotropic");
+    if (aniso)
+      gl.texParameterf(
+        gl.TEXTURE_2D,
+        aniso.TEXTURE_MAX_ANISOTROPY_EXT,
+        Math.min(8, gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)),
+      );
+    rects.fill(0);
+    rects.set(list.slice(0, MAX_TILES * 4));
+    gl.uniform4fv(u.rect, rects);
+    gl.uniform2f(u.atlasPx, SHEET, SHEET);
+    gl.uniform1i(u.webCount, webCount);
+    gl.uniform1i(u.tallCount, tallCount);
+    return webCount + tallCount;
+  }
+
+  const resize = (width: number, height: number) => {
+    if (canvas.width !== width || canvas.height !== height) {
+      canvas.width = width;
+      canvas.height = height;
+    }
+    gl.viewport(0, 0, width, height);
+    gl.uniform2f(u.res, width, height);
+  }
+
+  const render = (f: Frame) => {
+    if (lost) return;
+    gl.uniform1f(u.time, f.time);
+    gl.uniform1f(u.intro, f.intro);
+    gl.uniform1f(u.curve, f.curve);
+    gl.uniform1f(u.zoom, f.zoom);
+    gl.uniform2f(u.pan, f.pan[0], f.pan[1]);
+    gl.uniform1f(u.card, f.card);
+    gl.uniform1f(u.squash, f.squash);
+    gl.uniform1f(u.aber, f.aber);
+    gl.uniform1f(u.dive, f.dive);
+    gl.uniform1f(u.night, f.night);
+    gl.uniform1f(u.clear, f.clear);
+    gl.uniform2f(u.clearShape, f.clearShape[0], f.clearShape[1]);
+    gl.uniform4f(u.lens, f.lens[0], f.lens[1], f.lens[2], f.lens[3]);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+
+  const dispose = () => {
+    gl.deleteTexture(texture);
+    gl.deleteBuffer(buffer);
+    gl.deleteVertexArray(vao);
+    gl.deleteProgram(program);
+    gl.deleteShader(vs);
+    gl.deleteShader(fs);
+    // The context itself is left alone: the same canvas may be drawn on again
+    // (React mounts twice in development), and the browser frees it with the canvas.
+  };
+
+  return { setTiles, resize, render, dispose };
+}

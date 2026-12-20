@@ -1,0 +1,260 @@
+/*
+ * The opening of the site, drawn in one pass.
+ *
+ * Every pixel looks out from the middle of a bubble whose inside is papered
+ * with the studio's work: website screens, phones, round details and a few
+ * quiet blank cards. The paper bends away towards the edges of the screen
+ * (`curve`), so the work wraps around the title instead of sitting flat behind
+ * it, drifts slowly, and breaks into a prism at its edges (`aber`).
+ *
+ * A glass lens follows the pointer and magnifies what is under it. Scrolling
+ * flies into the bubble (`dive`) and lets the light go down to espresso
+ * (`night`), which is the colour the work is shown on next.
+ *
+ * The scene is evaluated three times, once per colour channel, at slightly
+ * different places: that is the chromatic aberration, and inside the lens the
+ * three places are further apart, which is what makes it read as glass.
+ */
+
+export const MAX_TILES = 40;
+
+export const VERTEX = /* glsl */ `#version 300 es
+in vec2 position;
+void main() {
+  gl_Position = vec4(position, 0.0, 1.0);
+}`;
+
+export const FRAGMENT = /* glsl */ `#version 300 es
+precision highp float;
+out vec4 outColor;
+
+uniform vec2 uRes;
+uniform float uTime;
+uniform sampler2D uAtlas;
+uniform vec2 uAtlasPx;
+uniform vec4 uRect[${MAX_TILES}];
+uniform int uWebCount;
+uniform int uTallCount;
+uniform vec4 uLens;      // xy centre (scene units), z radius, w strength 0..1
+uniform float uIntro;    // 0..1 the bubble opening
+uniform float uCurve;
+uniform float uZoom;
+uniform vec2 uPan;
+uniform float uCard;
+uniform float uSquash;
+uniform float uAber;
+uniform float uDive;
+uniform float uNight;
+uniform float uClear;    // the clearing around the title, as an ellipse radius
+uniform vec2 uClearShape;
+
+const vec3 PEARL = vec3(0.957, 0.941, 0.918);
+const vec3 BLANK = vec3(0.922, 0.902, 0.875);
+const vec3 SKELETON = vec3(0.78, 0.75, 0.71);
+const vec3 NIGHT = vec3(0.090, 0.067, 0.055);
+const float TAU = 6.2831853;
+
+float hash21(vec2 p) {
+  p = fract(p * vec2(123.34, 456.21));
+  p += dot(p, p + 45.32);
+  return fract(p.x * p.y);
+}
+
+float box(vec2 p, vec2 b, float r) {
+  vec2 q = abs(p) - b + r;
+  return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
+}
+
+// A soft rainbow for the prism and the glass, leaning warm so it belongs to the
+// espresso and cream around it.
+vec3 prism(float t) {
+  return 0.55 + 0.45 * cos(TAU * (t + vec3(0.0, 0.31, 0.62)));
+}
+
+// "object-fit: cover" inside one tile of the atlas. s is 0..1 across the shape
+// (y up); returns atlas coordinates.
+vec2 coverTile(vec2 s, vec4 rect, float shapeAspect, float top) {
+  float tileAspect = (rect.z * uAtlasPx.x) / (rect.w * uAtlasPx.y);
+  vec2 c = s - 0.5;
+  if (tileAspect > shapeAspect) c.x *= shapeAspect / tileAspect;
+  else {
+    float k = tileAspect / shapeAspect;
+    c.y *= k;
+    // Screens keep their top (the header and the hero) when they must be cut.
+    c.y += (0.5 - 0.5 * k) * top;
+  }
+  vec2 t = c + 0.5;
+  return rect.xy + vec2(t.x, 1.0 - t.y) * rect.zw;
+}
+
+vec3 scene(vec2 p) {
+  // The bubble: equal angles from the middle, so the paper bends away at the
+  // edges. uSquash keeps the bend even on a wide screen.
+  vec2 e = p * vec2(uSquash, 1.0);
+  float r = length(e);
+  float k = uCurve;
+  float g = r > 1e-4 ? atan(r * k) / (r * k) : 1.0;
+  vec2 q = p * g;
+
+  vec2 gq = q * uZoom + uPan;
+  gq.y += 0.035 * sin(gq.x * 1.6 + uTime * 0.21);
+
+  // A little more than a pixel, in the paper's own units, taken before any
+  // branching so it is the same for the whole quad.
+  vec2 fw = fwidth(gq);
+  float px = max(fw.x, fw.y);
+
+  vec2 cell = vec2(1.0, 0.68) * uCard;
+  float row = floor(gq.y / cell.y);
+  gq.x += mod(row, 2.0) * 0.5 * cell.x;
+  vec2 id = floor(gq / cell);
+  vec2 lc = (fract(gq / cell) - 0.5) * cell;
+  vec2 half_ = cell * 0.5 - 0.055 * uCard;
+
+  float h = hash21(id + 7.13);
+  float h2 = hash21(id * 1.73 + 2.9);
+  float h3 = hash21(id * 0.37 + 11.1);
+
+  // What hangs in this cell: a website, a phone, a round detail, or nothing much.
+  float isPhone = step(0.54, h) * (1.0 - step(0.76, h));
+  float isRound = step(0.76, h) * (1.0 - step(0.9, h));
+  float isBlank = step(0.9, h);
+  float isWeb = 1.0 - isPhone - isRound - isBlank;
+  if (uTallCount == 0) { isWeb += isPhone; isPhone = 0.0; }
+
+  vec2 phoneHalf = vec2(half_.y * 0.47, half_.y);
+  vec2 roundHalf = vec2(half_.y * 0.9);
+  vec2 shapeHalf = isPhone * phoneHalf + isRound * roundHalf + (isWeb + isBlank) * half_;
+  // Phones and rounds stand somewhere in their cell, not always in the middle.
+  vec2 offset = vec2((h2 - 0.5) * max(half_.x - shapeHalf.x, 0.0) * 1.3, 0.0);
+  vec2 sp = lc - offset;
+
+  float radius = mix(0.075 * uCard, shapeHalf.x * 0.3, isPhone);
+  float d = mix(box(sp, shapeHalf, radius), length(sp) - roundHalf.x, isRound);
+
+  // Depth of field: the far edges and the middle are out of focus.
+  vec2 sr = p * vec2(uSquash, 1.0);
+  float rr = length(sr);
+  float edgeBlur = smoothstep(0.55, 1.25, rr);
+  float blur = edgeBlur * 1.2 + uDive * 0.9 + (1.0 - smoothstep(0.0, 0.6, rr)) * 0.6;
+  float aa = px * (0.9 + edgeBlur * 1.8 + uDive * 1.6);
+  float inside = 1.0 - smoothstep(-aa, aa, d);
+
+  // Which picture, out of the web screens or the phone screens.
+  int count = isPhone > 0.5 ? uTallCount : uWebCount;
+  int base = isPhone > 0.5 ? uWebCount : 0;
+  int pick = base + int(floor(h3 * float(max(count, 1)))) % max(count, 1);
+  vec4 rect = uRect[pick];
+  vec2 s = sp / (2.0 * shapeHalf) + 0.5;
+  vec2 auv = coverTile(s, rect, shapeHalf.x / shapeHalf.y, 1.0 - isRound);
+
+  // Mip level from the paper's pixel size and the tile's texel density.
+  float texels = (rect.w * uAtlasPx.y) / (2.0 * shapeHalf.y);
+  float lod = clamp(log2(max(px * texels, 1e-4)) + blur, 0.0, 4.5);
+  vec3 picture = textureLod(uAtlas, auv, lod).rgb;
+
+  // A blank card carries two or three grey lines, like copy not yet written.
+  vec2 bl = sp / half_;
+  float lines = 0.0;
+  for (int i = 0; i < 3; i++) {
+    float y = 0.42 - float(i) * 0.2;
+    float w = 0.62 - float(i) * 0.14 - h2 * 0.12;
+    float l = box(bl - vec2(-0.86 + w, y - 0.55), vec2(w, 0.035), 0.03);
+    lines = max(lines, 1.0 - smoothstep(-0.02, 0.02, l));
+  }
+  vec3 blank = mix(BLANK, SKELETON, lines * 0.55);
+  vec3 fill = mix(picture, blank, isBlank);
+
+  // A soft shadow lifts each card off the paper.
+  float shade = (1.0 - smoothstep(0.0, 0.11 * uCard, d)) * (1.0 - inside) * 0.085;
+  vec3 col = PEARL * (1.0 - shade);
+  col = mix(col, fill, inside);
+
+  // The prism: a thin rim of colour along the edges, stronger towards the
+  // sides of the screen.
+  float rim = (1.0 - smoothstep(0.0, 0.03 * uCard + aa * 0.5, abs(d))) * smoothstep(0.35, 1.2, rr);
+  vec3 tint = prism(atan(sp.y, sp.x) / TAU + rr * 0.7 + uTime * 0.03 + h2);
+  col = mix(col, col * 0.8 + tint * 0.42, rim * 0.5);
+
+  // A sheen travels across the paper now and then.
+  float band = sin((p.x * 0.8 + p.y * 0.5) * 1.6 - uTime * 0.23);
+  float sheen = smoothstep(0.86, 1.0, band) * inside * (1.0 - isBlank);
+  col = mix(col, col * 0.7 + prism(p.x * 0.4 + uTime * 0.05) * 0.4 + 0.12, sheen * 0.45);
+
+  // The title's clearing: the work comes close but never covers the words.
+  float clearing = smoothstep(uClear * 0.45, uClear, length(p * uClearShape));
+  col = mix(PEARL, col, mix(0.07, 1.0, clearing));
+
+  // Opening: the work appears from the middle outwards, like a ripple.
+  float wave = uIntro * 2.6 - 0.3;
+  float appear = smoothstep(rr - 0.45, rr + 0.05, wave);
+  col = mix(PEARL, col, appear);
+
+  // Nightfall, like an evening: the light turns amber first, a warm glow
+  // burns at the far end behind the title, and only then does it go down to
+  // the espresso the work is shown on (never through grey). The pictures keep
+  // a little warm light until the very end.
+  float dusk = sin(3.14159 * uNight);
+  vec3 amber = col * vec3(1.0, 0.79, 0.56) + vec3(0.09, 0.035, 0.0);
+  col = mix(col, amber, dusk * 0.85);
+  float glow = smoothstep(0.0, 0.3, uNight) * (1.0 - smoothstep(0.42, 0.66, uNight));
+  col += vec3(0.42, 0.22, 0.08) * exp(-rr * rr * 1.6) * glow * 0.55;
+  float ember = (0.6 + 0.4 * inside) * (1.0 - smoothstep(0.82, 1.0, uNight));
+  vec3 night = NIGHT + col * vec3(0.17, 0.13, 0.1) * ember;
+  return mix(col, night, smoothstep(0.25, 0.85, uNight));
+}
+
+void main() {
+  vec2 p = (gl_FragCoord.xy - 0.5 * uRes) / uRes.y * 2.0;
+
+  vec2 m = uLens.xy;
+  float R = uLens.z * uLens.w;
+  vec2 dp = p - m;
+  float d = length(dp);
+  float pixel = 2.0 / uRes.y;
+  float inLens = R > 0.0 ? 1.0 - smoothstep(R - pixel * 1.5, R + pixel * 1.5, d) : 0.0;
+  float u = clamp(d / max(R, 1e-4), 0.0, 1.0);
+
+  // Through the glass: the middle is magnified, the rim squeezed, and the
+  // three colours bend by different amounts.
+  float lens = 0.5 + 0.5 * u * u;
+  float split = 0.085 * u * u;
+  vec2 lr = m + dp * lens * (1.0 + split);
+  vec2 lg = m + dp * lens;
+  vec2 lb = m + dp * lens * (1.0 - split);
+
+  // Outside the glass the aberration grows towards the edges of the screen.
+  float rr = dot(p * vec2(uSquash, 1.0), p * vec2(uSquash, 1.0));
+  vec2 ab = p * (uAber * 0.0042 * rr + uDive * 0.006);
+  vec2 sr = mix(p + ab, lr, inLens);
+  vec2 sg = mix(p, lg, inLens);
+  vec2 sb = mix(p - ab, lb, inLens);
+
+  // Always three looks: the scene takes screen derivatives, which a branch here
+  // would break along its edge.
+  vec3 col = vec3(scene(sr).r, scene(sg).g, scene(sb).b);
+
+  if (R > 0.0) {
+    float angle = atan(dp.y, dp.x) / TAU;
+    vec3 iri = prism(angle * 1.5 + uTime * 0.06 + u * 0.8);
+    // The coloured rim of the glass, brighter where it faces away.
+    float fresnel = smoothstep(0.62, 1.0, u) * inLens;
+    col = mix(col, col * 0.86 + iri * 0.42, fresnel * 0.9);
+    // A highlight up and to the left, and a softer one below it.
+    float spec = 1.0 - clamp(length(dp / R - vec2(-0.36, 0.42)) * 2.1, 0.0, 1.0);
+    col += inLens * spec * spec * 0.5;
+    float low = 1.0 - clamp(length(dp / R - vec2(0.3, -0.5)) * 3.0, 0.0, 1.0);
+    col += inLens * low * low * 0.12 * iri;
+    // A thin ring of light just outside the glass.
+    float ring = exp(-pow((d - R) / (R * 0.05), 2.0));
+    col += ring * iri * 0.3 * uLens.w;
+  }
+
+  // The corners dissolve into the paper, as in a photograph of light.
+  float corner = smoothstep(1.35, 2.3, length(p * vec2(uSquash * 1.05, 1.0)));
+  col = mix(col, mix(PEARL, NIGHT, uNight), corner * 0.4);
+
+  // A whisper of noise so the gradients never band.
+  float n = hash21(gl_FragCoord.xy + fract(uTime) * 61.0) - 0.5;
+  outColor = vec4(col + n / 255.0, 1.0);
+}`;

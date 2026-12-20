@@ -1,5 +1,5 @@
 "use client";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Arrow } from "./icon";
 import { Sun } from "./cinema";
 import { contactSchema, copy, whatsappLink, type Locale } from "@/lib/content";
@@ -24,6 +24,17 @@ export function ContactForm({
   const [state, setState] = useState<State>("idle");
   const [missing, setMissing] = useState<string[]>([]);
   const [values, setValues] = useState<Values>({ name: "", email: "", service: "", message: "", website: "" });
+  // An idea written on the opening arrives already in the message.
+  useEffect(() => {
+    try {
+      const idea = sessionStorage.getItem("hass-idea");
+      if (!idea) return;
+      sessionStorage.removeItem("hass-idea");
+      setValues((v) => (v.message ? v : { ...v, message: idea }));
+    } catch {
+      /* Storage can be off; the form simply opens empty. */
+    }
+  }, []);
   const set = (key: keyof Values, value: string) => {
     setValues((v) => ({ ...v, [key]: value }));
     setMissing((list) => list.filter((k) => k !== key));

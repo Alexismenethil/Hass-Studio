@@ -185,108 +185,154 @@ h2 .italic {
 }
 
 /* ————— Header ————— */
+/* Two pills float over the page: the studio and the way around it on the
+   left, the language and the way to talk on the right. Ink over the cream
+   scenes, smoked glass over the night ones. */
 .site-header {
   position: fixed;
   inset: 0 0 auto;
   z-index: 60;
-  height: 84px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 var(--gutter);
-  color: var(--ink);
-  transition:
-    transform 0.8s var(--ease),
-    color 0.45s,
-    background-color 0.45s,
-    height 0.5s var(--ease),
-    backdrop-filter 0.45s;
-}
-.site-header.on-dark {
+  gap: 10px;
+  padding: clamp(12px, 1.5vw, 20px) clamp(12px, 1.6vw, 24px);
   color: var(--paper);
+  pointer-events: none;
+  transition: transform 0.8s var(--ease);
 }
-.site-header.is-scrolled {
-  height: 68px;
-}
-.site-header.is-scrolled.on-light {
-  background: rgba(242, 235, 225, 0.72);
-  backdrop-filter: blur(16px) saturate(1.3);
-  -webkit-backdrop-filter: blur(16px) saturate(1.3);
-}
-.site-header.is-scrolled.on-dark {
-  background: rgba(15, 11, 9, 0.4);
-  backdrop-filter: blur(16px) saturate(1.2);
-  -webkit-backdrop-filter: blur(16px) saturate(1.2);
+.site-header > * {
+  pointer-events: auto;
 }
 .site-header.is-hidden {
-  transform: translateY(-100%);
+  transform: translateY(-130%);
+}
+.nav-pill,
+.nav-cta,
+.header-lang {
+  height: 52px;
+  border-radius: 60px;
+  background: var(--ink);
+  color: var(--paper);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 18px 44px -26px rgba(27, 21, 17, 0.8);
+  transition:
+    background-color 0.5s,
+    color 0.5s,
+    box-shadow 0.5s;
+}
+.site-header.on-dark .nav-pill,
+.site-header.on-dark .header-lang {
+  background: rgba(246, 238, 227, 0.09);
+  -webkit-backdrop-filter: blur(18px) saturate(1.3);
+  backdrop-filter: blur(18px) saturate(1.3);
+  box-shadow: inset 0 0 0 1px rgba(246, 238, 227, 0.13);
+}
+.nav-pill {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 6px 0 8px;
 }
 .wordmark {
   display: flex;
   align-items: center;
   gap: 10px;
+  height: 100%;
+  padding-right: 12px;
 }
-.wordmark > span {
+.wordmark > b {
   font-family: var(--font-serif), Georgia, serif;
-  font-size: 31px;
+  font-weight: 400;
+  font-size: 25px;
   line-height: 1;
   letter-spacing: 0.01em;
 }
 .wordmark > small {
-  font-size: 8.5px;
+  font-size: 7.5px;
   line-height: 1.25;
   letter-spacing: 0.34em;
-  padding-top: 3px;
-  opacity: 0.7;
+  padding-top: 2px;
+  opacity: 0.62;
 }
 .wordmark img {
   width: auto;
-  height: 40px;
+  height: 30px;
   object-fit: contain;
+}
+/* The mark: a small pearl, the same light as the bubble on the opening. */
+.pearl {
+  position: relative;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  overflow: hidden;
+  isolation: isolate;
+  background: #efe4d6;
+}
+.pearl::before {
+  content: "";
+  position: absolute;
+  inset: -35%;
+  z-index: -1;
+  background: conic-gradient(from 20deg, #f2c49c, #f7e8d6, #c8d2ef, #e2c4ee, #f6d6b4, #bfe1da, #f2c49c);
+  filter: blur(3px);
+  animation: spin 10s linear infinite;
+}
+.pearl::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 33% 28%, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.3) 20%, transparent 44%),
+    radial-gradient(circle at 72% 80%, rgba(96, 58, 32, 0.38), transparent 58%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28);
 }
 .desktop-nav {
   display: flex;
-  gap: 38px;
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
+  align-items: center;
+  gap: 2px;
+  height: 30px;
+  padding-left: 8px;
+  border-left: 1px solid rgba(246, 238, 227, 0.14);
 }
 .desktop-nav a {
-  position: relative;
-  padding: 10px 0;
+  padding: 10px 15px;
+  border-radius: 40px;
   font-size: 13px;
+  color: rgba(246, 238, 227, 0.7);
+  transition:
+    color 0.35s,
+    background-color 0.35s;
 }
-.desktop-nav a::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 4px;
-  height: 1px;
-  background: currentColor;
-  transform: scaleX(0);
-  transform-origin: right;
-  transition: transform 0.6s var(--ease);
-}
-.desktop-nav a:hover::after,
-.desktop-nav a.active::after {
-  transform: scaleX(1);
-  transform-origin: left;
+.desktop-nav a:hover,
+.desktop-nav a.active {
+  color: var(--paper);
+  background: rgba(246, 238, 227, 0.09);
 }
 .header-right {
   display: flex;
   align-items: center;
-  gap: 26px;
+  gap: 8px;
 }
 .language-switch {
   display: flex;
-  gap: 8px;
+  align-items: center;
+  gap: 7px;
   font-size: 10.5px;
   letter-spacing: 0.08em;
 }
+.header-lang {
+  padding: 0 19px;
+}
 .language-switch span {
   opacity: 0.45;
+  transition: opacity 0.3s;
 }
+.language-switch:hover span,
 .language-switch span.current {
   opacity: 1;
 }
@@ -294,43 +340,76 @@ h2 .italic {
   font-style: normal;
   opacity: 0.3;
 }
+/* The way to talk: a caramel drop at the end of the pill that floods it on hover. */
 .nav-cta {
   position: relative;
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 12px 16px 12px 20px;
-  border-radius: 40px;
+  padding: 0 9px 0 22px;
   overflow: hidden;
   isolation: isolate;
-  background: var(--accent);
-  color: #fff;
-  font-size: 12px;
-  transition: color 0.45s;
+  font-size: 13px;
+}
+.site-header.on-dark .nav-cta {
+  background: var(--paper);
+  color: var(--ink);
 }
 .nav-cta::before {
   content: "";
   position: absolute;
-  inset: 0;
+  right: 9px;
+  top: 50%;
   z-index: -1;
-  background: var(--ink);
-  transform: translateY(101%);
-  transition: transform 0.55s var(--ease);
-}
-.on-dark .nav-cta::before {
-  background: var(--paper);
+  width: 34px;
+  height: 34px;
+  margin-top: -17px;
+  border-radius: 50%;
+  background: var(--accent);
+  transition: transform 0.7s var(--ease);
 }
 .nav-cta:hover::before {
-  transform: none;
+  transform: scale(8);
 }
-.on-dark .nav-cta:hover {
-  color: var(--ink);
+.site-header .nav-cta:hover {
+  color: #fff;
+}
+.nav-cta i {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  color: #fff;
 }
 .nav-cta svg {
   width: 15px;
+  transition: transform 0.6s var(--ease);
+}
+.nav-cta:hover svg {
+  transform: rotate(45deg);
 }
 .menu-button {
   display: none;
+  place-content: center;
+  gap: 5px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(246, 238, 227, 0.1);
+}
+.menu-button span {
+  display: block;
+  width: 16px;
+  height: 1.5px;
+  border-radius: 2px;
+  background: currentColor;
+  transition: transform 0.5s var(--ease);
+}
+.menu-button:hover span:first-child {
+  transform: translateX(-2px);
+}
+.menu-button:hover span:last-child {
+  transform: translateX(2px);
 }
 
 /* ————— Letters, words, entrances ————— */
@@ -619,265 +698,226 @@ h2 .italic {
   transform: scale(1);
 }
 
-/* ————— Home · the flight ————— */
-/* SubeYA's "Ya están en la app", turned inward: the title stays in the middle
-   the whole way, and the work flies past it into the screen. The camera is
-   .flight-world's transform, tied to the section's scroll; each picture fades
-   in out of the haze and out just before the lens (its window is worked out in
-   hero-flight.tsx). */
-.flight {
-  --travel: 4200px;
+/* ————— Home · the bubble ————— */
+/* The opening: a bubble papered on the inside with the studio's work, the
+   title in its quiet middle, a lens that follows the pointer. The bubble is
+   one WebGL pass (components/lumen); scrolling flies into it and the light
+   goes down to the espresso the work is shown on. The copy's motion is CSS on
+   the section's own view timeline. */
+.lumen {
   position: relative;
-  height: 320svh;
-  background: var(--paper);
+  height: 240svh;
+  background: var(--espresso);
   /* The page's scroll-padding would shift every range by the header's height. */
-  view-timeline: --flight;
+  view-timeline: --lumen;
   view-timeline-inset: 0;
 }
-.flight-sticky {
+.lumen-stage {
   position: sticky;
   top: 0;
   height: 100svh;
   min-height: 560px;
   overflow: hidden;
   isolation: isolate;
+  background: #f4f0ea;
 }
-.flight-night {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 48%;
-  bottom: 0;
-  pointer-events: none;
-}
-/* Nightfall ends exactly on the espresso the work is shown on, with a warm light
-   still burning at the far end of the hall — where the pictures come from. */
-.flight-dusk {
+.lumen-gl {
   position: absolute;
   inset: 0;
-  z-index: 0;
-  background:
-    radial-gradient(circle at 50% 50%, rgba(214, 160, 110, 0.34), rgba(150, 98, 60, 0.14) 22%, transparent 46%),
-    radial-gradient(ellipse 90% 80% at 50% 50%, #1f1712, var(--espresso) 70%);
-  opacity: 0;
-}
-/* On the way down the light turns amber first, like an evening, so the cream
-   never passes through grey on its way to the night. */
-.flight-sunset {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  background: radial-gradient(
-    ellipse 70% 62% at 50% 56%,
-    rgba(236, 190, 140, 0.95),
-    rgba(196, 136, 86, 0.9) 46%,
-    rgba(120, 76, 46, 0.92)
-  );
-  opacity: 0;
-}
-/* The end of the hall: a warm light that opens up and lets you through. */
-.flight-bloom {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  z-index: 0;
-  width: 150vmax;
-  aspect-ratio: 1;
-  translate: -50% -50%;
-  border-radius: 50%;
-  background: radial-gradient(
-    closest-side,
-    rgba(255, 222, 182, 0.75),
-    rgba(214, 160, 110, 0.35) 34%,
-    rgba(150, 98, 60, 0.08) 62%,
-    transparent
-  );
-  opacity: 0;
-  transform: scale(0.12);
-  pointer-events: none;
-}
-.flight-space {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  perspective: var(--lens);
-  perspective-origin: 50% 50%;
-}
-.flight-drift,
-.flight-tilt,
-.flight-intro,
-.flight-world {
-  position: absolute;
-  inset: 0;
-  transform-style: preserve-3d;
-}
-.flight-tilt {
-  transition: transform 1.6s var(--ease-out);
-}
-.flight-drift {
-  animation: hall-drift 16s ease-in-out infinite alternate;
-}
-@keyframes hall-drift {
-  from {
-    transform: rotateZ(-0.5deg) rotateY(-1deg) rotateX(0.6deg);
-  }
-  to {
-    transform: rotateZ(0.5deg) rotateY(1deg) rotateX(-0.6deg);
-  }
-}
-.flight-card {
-  --X: var(--x);
-  --Y: var(--y);
-  --Z: var(--z);
-  --W: var(--w);
-  --F0: var(--f0);
-  --F1: var(--f1);
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: var(--W);
-  transform: translate3d(var(--X), var(--Y), var(--Z)) translate(-50%, -50%) rotateY(var(--ry))
-    rotateZ(var(--rz));
-  backface-visibility: hidden;
-}
-.flight-card-in {
   display: block;
-  transition: transform 0.9s var(--ease-out);
-}
-.flight-card:hover .flight-card-in {
-  transform: scale(1.05);
-}
-.flight-frame {
-  position: relative;
-  display: block;
-  aspect-ratio: 16 / 10;
-  overflow: hidden;
-  border-radius: clamp(8px, 0.8vw, 14px);
-  background: var(--paper-dark);
-  box-shadow:
-    0 50px 90px -40px rgba(43, 26, 14, 0.55),
-    0 0 0 1px rgba(27, 21, 17, 0.07);
-}
-.flight-card.is-tall .flight-frame {
-  aspect-ratio: 9 / 19.5;
-  border-radius: clamp(14px, 1.5vw, 26px);
-  box-shadow:
-    0 50px 90px -40px rgba(43, 26, 14, 0.6),
-    0 0 0 3px #17110e;
-}
-.flight-frame img {
-  position: absolute;
-  inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  object-position: 50% 0;
-  -webkit-user-drag: none;
 }
-.flight-cap {
+.lumen.no-gl .lumen-stage {
+  background:
+    radial-gradient(ellipse 56% 46% at 50% 50%, #f8f4ef, transparent),
+    radial-gradient(circle at 18% 82%, rgba(201, 150, 104, 0.28), transparent 42%),
+    radial-gradient(circle at 86% 14%, rgba(176, 192, 232, 0.28), transparent 42%),
+    #eee7dd;
+}
+/* Where the light has gone down: the header turns light over it. */
+.lumen-night {
   position: absolute;
   left: 0;
   right: 0;
+  top: 35%;
   bottom: 0;
-  display: grid;
-  gap: 2px;
-  padding: 34px 12px 10px;
-  border-radius: 0 0 clamp(8px, 0.8vw, 14px) clamp(8px, 0.8vw, 14px);
-  background: linear-gradient(180deg, transparent, rgba(15, 11, 9, 0.74));
-  color: #fff;
-  line-height: 1.2;
-  opacity: 0;
-  transition: opacity 0.5s var(--ease);
-}
-.flight-card:hover .flight-cap {
-  opacity: 1;
-}
-.flight-cap b {
-  font-weight: 500;
-  font-size: 12px;
-}
-.flight-cap small {
-  font-size: 10.5px;
-  opacity: 0.72;
-}
-/* A clearing around the title so it reads while the pictures pass behind it:
-   cream in the morning, espresso once night has come. */
-.flight-mist {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  z-index: 2;
-  width: min(100vw, 1240px);
-  height: min(70svh, 640px);
-  translate: -50% -50%;
-  background: radial-gradient(
-    closest-side,
-    rgba(242, 235, 225, 0.9),
-    rgba(242, 235, 225, 0.66) 50%,
-    rgba(242, 235, 225, 0)
-  );
   pointer-events: none;
 }
-.flight-mist.is-night {
-  background: radial-gradient(closest-side, rgba(23, 17, 14, 0.94), rgba(23, 17, 14, 0.7) 52%, rgba(23, 17, 14, 0));
-  opacity: 0;
-}
-.flight-copy {
+.lumen-copy {
   position: absolute;
   inset: 0;
-  z-index: 3;
+  z-index: 2;
   display: grid;
-  place-content: center;
+  grid-template-columns: 100%;
+  align-content: center;
+  justify-items: center;
+  gap: clamp(30px, 5.4vh, 56px);
   padding: 0 var(--gutter);
   text-align: center;
   pointer-events: none;
 }
-.flight-copy-in {
-  position: relative;
-  transition: transform 1.6s var(--ease-out);
-}
-.flight-title {
-  margin: 0;
+.lumen-title {
   font-family: var(--font-serif), Georgia, serif;
-  font-size: clamp(66px, 12.6vw, 236px);
-  font-weight: 400;
+  font-size: clamp(60px, 10.2vw, 190px);
   line-height: 0.9;
   letter-spacing: -0.045em;
   color: var(--ink);
 }
-.flight-title .italic {
+.lumen-title .italic {
   color: #94582f;
 }
-.flight-title.is-night {
-  position: absolute;
-  inset: 0;
+.lumen-title {
+  display: grid;
+}
+.lumen-ink,
+.lumen-cream {
+  grid-area: 1 / 1;
+}
+.lumen-cream {
   color: #f6eee3;
   opacity: 0;
 }
-.flight-title.is-night .italic {
+.lumen-cream .italic {
   color: #e2b588;
 }
-.tl {
+/* Without scroll-driven animations the renderer hands over --night. */
+@supports not (animation-timeline: view()) {
+  .lumen-ink {
+    opacity: calc(1 - clamp(0, (var(--night, 0) - 0.72) * 12, 1));
+  }
+  .lumen-cream {
+    opacity: clamp(0, (var(--night, 0) - 0.64) * 12, 1);
+  }
+}
+.lt {
   display: block;
 }
-/* Each word in its own window, a little larger than the letters so that no
-   descender or italic overhang is cut. */
-.tw {
+.lw,
+.lw-in {
   display: inline-block;
+}
+/* The words come into focus one after another, like a lens finding them. */
+.js .lw-in {
+  opacity: 0;
+  filter: blur(18px);
+  transform: translate3d(0, 0.28em, 0) scale(1.06);
+}
+.js .lumen.is-in .lw-in {
+  opacity: 1;
+  filter: none;
+  transform: none;
+  transition:
+    opacity 1.1s var(--ease) calc(0.25s + var(--wi) * 130ms),
+    filter 1.4s var(--ease) calc(0.25s + var(--wi) * 130ms),
+    transform 1.9s var(--ease-out) calc(0.25s + var(--wi) * 130ms);
+}
+.lumen-idea {
+  width: min(540px, 100%);
+  pointer-events: auto;
+}
+.js .idea {
+  opacity: 0;
+  translate: 0 18px;
+}
+.js .lumen.is-in .idea {
+  opacity: 1;
+  translate: none;
+  transition:
+    opacity 1s var(--ease) 1.05s,
+    translate 1.5s var(--ease-out) 1.05s,
+    background-color 0.4s,
+    box-shadow 0.4s;
+}
+/* One line to start a conversation, on frosted glass. */
+.idea {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 7px 7px 18px;
+  border-radius: 60px;
+  background: rgba(255, 252, 248, 0.74);
+  -webkit-backdrop-filter: blur(20px) saturate(1.4);
+  backdrop-filter: blur(20px) saturate(1.4);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 0 0 1px rgba(27, 21, 17, 0.07),
+    0 30px 70px -34px rgba(60, 36, 18, 0.55);
+  transition:
+    background-color 0.4s,
+    box-shadow 0.4s;
+}
+.idea:focus-within {
+  background: rgba(255, 252, 248, 0.95);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 0 0 1px rgba(162, 104, 61, 0.55),
+    0 0 0 6px rgba(162, 104, 61, 0.12),
+    0 30px 70px -34px rgba(60, 36, 18, 0.55);
+}
+.idea-mark {
+  display: grid;
+  place-items: center;
+  color: var(--accent);
+}
+.idea input {
+  flex: 1;
+  min-width: 0;
+  padding: 12px 6px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-size: 15px;
+  text-overflow: ellipsis;
+}
+.idea input:focus-visible {
+  outline: none;
+}
+.idea input::placeholder {
+  color: rgba(75, 61, 51, 0.6);
+  opacity: 1;
+}
+.idea button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex: none;
+  height: 48px;
+  padding: 0 18px 0 22px;
+  border-radius: 60px;
   overflow: hidden;
-  padding: 0 0.07em 0.16em;
-  margin: 0 -0.07em -0.16em;
-  vertical-align: top;
+  isolation: isolate;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 13.5px;
 }
-.tw-in {
-  display: inline-block;
-  transform-origin: 0 100%;
+.idea button::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--accent);
+  transform: translateY(101%);
+  transition: transform 0.6s var(--ease);
 }
-/* The one way on, said quietly: a word and a ring at the foot of the screen. */
-.flight-go {
+.idea button:hover::before,
+.idea button:focus-visible::before {
+  transform: none;
+}
+.idea button:focus-visible {
+  outline-offset: 3px;
+}
+.idea button svg {
+  width: 15px;
+}
+/* The way on, said quietly: a word and a ring at the foot of the screen. */
+.lumen-go {
   position: absolute;
   left: 50%;
-  bottom: clamp(20px, 4vh, 36px);
+  bottom: clamp(18px, 3.6vh, 34px);
   z-index: 3;
   display: grid;
   justify-items: center;
@@ -886,32 +926,39 @@ h2 .italic {
   font-size: 9.5px;
   letter-spacing: 0.26em;
   text-transform: uppercase;
-  color: var(--muted);
-  transition: color 0.4s;
+  color: var(--ink-soft);
 }
-.flight-go i {
+.lumen-go i {
   display: grid;
   place-items: center;
-  width: 42px;
-  height: 42px;
-  border: 1px solid var(--line);
+  width: 46px;
+  height: 46px;
+  border: 1px solid rgba(27, 21, 17, 0.08);
   border-radius: 50%;
+  background: rgba(255, 252, 248, 0.88);
+  box-shadow: 0 14px 30px -16px rgba(43, 26, 14, 0.6);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
   transition:
+    background-color 0.4s,
     border-color 0.4s,
-    background 0.4s,
     color 0.4s;
 }
-.flight-go svg {
+.lumen-go svg {
   width: 15px;
   animation: go-bob 2.6s var(--ease-io) infinite;
 }
-.flight-go:hover {
-  color: var(--ink);
-}
-.flight-go:hover i {
+.lumen-go:hover i {
   border-color: var(--ink);
   background: var(--ink);
   color: var(--paper);
+}
+.js .lumen-go > * {
+  opacity: 0;
+}
+.js .lumen.is-in .lumen-go > * {
+  opacity: 1;
+  transition: opacity 1.2s var(--ease) 1.8s;
 }
 @keyframes go-bob {
   0%,
@@ -922,125 +969,38 @@ h2 .italic {
     translate: 0 3px;
   }
 }
-
-/* The opening. The words rise out of their windows one after another; the
-   pictures are dealt out from behind the title like cards — each starts at the
-   middle, small and turned, and flies out to its own place in the hall — while
-   the hall itself comes forward out of the haze. */
-.js .flight-intro {
-  transform: translate3d(0, 0, -900px);
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
-.js .flight.is-in .flight-intro {
-  transform: none;
-  transition: transform 2.8s var(--ease-out) 0.2s;
+@keyframes fade-away {
+  to {
+    opacity: 0;
+  }
 }
-.js .flight-card-in {
-  opacity: 0;
-  transform: translate3d(calc(var(--X) * -1), calc(var(--Y) * -1), 0) rotate(var(--dr)) scale(0.32);
-}
-.js .flight.is-in .flight-card-in {
-  opacity: 1;
-  transform: none;
-  transition:
-    opacity 0.7s var(--ease) calc(0.55s + var(--i) * 85ms),
-    transform 1.7s var(--ease-out) calc(0.55s + var(--i) * 85ms);
-}
-.js .flight.is-in .flight-card:hover .flight-card-in {
-  transform: scale(1.05);
-  transition: transform 0.9s var(--ease-out);
-}
-.js .tw-in {
-  transform: translate3d(0, 108%, 0) rotate(5deg);
-}
-.js .flight.is-in .tw-in {
-  transform: none;
-  transition: transform 1.25s var(--ease-out) calc(0.12s + var(--wi) * 110ms);
-}
-.js .flight-go {
-  opacity: 0;
-}
-.js .flight.is-in .flight-go {
-  opacity: 1;
-  transition: opacity 1s var(--ease) 1.6s;
-}
-
 @supports (animation-timeline: view()) {
-  /* The camera rolls a little as it flies, so the hall turns around you. */
-  .flight-world {
-    animation: flight-dolly linear both;
-    animation-timeline: --flight;
-    animation-range: contain 0% contain 100%;
-  }
-  @keyframes flight-dolly {
-    from {
-      transform: translate3d(0, 0, 0) rotateZ(0deg);
-    }
-    to {
-      transform: translate3d(0, 0, var(--travel)) rotateZ(-6deg);
-    }
-  }
-  .flight-card {
-    animation: flight-haze linear both;
-    animation-timeline: --flight;
-    animation-range: contain var(--F0) contain var(--F1);
-  }
-  @keyframes flight-haze {
-    0% {
-      opacity: 0;
-    }
-    30% {
-      opacity: 1;
-    }
-    91% {
-      opacity: 1;
-    }
-    100% {
-      opacity: 0;
-    }
-  }
-  /* The title stays with you: from ink to cream as the night comes… */
-  /* The cream words come in over the ink ones while those are still solid, and
-     only then do the ink ones go: the title is never see-through. */
-  .flight-title:not(.is-night) {
-    animation: fade-away linear both;
-    animation-timeline: --flight;
-    animation-range: contain 60% contain 61%;
-  }
-  .flight-title.is-night {
-    animation: fade-in linear both;
-    animation-timeline: --flight;
-    animation-range: contain 57% contain 60%;
-  }
-  .flight-mist:not(.is-night) {
-    animation: fade-away linear both;
-    animation-timeline: --flight;
-    animation-range: contain 57% contain 63%;
-  }
-  .flight-mist.is-night {
-    animation: night-mist linear both;
-    animation-timeline: --flight;
-    animation-range: contain 54% contain 100%;
-  }
-  @keyframes night-mist {
-    0% {
-      opacity: 0;
-    }
-    22% {
-      opacity: 1;
-    }
-    78% {
-      opacity: 1;
-    }
-    100% {
-      opacity: 0;
-    }
-  }
-  /* …and at the end its words fly off past you, one after another. */
-  .tw {
+  /* Flying in, the words part and pass the camera, one after another. */
+  .lw {
     animation: word-past linear both;
-    animation-timeline: --flight;
-    animation-range: contain calc(80% + var(--wi) * (9% / var(--wn)))
-      contain calc(93% + var(--wi) * (6% / var(--wn)));
+    animation-timeline: --lumen;
+    animation-range: contain calc(74% + var(--wi) * (9% / var(--wn)))
+      contain calc(88% + var(--wi) * (8% / var(--wn)));
+  }
+  /* Ink to cream as the light goes down: the cream words come in over the ink
+     ones while those are still solid, so the title is never see-through. */
+  .lumen-cream {
+    animation: fade-in linear both;
+    animation-timeline: --lumen;
+    animation-range: contain 66% contain 70%;
+  }
+  .lumen-ink {
+    animation: fade-away linear both;
+    animation-timeline: --lumen;
+    animation-range: contain 69.5% contain 70.5%;
   }
   @keyframes word-past {
     0% {
@@ -1049,70 +1009,14 @@ h2 .italic {
     }
     100% {
       opacity: 0;
-      transform: translate3d(var(--ex), var(--ey), 0) scale(2.8);
+      transform: translate3d(var(--ex), var(--ey), 0) scale(2.6);
     }
   }
-  .flight-bloom {
-    animation: bloom linear both;
-    animation-timeline: --flight;
-    animation-range: contain 78% contain 100%;
-  }
-  @keyframes bloom {
-    0% {
-      opacity: 0;
-      transform: scale(0.12);
-    }
-    55% {
-      opacity: 1;
-    }
-    100% {
-      opacity: 0;
-      transform: scale(1.4);
-    }
-  }
-  @keyframes fade-in {
-    from {
-      opacity: 0;
-    }
-    to {
-      opacity: 1;
-    }
-  }
-  @keyframes fade-away {
-    to {
-      opacity: 0;
-    }
-  }
-  .flight-go {
+  .lumen-idea,
+  .lumen-go {
     animation: fade-away linear both;
-    animation-timeline: --flight;
-    animation-range: contain 0% contain 5%;
-  }
-  .flight-sunset {
-    animation: sunset linear both;
-    animation-timeline: --flight;
-    animation-range: contain 18% contain 78%;
-  }
-  @keyframes sunset {
-    0% {
-      opacity: 0;
-    }
-    48% {
-      opacity: 1;
-    }
-    100% {
-      opacity: 0;
-    }
-  }
-  .flight-dusk {
-    animation: dusk linear both;
-    animation-timeline: --flight;
-    animation-range: contain 42% contain 76%;
-  }
-  @keyframes dusk {
-    to {
-      opacity: 1;
-    }
+    animation-timeline: --lumen;
+    animation-range: contain 0% contain 9%;
   }
 }
 
@@ -1270,6 +1174,22 @@ h2 .italic {
   width: 100%;
   height: 100%;
   object-position: 50% 0;
+}
+.ch-phone.is-wide {
+  right: -10%;
+  bottom: -12%;
+  width: 33%;
+}
+.ch-phone.is-wide .ch-phone-body {
+  aspect-ratio: 16 / 10;
+  border-radius: 5.5% / 8.8%;
+  box-shadow:
+    0 0 0 2px #2b2420,
+    0 0 0 8px #0d0a08,
+    0 40px 60px -20px rgba(0, 0, 0, 0.7);
+}
+.ch-phone.is-wide .ch-phone-body img {
+  object-position: 50% 50%;
 }
 @keyframes phone-float {
   from {
@@ -2305,30 +2225,17 @@ html[data-arrival="dive"] .stage-glow {
 
 /* ————— Responsive ————— */
 @media (max-width: 1024px) {
-  .desktop-nav {
-    gap: 24px;
-  }
-  .header-right {
-    gap: 18px;
+  .desktop-nav a {
+    padding: 10px 11px;
   }
 }
 @media (max-width: 859px) {
   .desktop-nav,
-  .nav-cta {
+  .header-lang {
     display: none;
   }
   .menu-button {
     display: grid;
-    gap: 7px;
-    width: 44px;
-    height: 44px;
-    place-content: center;
-  }
-  .menu-button span {
-    display: block;
-    width: 26px;
-    height: 1px;
-    background: currentColor;
   }
   .page-hero-meta,
   .case-notes,
@@ -2358,42 +2265,59 @@ html[data-arrival="dive"] .stage-glow {
   }
 }
 @media (max-width: 767px) {
-  .site-header {
-    height: 70px;
+  .nav-pill,
+  .nav-cta {
+    height: 48px;
   }
-  .site-header.is-scrolled {
-    height: 62px;
+  .pearl {
+    width: 32px;
+    height: 32px;
   }
-  .wordmark > span {
-    font-size: 27px;
+  .wordmark {
+    gap: 8px;
+    padding-right: 8px;
   }
-  .flight {
-    --travel: 3600px;
-    height: 300svh;
+  .wordmark > b {
+    font-size: 22px;
   }
-  .flight-space {
-    perspective: var(--mlens);
+  .nav-cta {
+    gap: 10px;
+    padding-left: 18px;
   }
-  .flight-card {
-    --X: var(--mx);
-    --Y: var(--my);
-    --Z: var(--mz);
-    --W: var(--mw);
-    --F0: var(--mf0);
-    --F1: var(--mf1);
+  .lumen {
+    height: 220svh;
   }
-  .flight-card:nth-of-type(n + 16) {
+  .lumen-night {
+    top: 33%;
+  }
+  .lumen-title {
+    font-size: clamp(54px, 15.6vw, 112px);
+  }
+  .lumen-copy {
+    gap: clamp(26px, 4.6vh, 40px);
+  }
+  .idea {
+    padding-left: 16px;
+  }
+  .idea-mark {
     display: none;
   }
-  .flight-cap {
+  /* 16px keeps a phone from zooming into the field. */
+  .idea input {
+    font-size: 16px;
+    letter-spacing: -0.01em;
+  }
+  .idea button {
+    width: 48px;
+    padding: 0;
+  }
+  .idea button span {
     display: none;
   }
-  .flight-title {
-    font-size: clamp(58px, 17vw, 108px);
-  }
-  .flight-mist {
-    width: 120vw;
-    height: 66svh;
+  .ch-phone.is-wide {
+    right: -3%;
+    bottom: -16%;
+    width: 44%;
   }
   .work-head {
     padding-top: clamp(100px, 16vh, 150px);
@@ -2467,18 +2391,13 @@ html[data-arrival="dive"] .stage-glow {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .flight-world,
-  .flight-card,
-  .flight-copy,
-  .flight-mist,
-  .flight-go,
-  .flight-go svg,
-  .flight-title,
-  .flight-bloom,
-  .tw,
-  .flight-dusk,
-  .flight-sunset,
-  .flight-drift,
+  .lw,
+  .lumen-ink,
+  .lumen-cream,
+  .lumen-idea,
+  .lumen-go,
+  .lumen-go svg,
+  .pearl::before,
   .ch-device,
   .ch .laptop-lid,
   .ch .screen-power,
@@ -2496,14 +2415,20 @@ html[data-arrival="dive"] .stage-glow {
   [data-tilt] {
     animation: none !important;
   }
-  .flight {
+  .lumen {
     height: 100svh;
   }
-  .js .flight-intro {
-    transform: none;
+  .lumen-night {
+    display: none;
   }
-  .js .flight-card-in {
+  .js .lw-in,
+  .js .idea,
+  .js .lumen-go > * {
     opacity: 1;
+    filter: none;
+    transform: none;
+    translate: none;
+    transition: none;
   }
   .veil {
     display: none;
