@@ -3,10 +3,10 @@ import { getContent } from "@/lib/server/content";
 import { text, copy, whatsappLink, type Locale } from "@/lib/content";
 import { Arrow } from "@/components/icon";
 import { Chars } from "@/components/text";
-import { Media } from "@/components/media";
+import { auraSource } from "@/lib/media";
 import { ContactForm } from "@/components/contact-form";
 
-/** The studio on one side, a clean sheet to write on, on the other. */
+/** The studio's light on one side, a clean sheet to write on, on the other. */
 export default async function Contact({ params }: { params: Promise<{ lang: Locale }> }) {
   const { lang } = await params;
   const { settings: s, categories } = await getContent();
@@ -17,9 +17,9 @@ export default async function Contact({ params }: { params: Promise<{ lang: Loca
   ].filter((x) => !!x);
   return (
     <main id="main" className="contact-main">
-      <section className="contact" data-header="dark">
+      <section className="contact" data-header="light">
         <div className="contact-bg" aria-hidden="true">
-          <Media src={s.contactImage || s.studioImage || s.heroImage} sizes="100vw" priority />
+          <img className="media" src={auraSource(s.contactImage || s.studioImage || s.heroImage)} alt="" />
         </div>
         <div className="contact-stage">
           <div className="contact-intro">
@@ -47,12 +47,14 @@ export default async function Contact({ params }: { params: Promise<{ lang: Loca
         </div>
 
         <div className="contact-panel">
-          <ContactForm
-            locale={lang}
-            services={categories.map((c) => text(c.title, lang)).filter(Boolean)}
-            email={s.email}
-            whatsapp={s.whatsapp}
-          />
+          <div className="contact-sheet">
+            <ContactForm
+              locale={lang}
+              services={categories.map((c) => text(c.title, lang)).filter(Boolean)}
+              email={s.email}
+              whatsapp={s.whatsapp}
+            />
+          </div>
         </div>
       </section>
     </main>

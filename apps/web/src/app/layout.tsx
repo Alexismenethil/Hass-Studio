@@ -3,26 +3,34 @@ import { siteUrl } from "@/lib/server/site-url";
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "@/styles/globals.css";
+/*
+ * Type: Newsreader for everything that is read as a headline (its display cut,
+ * light weights and the italic), Inter for everything small, and Geist Mono's
+ * digits for the binary the opening's last line is decoded from. The files are
+ * trimmed copies made with fontTools (see src/fonts): Newsreader pinned at
+ * optical size 72 with weights 200–500, Inter 300–700, the mono only "0"–"9".
+ */
 const sans = localFont({
-  src: "../../node_modules/@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2",
+  src: "../fonts/inter.woff2",
+  weight: "300 700",
   variable: "--font-sans",
   display: "swap",
 });
 const serif = localFont({
   src: [
-    {
-      path: "../../node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2",
-      weight: "400",
-      style: "normal",
-    },
-    {
-      path: "../../node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2",
-      weight: "400",
-      style: "italic",
-    },
+    { path: "../fonts/newsreader-display.woff2", weight: "200 500", style: "normal" },
+    { path: "../fonts/newsreader-display-italic.woff2", weight: "200 500", style: "italic" },
   ],
   variable: "--font-serif",
   display: "swap",
+  adjustFontFallback: "Times New Roman",
+});
+const mono = localFont({
+  src: "../fonts/geist-mono-digits.woff2",
+  weight: "100 900",
+  variable: "--font-mono",
+  display: "swap",
+  adjustFontFallback: false,
 });
 export const metadata: Metadata = {
   title: "HASS Studio",
@@ -39,7 +47,7 @@ export default async function RootLayout({
     <html
       lang={locale}
       data-scroll-behavior="smooth"
-      className={sans.variable + " " + serif.variable}
+      className={sans.variable + " " + serif.variable + " " + mono.variable}
       suppressHydrationWarning
     >
       <head>

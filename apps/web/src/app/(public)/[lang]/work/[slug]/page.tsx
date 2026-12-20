@@ -120,7 +120,7 @@ export default async function CasePage({ params }: { params: Params }) {
       </section>
 
       {(challenge || approach) && (
-        <section className="case-notes" data-header="dark">
+        <section className="case-notes" data-header="light">
           {challenge && (
             <div data-reveal>
               <span className="eyebrow">{t.challenge}</span>
@@ -137,7 +137,7 @@ export default async function CasePage({ params }: { params: Params }) {
       )}
 
       {(pages.length > 0 || phones.length > 0) && (
-        <section className="case-shots" data-header="dark" aria-label={w.title}>
+        <section className="case-shots" data-header="light" aria-label={w.title}>
           {pages.map((src, i) => (
             <figure key={src} className="cshot" data-tilt>
               <span className="cshot-window">

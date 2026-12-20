@@ -1,4 +1,4 @@
-/* HASS Studio — scenes kept from the previous site, re-lit in espresso and cream:
+/* HASS Studio — scenes kept from the previous site, re-lit in pearl and prism:
    the services carousel, the service page's rooms, the project stage and the
    contact page. */
 
@@ -73,11 +73,12 @@
 }
 .svc {
   --aw: min(24vw, 42vh);
+  --svc-type: clamp(60px, 9.4vw, 172px);
   position: relative;
   z-index: 1;
   height: calc(100svh + (var(--n) - 1) * 80svh);
-  background: var(--night);
-  color: var(--paper);
+  background: var(--paper);
+  color: var(--ink);
   overflow-x: clip;
 }
 .svc-sticky {
@@ -95,7 +96,7 @@
   position: absolute;
   inset: 0;
 }
-/* While the section arrives, its background already fills the screen and emerges from the dark. */
+/* While the section arrives, its background already fills the screen and its light comes up. */
 .svc-stage {
   overflow: hidden;
   transform: translate3d(0, calc(-1 * var(--lift, 0px)), 0);
@@ -111,10 +112,13 @@
 }
 .svc-fallback-item .media {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  inset: -6%;
+  width: 112%;
+  height: 112%;
+  max-width: none;
   object-fit: cover;
+  opacity: 0.6;
+  filter: saturate(1.5);
   transform: scale(calc(1.15 - var(--v, 1) * 0.15));
 }
 .svc-gl {
@@ -132,8 +136,8 @@
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(ellipse 65% 55% at 50% 50%, rgba(15, 11, 9, 0.08), rgba(15, 11, 9, 0.58) 85%),
-    linear-gradient(180deg, rgba(15, 11, 9, 0.55), transparent 28%, transparent 64%, rgba(15, 11, 9, 0.72));
+    radial-gradient(ellipse 60% 52% at 50% 50%, rgba(255, 255, 255, 0.28), rgba(245, 245, 242, 0.5) 85%),
+    linear-gradient(180deg, rgba(245, 245, 242, 0.75), transparent 26%, transparent 62%, rgba(245, 245, 242, 0.88));
 }
 .svc-head {
   position: absolute;
@@ -180,7 +184,7 @@
   align-items: center;
   gap: 12px;
   padding: 9px 0;
-  color: var(--paper);
+  color: var(--ink);
   font-size: 12.5px;
   text-align: left;
   opacity: calc(0.42 + var(--v, 0) * 0.58);
@@ -207,19 +211,27 @@
   position: absolute;
   left: 50%;
   top: 50%;
+  z-index: 2;
   width: var(--aw);
   aspect-ratio: 5 / 7;
   translate: -50% -46%;
   opacity: var(--enter, 1);
   transform: translate3d(0, calc((1 - var(--enter, 1)) * 16vh), 0) scale(calc(0.84 + var(--enter, 1) * 0.16));
 }
+/* A thread of prism light traces the arch, slowly turning. */
 .svc-arch-ring {
   position: absolute;
   inset: -18px -18px 0;
-  border: 1px solid rgba(242, 235, 225, 0.32);
-  border-bottom: 0;
+  padding: 1.5px 1.5px 0;
   border-radius: 9999px 9999px 0 0;
+  background: conic-gradient(from var(--spin), #ffb08a, #ff8ac4, #b593ff, #85b2ff, #86e8d0, #ffe08a, #ffb08a);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
   clip-path: inset(calc((1 - var(--enter, 1)) * 100%) 0 0 0);
+  animation: spin-light 9s linear infinite;
   pointer-events: none;
 }
 .svc-arch {
@@ -227,8 +239,8 @@
   inset: 0;
   overflow: hidden;
   border-radius: 9999px 9999px 0 0;
-  background: #241b16;
-  box-shadow: 0 50px 90px -40px rgba(0, 0, 0, 0.7);
+  background: var(--paper-dark);
+  box-shadow: 0 60px 100px -50px rgba(17, 17, 19, 0.45);
   -webkit-user-drag: none;
 }
 .svc-arch-item {
@@ -269,24 +281,55 @@
   left: 0;
   right: 0;
   bottom: 18px;
-  z-index: 2;
+  z-index: 4;
+  color: #fff;
   text-align: center;
   font-size: 9.5px;
   letter-spacing: 0.2em;
   text-transform: uppercase;
   text-shadow: 0 1px 14px rgba(0, 0, 0, 0.5);
 }
-.svc-drum {
+.svc-drum,
+.svc-knock {
   position: absolute;
   left: 0;
   right: 0;
   top: 50%;
+  z-index: 1;
   height: 0;
   font-family: var(--font-serif), Georgia, serif;
-  font-size: clamp(60px, 9.4vw, 172px);
+  font-weight: 300;
+  font-size: var(--svc-type);
   perspective: 1400px;
   pointer-events: none;
+}
+/* A bar of frosted glass across the arch, where the name passes. */
+.svc-frost {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 46%;
+  z-index: 2;
+  height: 1.34em;
+  font-size: var(--svc-type);
+  translate: 0 calc(-50% - 0.06em);
+  background: rgba(17, 17, 19, 0.2);
+  -webkit-backdrop-filter: blur(16px) saturate(1.2);
+  backdrop-filter: blur(16px) saturate(1.2);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.14);
+  opacity: clamp(0, (var(--enter, 1) - 0.94) * 16.7, 1);
+  pointer-events: none;
+}
+.svc-drum {
   transform: translate3d(0, calc((1 - var(--enter, 1)) * 22vh), 0);
+}
+/* Inside the arch the drum sits where the arch's own centre meets the screen's:
+   the arch is moved up by 46% of its height, so that is 46% down. */
+.svc-knock {
+  top: 46%;
+  z-index: 3;
 }
 .svc-title {
   position: absolute;
@@ -296,15 +339,20 @@
   white-space: nowrap;
   line-height: 1;
   letter-spacing: -0.05em;
-  color: var(--paper);
+  color: var(--ink);
   translate: -50% -56%;
   transform-origin: 50% 50% -1.3em;
   transform: rotateX(calc(var(--q, 0) * 64deg));
   opacity: calc(var(--v, 0) * var(--enter, 1));
-  text-shadow: 0 2px 40px rgba(0, 0, 0, 0.28);
   backface-visibility: hidden;
   pointer-events: none;
   -webkit-user-drag: none;
+}
+/* The white copy waits until the arch has settled, so the two never part. */
+.svc-knock .svc-title {
+  color: #fff;
+  opacity: calc(var(--v, 0) * var(--v, 0) * clamp(0, (var(--enter, 1) - 0.94) * 16.7, 1));
+  text-shadow: 0 2px 30px rgba(17, 17, 19, 0.22);
 }
 .svc-title[aria-current] {
   pointer-events: auto;
@@ -320,8 +368,11 @@
   top: calc(50% + var(--aw) * 0.756 + 28px);
   margin: 0;
   text-align: center;
-  font-size: 15px;
-  line-height: 1.5;
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: clamp(17px, 1.35vw, 22px);
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  color: var(--ink-soft);
   opacity: var(--enter, 1);
   animation: fade-up 1s var(--ease) both;
 }
@@ -345,12 +396,13 @@
   margin: 0;
   font-size: 13px;
   line-height: 1.55;
+  color: var(--ink-soft);
   animation: fade-up 0.9s var(--ease) both;
 }
 .svc-includes .eyebrow {
   display: block;
   margin-bottom: 8px;
-  opacity: 0.6;
+  color: var(--muted);
 }
 .svc-controls {
   display: flex;
@@ -363,15 +415,18 @@
   display: grid;
   place-items: center;
   border-radius: 50%;
-  border: 1px solid rgba(242, 235, 225, 0.3);
+  background: rgba(255, 255, 255, 0.6);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow: inset 0 0 0 1px rgba(17, 17, 19, 0.1);
   transition:
     background 0.4s,
     color 0.4s,
     opacity 0.4s;
 }
 .svc-controls > button:hover:not(:disabled) {
-  background: var(--paper);
-  color: var(--night);
+  background: var(--ink);
+  color: #fff;
 }
 .svc-controls > button:disabled {
   opacity: 0.3;
@@ -386,11 +441,12 @@
   border-radius: 50%;
   overflow: hidden;
   isolation: isolate;
-  background: var(--paper);
-  color: var(--night);
+  background: var(--ink);
+  color: #fff;
   font-family: var(--font-serif), Georgia, serif;
   font-style: italic;
   font-size: 20px;
+  box-shadow: 0 24px 50px -24px rgba(17, 17, 19, 0.6);
   transition: color 0.5s;
 }
 .svc-orb span {
@@ -407,12 +463,13 @@
   inset: -12%;
   z-index: -1;
   border-radius: 50%;
-  background: var(--accent);
+  background: conic-gradient(from var(--spin), #ffb08a, #ff8ac4, #b593ff, #85b2ff, #86e8d0, #ffe08a, #ffb08a);
+  animation: spin-light 5s linear infinite;
   transform: translateY(102%);
   transition: transform 0.75s var(--ease);
 }
 .svc-orb:hover {
-  color: #fff;
+  color: var(--ink);
 }
 .svc-orb:hover::before {
   transform: none;
@@ -420,22 +477,79 @@
 
 
 /* ————— Service page ————— */
-.wide-media {
+/* The service's projects, in a strip that passes sideways as the page goes
+   down; inside each card the picture drifts the other way, like a window. */
+.reel {
   position: relative;
-  height: clamp(320px, 80vh, 880px);
+  padding: clamp(10px, 2vh, 24px) 0 clamp(70px, 12vh, 130px);
   overflow: hidden;
+  view-timeline: --reel;
+  view-timeline-inset: 0;
+}
+.reel-track {
+  display: flex;
+  align-items: flex-start;
+  gap: clamp(14px, 1.6vw, 28px);
+  width: max-content;
+  padding: 0 var(--gutter);
+}
+.reel-card {
+  position: relative;
+  flex: none;
+  width: clamp(280px, 46vw, 800px);
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: clamp(16px, 1.6vw, 26px);
   background: var(--paper-dark);
+  box-shadow:
+    0 0 0 1px rgba(17, 17, 19, 0.05),
+    0 40px 80px -46px rgba(17, 17, 19, 0.45);
 }
-.wide-media-drift {
-  position: absolute;
-  inset: -9% 0;
+.reel-card:nth-child(even) {
+  margin-top: clamp(30px, 7vh, 80px);
 }
-.wide-media .media {
+.reel-card .media {
   position: absolute;
-  inset: 0;
-  width: 100%;
+  inset: 0 -8%;
+  width: 116%;
+  max-width: none;
   height: 100%;
   object-fit: cover;
+  object-position: 50% 0;
+}
+@supports (animation-timeline: view()) {
+  .reel-track {
+    animation: reel-pass linear both;
+    animation-timeline: --reel;
+    animation-range: cover;
+  }
+  .reel-card .media {
+    animation: reel-window linear both;
+    animation-timeline: --reel;
+    animation-range: cover;
+  }
+  @keyframes reel-pass {
+    from {
+      transform: translate3d(14vw, 0, 0);
+    }
+    to {
+      transform: translate3d(calc(100vw - 100% - 10vw), 0, 0);
+    }
+  }
+  @keyframes reel-window {
+    from {
+      transform: translate3d(-6%, 0, 0);
+    }
+    to {
+      transform: translate3d(6%, 0, 0);
+    }
+  }
+}
+@supports not (animation-timeline: view()) {
+  .reel {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
 }
 .works-section {
   padding: clamp(80px, 13vh, 150px) var(--gutter);
@@ -454,7 +568,7 @@
   font-size: 30px;
   color: var(--ink);
 }
-/* Service page: one dark room per project, the laptop inviting a closer look */
+/* Service page: one room of light per project, the laptop inviting a closer look */
 .showcase-list {
   display: grid;
   gap: clamp(100px, 18vh, 200px);
@@ -478,8 +592,8 @@
   overflow: hidden;
   isolation: isolate;
   border-radius: 28px;
-  background: var(--night);
-  color: var(--paper);
+  background: var(--paper-dark);
+  color: var(--ink);
   clip-path: inset(calc((1 - var(--e, 1)) * 8%) round calc(28px + (1 - var(--e, 1)) * 260px));
   perspective: 1400px;
 }
@@ -489,8 +603,8 @@
   inset: 0;
   z-index: 1;
   background:
-    radial-gradient(ellipse 75% 70% at 50% 46%, transparent 40%, rgba(15, 11, 9, 0.7) 100%),
-    linear-gradient(180deg, transparent 70%, rgba(15, 11, 9, 0.55));
+    radial-gradient(ellipse 75% 70% at 50% 46%, transparent 40%, rgba(245, 245, 242, 0.55) 100%),
+    linear-gradient(180deg, transparent 72%, rgba(245, 245, 242, 0.5));
   pointer-events: none;
 }
 .showcase-backdrop {
@@ -503,11 +617,12 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  filter: blur(40px) saturate(1.4) brightness(0.56);
+  opacity: 0.75;
+  filter: blur(40px) saturate(1.6) brightness(1.12);
   transition: filter 1s var(--ease);
 }
 .showcase-room:hover .showcase-backdrop img {
-  filter: blur(32px) saturate(1.5) brightness(0.7);
+  filter: blur(32px) saturate(1.8) brightness(1.18);
 }
 .showcase-beam {
   position: absolute;
@@ -517,7 +632,7 @@
   width: 80%;
   height: 90%;
   translate: -50% 0;
-  background: radial-gradient(ellipse 26% 72% at 50% 0%, rgba(255, 232, 196, 0.2), transparent 72%);
+  background: radial-gradient(ellipse 26% 72% at 50% 0%, rgba(255, 255, 255, 0.7), transparent 72%);
   opacity: var(--e, 1);
   pointer-events: none;
 }
@@ -529,7 +644,7 @@
   width: 72%;
   aspect-ratio: 1.6;
   translate: -50% -50%;
-  background: radial-gradient(ellipse at center, rgba(255, 214, 160, 0.26), transparent 66%);
+  background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.55), transparent 66%);
   opacity: calc(var(--power, 1) * 0.9);
   transition:
     left 0.9s var(--ease),
@@ -615,9 +730,10 @@
   align-items: center;
   gap: 8px;
   padding: 7px 13px;
-  border: 1px solid rgba(242, 235, 225, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.7);
   border-radius: 40px;
-  background: rgba(242, 235, 225, 0.1);
+  background: rgba(255, 255, 255, 0.6);
+  color: var(--ink);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   font-size: 11px;
@@ -628,15 +744,15 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: var(--caramel);
+  background: #2fc76b;
   animation: live 2s ease-out infinite;
 }
 @keyframes live {
   0% {
-    box-shadow: 0 0 0 0 rgba(201, 150, 104, 0.5);
+    box-shadow: 0 0 0 0 rgba(47, 199, 107, 0.5);
   }
   100% {
-    box-shadow: 0 0 0 9px rgba(201, 150, 104, 0);
+    box-shadow: 0 0 0 9px rgba(47, 199, 107, 0);
   }
 }
 .showcase-ticks {
@@ -652,14 +768,14 @@
   width: 16px;
   height: 2px;
   border-radius: 2px;
-  background: rgba(242, 235, 225, 0.25);
+  background: rgba(17, 17, 19, 0.18);
   transition:
     width 0.6s var(--ease),
     background 0.6s;
 }
 .showcase-ticks i.is-on {
   width: 38px;
-  background: var(--paper);
+  background: var(--ink);
 }
 .showcase-hint {
   position: absolute;
@@ -671,8 +787,8 @@
   gap: 8px;
   padding: 11px 16px;
   border-radius: 40px;
-  background: var(--paper);
-  color: var(--night);
+  background: var(--ink);
+  color: #fff;
   font-size: 12px;
   opacity: 0;
   transform: translate3d(0, 12px, 0);
@@ -717,7 +833,7 @@
 .showcase-copy h3 {
   font-family: var(--font-serif), Georgia, serif;
   font-size: clamp(46px, 5vw, 92px);
-  font-weight: 400;
+  font-weight: 300;
   line-height: 0.95;
   letter-spacing: -0.045em;
 }
@@ -758,7 +874,7 @@
   transition: transform 0.7s var(--ease);
 }
 .showcase-cta:hover {
-  color: var(--paper);
+  color: #fff;
 }
 .showcase-cta:hover::before {
   transform: none;
@@ -774,12 +890,16 @@
 }
 
 /* ————— Work page · the laptop in the light ————— */
+/* A photographer's studio: a soft grey sweep, a white light from above and the
+   colour of the screen spilling onto the paper around it. */
 .stage {
   --lw: min(66vw, 112svh, 1280px);
   position: relative;
   height: calc(100svh + var(--m) * 60svh);
-  background: var(--night);
-  color: var(--paper);
+  background:
+    radial-gradient(ellipse 70% 46% at 50% 100%, rgba(255, 255, 255, 0.9), transparent 70%),
+    linear-gradient(180deg, #e4e4e8, #ededee 55%, #e6e6e3);
+  color: var(--ink);
 }
 .stage-sticky {
   position: sticky;
@@ -789,7 +909,7 @@
   overflow: hidden;
   isolation: isolate;
 }
-/* The lights go down like a closing iris, leaving the laptop for last. */
+/* The page's white closes like an iris, leaving the laptop in the studio. */
 .stage-dim {
   position: absolute;
   inset: 0;
@@ -810,8 +930,8 @@
   aspect-ratio: 16 / 10;
   translate: -50% -50%;
   scale: 2.2;
-  filter: blur(34px) saturate(1.5);
-  opacity: calc(var(--power, 0) * 0.62 * var(--land, 1));
+  filter: blur(40px) saturate(1.7) brightness(1.1);
+  opacity: calc(var(--power, 0) * 0.5 * var(--land, 1));
   container-type: size;
   pointer-events: none;
 }
@@ -928,8 +1048,8 @@
   height: 115%;
   translate: -50% 0;
   background:
-    radial-gradient(ellipse 18% 72% at 50% 0%, rgba(255, 232, 196, 0.22), transparent 72%),
-    radial-gradient(ellipse 42% 90% at 50% 0%, rgba(255, 232, 196, 0.08), transparent 76%);
+    radial-gradient(ellipse 18% 72% at 50% 0%, rgba(255, 255, 255, 0.85), transparent 72%),
+    radial-gradient(ellipse 42% 90% at 50% 0%, rgba(255, 255, 255, 0.4), transparent 76%);
   opacity: calc(var(--a, 0) * var(--land, 1));
   pointer-events: none;
 }
@@ -945,7 +1065,7 @@
   perspective: 1800px;
   perspective-origin: 50% 86%;
   -webkit-box-reflect: below 0px
-    linear-gradient(transparent 58%, rgba(255, 255, 255, calc(0.22 * var(--land, 1))));
+    linear-gradient(transparent 62%, rgba(255, 255, 255, calc(0.14 * var(--land, 1))));
 }
 .screen {
   position: absolute;
@@ -989,7 +1109,7 @@
   right: -30%;
   top: 94%;
   height: 46%;
-  background: radial-gradient(ellipse 50% 60% at 50% 0%, rgba(255, 255, 255, 0.07), transparent 70%);
+  background: radial-gradient(ellipse 40% 30% at 50% 0%, rgba(17, 17, 19, 0.16), transparent 70%);
   opacity: calc(var(--a, 0) * var(--land, 1));
   pointer-events: none;
 }
@@ -1016,14 +1136,14 @@
 .stage-title small {
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: rgba(242, 235, 225, 0.55);
+  color: var(--muted);
 }
 .stage-title strong {
   max-width: 100%;
   overflow: hidden;
   font-family: var(--font-serif), Georgia, serif;
   font-size: clamp(30px, 3vw, 52px);
-  font-weight: 400;
+  font-weight: 300;
   line-height: 1;
   letter-spacing: -0.035em;
   text-overflow: ellipsis;
@@ -1033,7 +1153,7 @@
   letter-spacing: 0.14em;
   text-transform: uppercase;
   font-variant-numeric: tabular-nums;
-  color: rgba(242, 235, 225, 0.6);
+  color: var(--muted);
 }
 .stage-cue {
   position: absolute;
@@ -1047,7 +1167,7 @@
   font-size: 10px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: rgba(242, 235, 225, 0.55);
+  color: var(--muted);
   opacity: calc(var(--power, 0) * (1 - min(1, var(--p, 0) * 12)));
   pointer-events: none;
 }
@@ -1056,13 +1176,13 @@
   width: 1px;
   height: 34px;
   overflow: hidden;
-  background: rgba(242, 235, 225, 0.16);
+  background: rgba(17, 17, 19, 0.12);
 }
 .stage-cue i::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: var(--paper);
+  background: var(--ink);
   animation: scroll-cue 2.4s var(--ease-io) infinite;
 }
 .stage + .case-hero {
@@ -1070,7 +1190,7 @@
 }
 .stage-caption b {
   font-weight: 400;
-  color: var(--paper);
+  color: var(--ink);
 }
 .stage-steps {
   display: flex;
@@ -1083,7 +1203,7 @@
   padding: 8px 5px;
   font-size: 10px;
   letter-spacing: 0.1em;
-  color: rgba(242, 235, 225, 0.45);
+  color: rgba(17, 17, 19, 0.42);
   transition: color 0.4s;
 }
 .stage-steps i {
@@ -1091,19 +1211,19 @@
   display: block;
   height: 2px;
   overflow: hidden;
-  background: rgba(242, 235, 225, 0.18);
+  background: rgba(17, 17, 19, 0.12);
 }
 .stage-steps i::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: var(--paper);
+  background: var(--ink);
   transform: scaleX(0);
   transform-origin: left;
   transition: transform 0.6s var(--ease);
 }
 .stage-steps [aria-pressed="true"] {
-  color: var(--paper);
+  color: var(--ink);
 }
 .stage-steps [aria-pressed="true"] i::after {
   transform: scaleX(1);
@@ -1120,8 +1240,8 @@
   gap: 10px;
   padding: 12px 18px;
   border-radius: 40px;
-  background: var(--paper);
-  color: var(--night);
+  background: var(--ink);
+  color: #fff;
   font-size: 12px;
   transition:
     background 0.4s,
@@ -1131,28 +1251,29 @@
   width: 15px;
 }
 .stage-visit:hover {
-  background: var(--accent);
+  background: var(--prism-vivid);
   color: #fff;
 }
 .stage-play {
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  border: 1px solid rgba(242, 235, 225, 0.3);
+  background: rgba(255, 255, 255, 0.6);
+  box-shadow: inset 0 0 0 1px rgba(17, 17, 19, 0.12);
   font-size: 10px;
   transition:
     background 0.4s,
     color 0.4s;
 }
 .stage-play:hover {
-  background: var(--paper);
-  color: var(--night);
+  background: var(--ink);
+  color: #fff;
 }
 
 .contact-main {
   min-height: 70vh;
 }
-/* Contact · the studio on one side, a clean sheet to write on, on the other */
+/* Contact · the studio's light on one side, a clean sheet to write on, on the other */
 .contact {
   position: relative;
   display: grid;
@@ -1160,8 +1281,8 @@
   min-height: 100svh;
   overflow: hidden;
   isolation: isolate;
-  background: var(--night);
-  color: var(--paper);
+  background: var(--paper);
+  color: var(--ink);
 }
 .contact-stage {
   position: relative;
@@ -1174,32 +1295,36 @@
   inset: 0;
   z-index: -1;
 }
+/* The studio's photograph, reduced to its light, with the prism rising in the corners. */
 .contact-bg .media {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  inset: -8%;
+  width: 116%;
+  height: 116%;
+  max-width: none;
   object-fit: cover;
+  filter: saturate(1.5);
   animation: contact-settle 3s var(--ease) both;
 }
-/* Enough night over the photograph that every word stays crisp. */
 .contact-bg::after {
   content: "";
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(0deg, rgba(15, 11, 9, 0.9) 10%, rgba(15, 11, 9, 0.58) 60%, rgba(15, 11, 9, 0.62)),
-    linear-gradient(90deg, rgba(15, 11, 9, 0.6), transparent 45%),
-    radial-gradient(ellipse 70% 50% at 25% 100%, rgba(236, 176, 104, 0.14), transparent 70%);
+    radial-gradient(ellipse 55% 50% at 10% 100%, rgba(255, 176, 138, 0.42), transparent 70%),
+    radial-gradient(ellipse 50% 46% at 46% 104%, rgba(255, 138, 196, 0.3), transparent 70%),
+    radial-gradient(ellipse 50% 50% at 96% 0%, rgba(181, 147, 255, 0.36), transparent 70%),
+    radial-gradient(ellipse 40% 40% at 100% 70%, rgba(133, 178, 255, 0.3), transparent 70%),
+    linear-gradient(0deg, rgba(245, 245, 242, 0.7), rgba(245, 245, 242, 0.58) 60%, rgba(245, 245, 242, 0.72));
 }
 @keyframes contact-settle {
   from {
     scale: 1.1;
-    opacity: 0.3;
+    opacity: 0;
   }
   to {
     scale: 1;
-    opacity: 1;
+    opacity: 0.36;
   }
 }
 .contact-intro {
@@ -1210,23 +1335,23 @@
 .contact-intro .eyebrow {
   display: block;
   margin-bottom: clamp(18px, 3vh, 30px);
-  color: rgba(242, 235, 225, 0.66);
+  color: var(--muted);
 }
 .contact-intro h1 {
   font-size: clamp(50px, 5.6vw, 104px);
-  color: var(--paper);
+  color: var(--ink);
 }
 .contact-lead {
   max-width: 34ch;
   margin-top: clamp(20px, 3.4vh, 32px);
   font-size: clamp(15px, 1.2vw, 18px);
   line-height: 1.65;
-  color: rgba(242, 235, 225, 0.74);
+  color: var(--ink-soft);
 }
 /* The two ways to reach the studio, written out. */
 .contact-direct {
   margin-top: clamp(34px, 6vh, 62px);
-  border-top: 1px solid rgba(242, 235, 225, 0.16);
+  border-top: 1px solid var(--line);
 }
 .contact-direct a {
   display: grid;
@@ -1234,7 +1359,7 @@
   align-items: center;
   gap: 16px;
   padding: clamp(14px, 2vh, 20px) 0;
-  border-bottom: 1px solid rgba(242, 235, 225, 0.16);
+  border-bottom: 1px solid var(--line);
   transition: padding-left 0.5s var(--ease);
 }
 .contact-direct a:hover {
@@ -1244,7 +1369,7 @@
   font-size: 10px;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: rgba(242, 235, 225, 0.55);
+  color: var(--muted);
 }
 .contact-direct b {
   font-weight: 400;
@@ -1263,11 +1388,29 @@
   transform: translate(3px, -3px);
 }
 
-/* The sheet: paper, hairlines, nothing else. */
+/* The sheet: white paper, hairlines, and the prism glowing softly behind it. */
 .contact-panel {
   display: flex;
   align-items: center;
   padding: clamp(112px, 15vh, 168px) clamp(20px, 3.4vw, 70px) clamp(44px, 7vh, 96px) 0;
+}
+.contact-sheet {
+  position: relative;
+  width: 100%;
+  max-width: 500px;
+  isolation: isolate;
+}
+.contact-sheet::before {
+  content: "";
+  position: absolute;
+  inset: 8% -5% -3%;
+  z-index: -1;
+  border-radius: 48px;
+  background: conic-gradient(from var(--spin), #ffb08a, #ff8ac4, #b593ff, #85b2ff, #86e8d0, #ffe08a, #ffb08a);
+  filter: blur(46px);
+  opacity: 0.55;
+  animation: spin-light 12s linear infinite;
+  pointer-events: none;
 }
 .contact-card {
   display: grid;
@@ -1276,9 +1419,11 @@
   max-width: 500px;
   padding: clamp(28px, 3vw, 48px);
   border-radius: clamp(20px, 2vw, 30px);
-  background: var(--paper);
+  background: #fff;
   color: var(--ink);
-  box-shadow: 0 60px 120px -50px rgba(0, 0, 0, 0.85);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.9),
+    0 50px 100px -50px rgba(17, 17, 19, 0.4);
   transition: opacity 0.4s;
 }
 .contact-card.is-sending {
@@ -1328,7 +1473,7 @@
   resize: vertical;
 }
 .contact-field textarea::placeholder {
-  color: rgba(27, 21, 17, 0.35);
+  color: rgba(17, 17, 19, 0.35);
 }
 .contact-field input:focus,
 .contact-field select:focus,
@@ -1354,7 +1499,7 @@
   cursor: pointer;
 }
 .contact-field select.is-empty {
-  color: rgba(27, 21, 17, 0.42);
+  color: rgba(17, 17, 19, 0.42);
 }
 .contact-trap {
   position: absolute;
@@ -1385,17 +1530,21 @@
   isolation: isolate;
   border-radius: 60px;
   background: var(--ink);
-  color: var(--paper);
+  color: #fff;
   font-size: 14.5px;
+  transition: color 0.5s var(--ease);
 }
 .contact-send::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: var(--accent);
+  background: var(--prism);
   transform: translateY(102%);
   transition: transform 0.7s var(--ease);
+}
+.contact-send:hover {
+  color: var(--ink);
 }
 .contact-send:hover::before {
   transform: none;
@@ -1456,7 +1605,7 @@
 .contact-sent-sun {
   width: clamp(72px, 7vw, 104px);
   margin-bottom: 6px;
-  color: rgba(27, 21, 17, 0.32);
+  color: #b593ff;
   animation: spin 70s linear infinite;
 }
 .contact-sent-sun line {
@@ -1473,15 +1622,22 @@
 .links-page h1 {
   font-size: clamp(56px, 10vw, 84px);
 }
+.links-page h1 {
+  font-weight: 300;
+}
 .links-page h1 em {
-  color: var(--accent);
+  background: var(--prism-vivid);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  padding-right: 0.06em;
 }
 .links-page a {
   transition: padding 0.5s var(--ease), color 0.4s;
 }
 .links-page a:hover {
   padding-left: 12px;
-  color: var(--accent);
+  color: var(--ink);
 }
 .links-page p {
   margin: 25px 0 40px;
@@ -1509,7 +1665,8 @@
   .contact-panel {
     padding: clamp(28px, 5vh, 54px) clamp(16px, 5vw, 40px) clamp(56px, 9vh, 90px);
   }
-  .contact-card {
+  .contact-card,
+  .contact-sheet {
     max-width: none;
   }
   .contact-stage {
@@ -1518,6 +1675,9 @@
   }
 }
 @media (max-width: 767px) {
+  .reel-card {
+    width: 80vw;
+  }
   .svc {
     --aw: 58vw;
     height: calc(100svh + (var(--n) - 1) * 66svh);
@@ -1529,8 +1689,8 @@
   .svc-includes {
     display: none;
   }
-  .svc-drum {
-    font-size: clamp(40px, 11.2vw, 80px);
+  .svc {
+    --svc-type: clamp(40px, 11.2vw, 80px);
   }
   .svc-tagline {
     font-size: 13.5px;
@@ -1620,6 +1780,14 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .reel {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .reel-track,
+  .reel-card .media {
+    animation: none;
+  }
   .svc-stage,
   .svc-arch-wrap,
   .svc-drum,

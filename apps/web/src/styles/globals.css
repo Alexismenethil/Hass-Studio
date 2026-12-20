@@ -2,25 +2,34 @@
 @import "./scenes.css";
 @import "./admin.css";
 /*
- * Espresso & cream. Warm black for the night scenes, a cream paper for the day
- * ones, and one caramel light that belongs to neither: buttons, accents, the
- * italic word in a title.
+ * Pearl & ink, in the manner of a gallery: a pearl page, ink type, white for
+ * what is lifted off it, and the work bringing the colour. The one light the
+ * studio owns is the prism the opening breaks into — it is the hover, the
+ * glow and the glass, never a flat paint. (The old warm names stay as
+ * aliases so nothing reaches for a colour that no longer exists.)
  */
 :root {
-  --paper: #f2ebe1;
-  --paper-dark: #e6dccd;
-  --ink: #1b1511;
-  --ink-soft: #4b3d33;
-  --muted: #8a7a6c;
-  --accent: #a2683d;
-  --caramel: #c99668;
-  --olive: var(--accent);
-  --night: #0f0b09;
-  --espresso: #17110e;
-  --coffee: #2a1f19;
-  --line: rgba(27, 21, 17, 0.13);
-  --line-dark: rgba(242, 235, 225, 0.14);
-  --cream-soft: rgba(242, 235, 225, 0.62);
+  --paper: #f5f5f2;
+  --paper-dark: #e8e8e4;
+  --white: #ffffff;
+  --ink: #111113;
+  --ink-soft: #46464b;
+  --muted: #86868b;
+  --iris: #5b4ff0;
+  --accent: var(--iris);
+  --caramel: var(--iris);
+  --olive: var(--iris);
+  --night: #0c0c0e;
+  --espresso: #111113;
+  --coffee: #1d1d21;
+  --line: rgba(17, 17, 19, 0.1);
+  --line-dark: rgba(255, 255, 255, 0.16);
+  --cream-soft: rgba(255, 255, 255, 0.64);
+  /* The prism: pale for washes and fills, vivid for thin lines and glints. */
+  --prism: linear-gradient(115deg, #ffd0b3 0%, #ffb0d6 24%, #cdb6ff 50%, #a9cbff 74%, #b4f1e1 100%);
+  --prism-vivid: linear-gradient(115deg, #ff9466 0%, #ff5fae 26%, #9a6bff 52%, #4e8dff 76%, #35d3b2 100%);
+  --prism-ring: conic-gradient(from 210deg, #ff9466, #ff5fae, #9a6bff, #4e8dff, #35d3b2, #ffd36e, #ff9466);
+  --lift: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 0 0 1px rgba(17, 17, 19, 0.06), 0 30px 60px -36px rgba(17, 17, 19, 0.35);
   --gutter: clamp(18px, 4.4vw, 76px);
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-io: cubic-bezier(0.76, 0, 0.24, 1);
@@ -38,15 +47,16 @@ body {
   margin: 0;
   background: var(--paper);
   color: var(--ink);
-  font-family: var(--font-sans), sans-serif;
+  font-family: var(--font-sans), system-ui, sans-serif;
   font-size: 14px;
+  letter-spacing: -0.006em;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
 }
 ::selection {
-  background: var(--accent);
-  color: #fff;
+  background: #ddd6ff;
+  color: var(--ink);
 }
 button,
 input,
@@ -97,6 +107,7 @@ p {
 h1,
 h2 {
   font-family: var(--font-serif), Georgia, serif;
+  font-weight: 300;
   letter-spacing: -0.035em;
   line-height: 0.95;
 }

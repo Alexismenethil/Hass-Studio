@@ -288,7 +288,7 @@ export function MirrorStage({
     <section
       ref={root}
       className="stage"
-      data-header="dark"
+      data-header="light"
       aria-label={title}
       style={{ "--m": count } as CSSProperties}
     >

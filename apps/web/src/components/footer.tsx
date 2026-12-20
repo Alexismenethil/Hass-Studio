@@ -6,7 +6,7 @@ import { Media } from "./media";
 import { text, copy, type Settings, type Locale } from "@/lib/content";
 
 /**
- * The closing scene: an invitation, a caramel button, and the studio's name
+ * The closing scene: an invitation, a prism orb to say hello, and the studio's name
  * standing up out of the floor, letter by letter, as the page runs out.
  */
 export function Footer({ settings, locale }: { settings: Settings; locale: Locale }) {
@@ -19,7 +19,7 @@ export function Footer({ settings, locale }: { settings: Settings; locale: Local
     ["contact", "/" + locale + "/contact"],
   ] as const;
   return (
-    <footer className="foot" data-header="dark">
+    <footer className="foot" data-header="light">
       <div className="foot-glow" aria-hidden="true" />
       <div className="foot-cta">
         <div className="foot-say">

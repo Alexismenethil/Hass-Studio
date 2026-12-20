@@ -35,10 +35,12 @@ const tagline = (text: string) => {
 };
 
 /**
- * The work, one chapter each, stacked like cards on a table. A chapter rises
- * out of the dark tilted away from you; the laptop stands up and its lid opens
- * as it reaches the middle, the display wakes, a phone floats in beside it.
- * When the next one slides over it, it sinks back into the dark.
+ * The work, one chapter each, stacked like cards on a table. Each chapter is a
+ * room lit by its own project (the cover, blurred into light, tints the pearl).
+ * Everything in it moves sideways with the page: the name comes in from the
+ * right letter by letter and keeps going left, the laptop slides in from the
+ * left on a turntable, stands up and opens its lid, and the phone crosses it
+ * from the right. When the next one slides over it, it sinks into the light.
  *
  * The choreography is all scroll-driven CSS on each chapter's own view
  * timeline; script only plays the video of the chapter on screen.
@@ -75,7 +77,7 @@ export function WorkChapters({
   }, []);
 
   return (
-    <section ref={root} id="work" className="work" data-header="dark">
+    <section ref={root} id="work" className="work" data-header="light">
       <header className="work-head">
         <h2 className="work-heading" data-chars>
           <Chars text={heading} italicLast />

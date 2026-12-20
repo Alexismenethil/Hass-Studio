@@ -5,11 +5,13 @@
  * with the studio's work: website screens, phones, round details and a few
  * quiet blank cards. The paper bends away towards the edges of the screen
  * (`curve`), so the work wraps around the title instead of sitting flat behind
- * it, drifts slowly, and breaks into a prism at its edges (`aber`).
+ * it, turns slowly sideways (the pan, driven from script), and breaks into a
+ * prism at its edges (`aber`).
  *
  * A glass lens follows the pointer and magnifies what is under it. Scrolling
- * flies into the bubble (`dive`) and lets the light go down to espresso
- * (`night`), which is the colour the work is shown on next.
+ * flies into the bubble (`dive`) and on into the light (`light`): the prism
+ * widens, the pictures overexpose from the middle outwards and the page is
+ * left pearl, which is what the work is shown on next.
  *
  * The scene is evaluated three times, once per colour channel, at slightly
  * different places: that is the chromatic aberration, and inside the lens the
@@ -40,19 +42,29 @@ uniform float uIntro;    // 0..1 the bubble opening
 uniform float uCurve;
 uniform float uZoom;
 uniform vec2 uPan;
+uniform float uTwist;    // a turn of the whole paper around the middle, in radians
 uniform float uCard;
 uniform float uSquash;
 uniform float uAber;
 uniform float uDive;
-uniform float uNight;
+uniform float uLight;
 uniform float uClear;    // the clearing around the title, as an ellipse radius
 uniform vec2 uClearShape;
 
-const vec3 PEARL = vec3(0.957, 0.941, 0.918);
-const vec3 BLANK = vec3(0.922, 0.902, 0.875);
-const vec3 SKELETON = vec3(0.78, 0.75, 0.71);
-const vec3 NIGHT = vec3(0.090, 0.067, 0.055);
+const vec3 PEARL = vec3(0.961, 0.961, 0.949);
+const vec3 BLANK = vec3(0.992, 0.992, 0.988);
+const vec3 SKELETON = vec3(0.80, 0.80, 0.82);
 const float TAU = 6.2831853;
+
+// The studio's light: peach, pink, lilac, blue and a breath of mint, the way a
+// prism or a soap film breaks white. Never the full rainbow: no yellow-green.
+const vec3 HUES[5] = vec3[5](
+  vec3(1.00, 0.63, 0.47),
+  vec3(1.00, 0.47, 0.73),
+  vec3(0.67, 0.50, 1.00),
+  vec3(0.38, 0.62, 1.00),
+  vec3(0.42, 0.90, 0.82)
+);
 
 float hash21(vec2 p) {
   p = fract(p * vec2(123.34, 456.21));
@@ -65,10 +77,11 @@ float box(vec2 p, vec2 b, float r) {
   return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
 }
 
-// A soft rainbow for the prism and the glass, leaning warm so it belongs to the
-// espresso and cream around it.
 vec3 prism(float t) {
-  return 0.55 + 0.45 * cos(TAU * (t + vec3(0.0, 0.31, 0.62)));
+  float x = fract(t) * 5.0;
+  int i = int(floor(x));
+  float f = smoothstep(0.0, 1.0, fract(x));
+  return mix(HUES[i], HUES[(i + 1) % 5], f);
 }
 
 // "object-fit: cover" inside one tile of the atlas. s is 0..1 across the shape
@@ -95,6 +108,10 @@ vec3 scene(vec2 p) {
   float k = uCurve;
   float g = r > 1e-4 ? atan(r * k) / (r * k) : 1.0;
   vec2 q = p * g;
+
+  // Flying in, the paper turns a little around the middle, like a stair.
+  float cs = cos(uTwist), sn = sin(uTwist);
+  q = mat2(cs, sn, -sn, cs) * q;
 
   vec2 gq = q * uZoom + uPan;
   gq.y += 0.035 * sin(gq.x * 1.6 + uTime * 0.21);
@@ -162,46 +179,46 @@ vec3 scene(vec2 p) {
     float l = box(bl - vec2(-0.86 + w, y - 0.55), vec2(w, 0.035), 0.03);
     lines = max(lines, 1.0 - smoothstep(-0.02, 0.02, l));
   }
-  vec3 blank = mix(BLANK, SKELETON, lines * 0.55);
+  vec3 blank = mix(BLANK, SKELETON, lines * 0.5);
+  // Some blank cards are glass instead, tinted by the prism behind them.
+  vec3 glass = mix(BLANK, prism(h2 * 0.9 + uTime * 0.02), 0.32 + 0.2 * (1.0 - bl.y * 0.5));
+  blank = mix(blank, glass, step(0.955, h));
   vec3 fill = mix(picture, blank, isBlank);
 
   // A soft shadow lifts each card off the paper.
-  float shade = (1.0 - smoothstep(0.0, 0.11 * uCard, d)) * (1.0 - inside) * 0.085;
+  float shade = (1.0 - smoothstep(0.0, 0.12 * uCard, d)) * (1.0 - inside) * 0.075;
   vec3 col = PEARL * (1.0 - shade);
   col = mix(col, fill, inside);
 
   // The prism: a thin rim of colour along the edges, stronger towards the
   // sides of the screen.
-  float rim = (1.0 - smoothstep(0.0, 0.03 * uCard + aa * 0.5, abs(d))) * smoothstep(0.35, 1.2, rr);
+  float rim = (1.0 - smoothstep(0.0, 0.032 * uCard + aa * 0.5, abs(d))) * smoothstep(0.3, 1.15, rr);
   vec3 tint = prism(atan(sp.y, sp.x) / TAU + rr * 0.7 + uTime * 0.03 + h2);
-  col = mix(col, col * 0.8 + tint * 0.42, rim * 0.5);
+  col = mix(col, col * 0.75 + tint * 0.5, rim * 0.6);
 
   // A sheen travels across the paper now and then.
   float band = sin((p.x * 0.8 + p.y * 0.5) * 1.6 - uTime * 0.23);
   float sheen = smoothstep(0.86, 1.0, band) * inside * (1.0 - isBlank);
-  col = mix(col, col * 0.7 + prism(p.x * 0.4 + uTime * 0.05) * 0.4 + 0.12, sheen * 0.45);
+  col = mix(col, col * 0.7 + prism(p.x * 0.4 + uTime * 0.05) * 0.4 + 0.12, sheen * 0.4);
 
   // The title's clearing: the work comes close but never covers the words.
   float clearing = smoothstep(uClear * 0.45, uClear, length(p * uClearShape));
-  col = mix(PEARL, col, mix(0.07, 1.0, clearing));
+  col = mix(PEARL, col, mix(0.06, 1.0, clearing));
 
   // Opening: the work appears from the middle outwards, like a ripple.
   float wave = uIntro * 2.6 - 0.3;
   float appear = smoothstep(rr - 0.45, rr + 0.05, wave);
   col = mix(PEARL, col, appear);
 
-  // Nightfall, like an evening: the light turns amber first, a warm glow
-  // burns at the far end behind the title, and only then does it go down to
-  // the espresso the work is shown on (never through grey). The pictures keep
-  // a little warm light until the very end.
-  float dusk = sin(3.14159 * uNight);
-  vec3 amber = col * vec3(1.0, 0.79, 0.56) + vec3(0.09, 0.035, 0.0);
-  col = mix(col, amber, dusk * 0.85);
-  float glow = smoothstep(0.0, 0.3, uNight) * (1.0 - smoothstep(0.42, 0.66, uNight));
-  col += vec3(0.42, 0.22, 0.08) * exp(-rr * rr * 1.6) * glow * 0.55;
-  float ember = (0.6 + 0.4 * inside) * (1.0 - smoothstep(0.82, 1.0, uNight));
-  vec3 night = NIGHT + col * vec3(0.17, 0.13, 0.1) * ember;
-  return mix(col, night, smoothstep(0.25, 0.85, uNight));
+  // Into the light. The pictures lift and wash out from the middle outwards
+  // while a ring of prism light opens around the title, then the page is left
+  // pearl. Never through grey, never through a darker colour.
+  float lift = smoothstep(0.0, 0.7, uLight);
+  float reach = smoothstep(rr - 0.8, rr + 0.3, uLight * 2.4);
+  col = mix(col, mix(col, vec3(1.0), 0.55) , lift * reach);
+  float halo = exp(-pow((rr - (0.35 + uLight * 1.1)) / 0.32, 2.0)) * sin(3.14159 * clamp(uLight * 1.15, 0.0, 1.0));
+  col += prism(rr * 0.6 + atan(sr.y, sr.x) / TAU * 0.5 - uTime * 0.04) * halo * 0.22;
+  return mix(col, PEARL, smoothstep(0.45, 0.95, uLight));
 }
 
 void main() {
@@ -223,9 +240,10 @@ void main() {
   vec2 lg = m + dp * lens;
   vec2 lb = m + dp * lens * (1.0 - split);
 
-  // Outside the glass the aberration grows towards the edges of the screen.
+  // Outside the glass the aberration grows towards the edges of the screen,
+  // and on the way into the light it opens into a full prism.
   float rr = dot(p * vec2(uSquash, 1.0), p * vec2(uSquash, 1.0));
-  vec2 ab = p * (uAber * 0.0042 * rr + uDive * 0.006);
+  vec2 ab = p * (uAber * 0.0042 * rr + uDive * 0.006 + sin(3.14159 * uLight) * 0.03);
   vec2 sr = mix(p + ab, lr, inLens);
   vec2 sg = mix(p, lg, inLens);
   vec2 sb = mix(p - ab, lb, inLens);
@@ -239,7 +257,7 @@ void main() {
     vec3 iri = prism(angle * 1.5 + uTime * 0.06 + u * 0.8);
     // The coloured rim of the glass, brighter where it faces away.
     float fresnel = smoothstep(0.62, 1.0, u) * inLens;
-    col = mix(col, col * 0.86 + iri * 0.42, fresnel * 0.9);
+    col = mix(col, col * 0.84 + iri * 0.45, fresnel * 0.9);
     // A highlight up and to the left, and a softer one below it.
     float spec = 1.0 - clamp(length(dp / R - vec2(-0.36, 0.42)) * 2.1, 0.0, 1.0);
     col += inLens * spec * spec * 0.5;
@@ -252,9 +270,9 @@ void main() {
 
   // The corners dissolve into the paper, as in a photograph of light.
   float corner = smoothstep(1.35, 2.3, length(p * vec2(uSquash * 1.05, 1.0)));
-  col = mix(col, mix(PEARL, NIGHT, uNight), corner * 0.4);
+  col = mix(col, PEARL, corner * 0.42);
 
   // A whisper of noise so the gradients never band.
   float n = hash21(gl_FragCoord.xy + fract(uTime) * 61.0) - 0.5;
-  outColor = vec4(col + n / 255.0, 1.0);
+  outColor = vec4(min(col, vec3(1.0)) + n / 255.0, 1.0);
 }`;

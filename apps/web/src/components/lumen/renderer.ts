@@ -10,11 +10,14 @@ export type Frame = {
   curve: number;
   zoom: number;
   pan: [number, number];
+  /** A turn of the paper around the middle, in radians. */
+  twist: number;
   card: number;
   squash: number;
   aber: number;
   dive: number;
-  night: number;
+  /** 0..1 the way into the light at the end of the dive. */
+  light: number;
   clear: number;
   clearShape: [number, number];
   lens: [number, number, number, number];
@@ -115,11 +118,12 @@ export function createLumen(canvas: HTMLCanvasElement) {
     curve: at("uCurve"),
     zoom: at("uZoom"),
     pan: at("uPan"),
+    twist: at("uTwist"),
     card: at("uCard"),
     squash: at("uSquash"),
     aber: at("uAber"),
     dive: at("uDive"),
-    night: at("uNight"),
+    light: at("uLight"),
     clear: at("uClear"),
     clearShape: at("uClearShape"),
   };
@@ -128,7 +132,7 @@ export function createLumen(canvas: HTMLCanvasElement) {
   gl.activeTexture(gl.TEXTURE0);
   gl.bindTexture(gl.TEXTURE_2D, texture);
   // A pearl sheet until the pictures arrive.
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([236, 231, 224, 255]));
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([234, 234, 230, 255]));
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
@@ -142,6 +146,9 @@ export function createLumen(canvas: HTMLCanvasElement) {
   gl.uniform1i(u.tallCount, 0);
 
   let lost = false;
+  // Set once disposed: pictures that arrive after that are dropped, not drawn
+  // onto a texture that no longer exists (React mounts twice in development).
+  let dead = false;
   canvas.addEventListener("webglcontextlost", (e) => {
     e.preventDefault();
     lost = true;
@@ -155,13 +162,13 @@ export function createLumen(canvas: HTMLCanvasElement) {
       Promise.all(web.map((t) => load(t.src))),
       Promise.all(tall.map((t) => load(t.src))),
     ]);
-    if (lost) return 0;
+    if (lost || dead) return 0;
     const sheet = document.createElement("canvas");
     sheet.width = SHEET;
     sheet.height = SHEET;
     const ctx = sheet.getContext("2d");
     if (!ctx) return 0;
-    ctx.fillStyle = "#ece7e0";
+    ctx.fillStyle = "#eaeae6";
     ctx.fillRect(0, 0, SHEET, SHEET);
     const list: number[] = [];
     let webCount = 0;
@@ -214,17 +221,18 @@ export function createLumen(canvas: HTMLCanvasElement) {
   }
 
   const render = (f: Frame) => {
-    if (lost) return;
+    if (lost || dead) return;
     gl.uniform1f(u.time, f.time);
     gl.uniform1f(u.intro, f.intro);
     gl.uniform1f(u.curve, f.curve);
     gl.uniform1f(u.zoom, f.zoom);
     gl.uniform2f(u.pan, f.pan[0], f.pan[1]);
+    gl.uniform1f(u.twist, f.twist);
     gl.uniform1f(u.card, f.card);
     gl.uniform1f(u.squash, f.squash);
     gl.uniform1f(u.aber, f.aber);
     gl.uniform1f(u.dive, f.dive);
-    gl.uniform1f(u.night, f.night);
+    gl.uniform1f(u.light, f.light);
     gl.uniform1f(u.clear, f.clear);
     gl.uniform2f(u.clearShape, f.clearShape[0], f.clearShape[1]);
     gl.uniform4f(u.lens, f.lens[0], f.lens[1], f.lens[2], f.lens[3]);
@@ -232,6 +240,7 @@ export function createLumen(canvas: HTMLCanvasElement) {
   }
 
   const dispose = () => {
+    dead = true;
     gl.deleteTexture(texture);
     gl.deleteBuffer(buffer);
     gl.deleteVertexArray(vao);

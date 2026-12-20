@@ -15,7 +15,7 @@ export default async function Services({ params }: { params: Promise<{ lang: Loc
       title: text(c.title, lang),
       tagline: text(c.description, lang).replace(/\n/g, " "),
       includes: text(c.services, lang),
-      media: c.image || covers[0] || s.heroImage,
+      aura: covers[0] || c.image || s.heroImage,
       covers: covers.length ? covers : [c.image || s.heroImage],
       count: own.length,
     };

@@ -1,15 +1,16 @@
-/* HASS Studio — public site. Espresso nights, cream mornings, one caramel light. */
+/* HASS Studio — public site. Pearl paper, ink type, and the prism for light. */
 
 /* ————— Type & shared pieces ————— */
 .display {
   font-family: var(--font-serif), Georgia, serif;
-  font-size: clamp(60px, 11.5vw, 210px);
-  line-height: 0.9;
+  font-weight: 300;
+  font-size: clamp(60px, 11vw, 200px);
+  line-height: 0.92;
   letter-spacing: -0.045em;
 }
 .display .italic,
 h2 .italic {
-  color: var(--accent);
+  color: inherit;
 }
 .line {
   display: block;
@@ -81,7 +82,7 @@ h2 .italic {
   position: absolute;
   inset: -12%;
   border-radius: 50%;
-  background: var(--accent);
+  background: var(--prism);
   transform: translateY(102%);
   transition: transform 0.75s var(--ease);
   z-index: -1;
@@ -101,7 +102,12 @@ h2 .italic {
 }
 .orb-dark {
   background: var(--ink);
-  color: var(--paper);
+  color: #fff;
+  transition: color 0.5s var(--ease);
+}
+.orb-dark:hover,
+.orb-dark:focus-visible {
+  color: var(--ink);
 }
 .pill {
   position: relative;
@@ -126,7 +132,7 @@ h2 .italic {
   inset: 0;
   z-index: -1;
   border-radius: inherit;
-  background: var(--accent);
+  background: var(--prism);
   transform: translateY(101%);
   transition: transform 0.6s var(--ease);
 }
@@ -135,16 +141,16 @@ h2 .italic {
 }
 .pill-ink {
   background: var(--ink);
-  color: var(--paper);
+  color: #fff;
+}
+.pill-ink:hover {
+  color: var(--ink);
 }
 .pill-ghost {
-  border: 1px solid var(--line-dark);
+  border: 1px solid var(--line);
 }
 .pill-ghost:hover {
-  color: var(--night);
-}
-.pill-ghost::before {
-  background: var(--paper);
+  color: var(--ink);
 }
 .arrow-down {
   transform: rotate(90deg);
@@ -185,9 +191,9 @@ h2 .italic {
 }
 
 /* ————— Header ————— */
-/* Two pills float over the page: the studio and the way around it on the
-   left, the language and the way to talk on the right. Ink over the cream
-   scenes, smoked glass over the night ones. */
+/* Two ink pills float over the page: the studio and the way around it on the
+   left, the language and the way to talk on the right. Over the few dark
+   scenes they turn to frosted glass. */
 .site-header {
   position: fixed;
   inset: 0 0 auto;
@@ -197,7 +203,7 @@ h2 .italic {
   justify-content: space-between;
   gap: 10px;
   padding: clamp(12px, 1.5vw, 20px) clamp(12px, 1.6vw, 24px);
-  color: var(--paper);
+  color: #fff;
   pointer-events: none;
   transition: transform 0.8s var(--ease);
 }
@@ -213,10 +219,10 @@ h2 .italic {
   height: 52px;
   border-radius: 60px;
   background: var(--ink);
-  color: var(--paper);
+  color: #fff;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.07),
-    0 18px 44px -26px rgba(27, 21, 17, 0.8);
+    inset 0 1px 0 rgba(255, 255, 255, 0.09),
+    0 18px 44px -26px rgba(17, 17, 19, 0.75);
   transition:
     background-color 0.5s,
     color 0.5s,
@@ -224,10 +230,10 @@ h2 .italic {
 }
 .site-header.on-dark .nav-pill,
 .site-header.on-dark .header-lang {
-  background: rgba(246, 238, 227, 0.09);
-  -webkit-backdrop-filter: blur(18px) saturate(1.3);
-  backdrop-filter: blur(18px) saturate(1.3);
-  box-shadow: inset 0 0 0 1px rgba(246, 238, 227, 0.13);
+  background: rgba(255, 255, 255, 0.1);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  backdrop-filter: blur(18px) saturate(1.4);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
 }
 .nav-pill {
   display: flex;
@@ -245,23 +251,24 @@ h2 .italic {
 .wordmark > b {
   font-family: var(--font-serif), Georgia, serif;
   font-weight: 400;
-  font-size: 25px;
+  font-size: 24px;
   line-height: 1;
-  letter-spacing: 0.01em;
+  letter-spacing: -0.01em;
 }
 .wordmark > small {
   font-size: 7.5px;
+  font-weight: 500;
   line-height: 1.25;
   letter-spacing: 0.34em;
   padding-top: 2px;
-  opacity: 0.62;
+  opacity: 0.6;
 }
 .wordmark img {
   width: auto;
   height: 30px;
   object-fit: contain;
 }
-/* The mark: a small pearl, the same light as the bubble on the opening. */
+/* The mark: a small pearl of the same prism as the bubble on the opening. */
 .pearl {
   position: relative;
   flex: none;
@@ -270,14 +277,14 @@ h2 .italic {
   border-radius: 50%;
   overflow: hidden;
   isolation: isolate;
-  background: #efe4d6;
+  background: #f4f1fb;
 }
 .pearl::before {
   content: "";
   position: absolute;
   inset: -35%;
   z-index: -1;
-  background: conic-gradient(from 20deg, #f2c49c, #f7e8d6, #c8d2ef, #e2c4ee, #f6d6b4, #bfe1da, #f2c49c);
+  background: conic-gradient(from 20deg, #ffc9ad, #fff4ea, #c9d6ff, #e7c6ff, #ffd0e6, #bff1e2, #ffc9ad);
   filter: blur(3px);
   animation: spin 10s linear infinite;
 }
@@ -288,8 +295,8 @@ h2 .italic {
   border-radius: 50%;
   background:
     radial-gradient(circle at 33% 28%, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.3) 20%, transparent 44%),
-    radial-gradient(circle at 72% 80%, rgba(96, 58, 32, 0.38), transparent 58%);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28);
+    radial-gradient(circle at 72% 80%, rgba(64, 48, 140, 0.34), transparent 58%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3);
 }
 .desktop-nav {
   display: flex;
@@ -297,21 +304,21 @@ h2 .italic {
   gap: 2px;
   height: 30px;
   padding-left: 8px;
-  border-left: 1px solid rgba(246, 238, 227, 0.14);
+  border-left: 1px solid rgba(255, 255, 255, 0.14);
 }
 .desktop-nav a {
   padding: 10px 15px;
   border-radius: 40px;
   font-size: 13px;
-  color: rgba(246, 238, 227, 0.7);
+  color: rgba(255, 255, 255, 0.68);
   transition:
     color 0.35s,
     background-color 0.35s;
 }
 .desktop-nav a:hover,
 .desktop-nav a.active {
-  color: var(--paper);
-  background: rgba(246, 238, 227, 0.09);
+  color: #fff;
+  background: rgba(255, 255, 255, 0.1);
 }
 .header-right {
   display: flex;
@@ -323,6 +330,7 @@ h2 .italic {
   align-items: center;
   gap: 7px;
   font-size: 10.5px;
+  font-weight: 500;
   letter-spacing: 0.08em;
 }
 .header-lang {
@@ -340,7 +348,7 @@ h2 .italic {
   font-style: normal;
   opacity: 0.3;
 }
-/* The way to talk: a caramel drop at the end of the pill that floods it on hover. */
+/* The way to talk: a drop of prism at the end of the pill that floods it on hover. */
 .nav-cta {
   position: relative;
   display: flex;
@@ -350,9 +358,10 @@ h2 .italic {
   overflow: hidden;
   isolation: isolate;
   font-size: 13px;
+  font-weight: 500;
 }
 .site-header.on-dark .nav-cta {
-  background: var(--paper);
+  background: #fff;
   color: var(--ink);
 }
 .nav-cta::before {
@@ -365,14 +374,15 @@ h2 .italic {
   height: 34px;
   margin-top: -17px;
   border-radius: 50%;
-  background: var(--accent);
+  background: conic-gradient(from var(--spin), #ff9466, #ff5fae, #9a6bff, #4e8dff, #35d3b2, #ffd36e, #ff9466);
+  animation: spin-light 6s linear infinite;
   transition: transform 0.7s var(--ease);
 }
 .nav-cta:hover::before {
   transform: scale(8);
 }
 .site-header .nav-cta:hover {
-  color: #fff;
+  color: var(--ink);
 }
 .nav-cta i {
   display: grid;
@@ -380,6 +390,9 @@ h2 .italic {
   width: 34px;
   height: 34px;
   color: #fff;
+}
+.nav-cta:hover i {
+  color: var(--ink);
 }
 .nav-cta svg {
   width: 15px;
@@ -395,7 +408,7 @@ h2 .italic {
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: rgba(246, 238, 227, 0.1);
+  background: rgba(255, 255, 255, 0.1);
 }
 .menu-button span {
   display: block;
@@ -453,8 +466,8 @@ h2 .italic {
 }
 /* A paragraph is written in as it is read: it starts as a watermark, and a
    reading cursor tied to the paragraph's own scroll passes through it in
-   reading order — each word lifting into place and glowing caramel for an
-   instant before it settles into ink. No blur: at this size blur only smudges. */
+   reading order — each word lifting into place and glowing in its own colour
+   of the prism for an instant before it settles into ink. No blur: at this size blur only smudges. */
 [data-words] {
   --word-ink: var(--ink);
 }
@@ -491,7 +504,7 @@ h2 .italic {
     42% {
       opacity: 1;
       transform: none;
-      color: var(--accent);
+      color: oklch(0.62 0.19 calc(30deg - var(--wi, 0) * 23deg));
     }
     100% {
       opacity: 1;
@@ -564,8 +577,8 @@ h2 .italic {
   }
 }
 
-/* ————— The veil: a caramel band sweeps the page away, the night follows it,
-   and the destination is named. Two layers, one transform each. ————— */
+/* ————— The veil: a band of prism light sweeps the page away, a pearl sheet
+   follows it, and the destination is named. Two layers, one transform each. ————— */
 .veil {
   position: fixed;
   inset: 0;
@@ -588,12 +601,12 @@ h2 .italic {
   will-change: transform;
 }
 .veil-warm {
-  background: linear-gradient(180deg, #e9c9a3, var(--caramel) 40%, var(--accent));
+  background: linear-gradient(100deg, #ffc2a3, #ff9fcd 28%, #c7aaff 52%, #9fc3ff 76%, #a9eedb);
 }
 .veil-sheet {
   background:
-    radial-gradient(ellipse 60% 42% at 50% 40%, rgba(162, 104, 61, 0.3), transparent 70%),
-    var(--night);
+    radial-gradient(ellipse 60% 42% at 50% 40%, rgba(199, 170, 255, 0.22), transparent 70%),
+    var(--paper);
 }
 .veil.is-cover .veil-warm,
 .veil.is-cover .veil-sheet {
@@ -626,7 +639,7 @@ h2 .italic {
   justify-items: center;
   gap: clamp(16px, 3vh, 30px);
   width: 92vw;
-  color: var(--paper);
+  color: var(--ink);
   text-align: center;
   opacity: 0;
 }
@@ -640,9 +653,10 @@ h2 .italic {
 }
 .veil-mark {
   font-size: 10px;
+  font-weight: 500;
   letter-spacing: 0.5em;
   padding-left: 0.5em;
-  color: var(--caramel);
+  color: var(--muted);
 }
 .veil-name {
   display: flex;
@@ -651,10 +665,11 @@ h2 .italic {
   overflow: hidden;
   padding-bottom: 0.14em;
   font-family: var(--font-serif), Georgia, serif;
+  font-weight: 300;
   font-style: italic;
   font-size: clamp(44px, 7vw, 112px);
   line-height: 1;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.03em;
 }
 .veil-name span {
   display: inline-block;
@@ -686,11 +701,12 @@ h2 .italic {
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: var(--caramel);
-  color: var(--night);
+  background: var(--ink);
+  color: #fff;
   font-family: var(--font-serif), Georgia, serif;
   font-style: italic;
   font-size: 20px;
+  box-shadow: 0 20px 40px -18px rgba(17, 17, 19, 0.6);
   transform: scale(0);
   transition: transform 0.55s var(--ease);
 }
@@ -701,13 +717,23 @@ h2 .italic {
 /* ————— Home · the bubble ————— */
 /* The opening: a bubble papered on the inside with the studio's work, the
    title in its quiet middle, a lens that follows the pointer. The bubble is
-   one WebGL pass (components/lumen); scrolling flies into it and the light
-   goes down to the espresso the work is shown on. The copy's motion is CSS on
-   the section's own view timeline. */
+   one WebGL pass (components/lumen); it turns sideways on its own, and
+   scrolling flies into it and on into the light, which leaves the page pearl
+   for the work. The copy's motion is CSS on the section's own view timeline. */
+@property --spin {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+@keyframes spin-light {
+  to {
+    --spin: 360deg;
+  }
+}
 .lumen {
   position: relative;
   height: 240svh;
-  background: var(--espresso);
+  background: var(--paper);
   /* The page's scroll-padding would shift every range by the header's height. */
   view-timeline: --lumen;
   view-timeline-inset: 0;
@@ -719,7 +745,11 @@ h2 .italic {
   min-height: 560px;
   overflow: hidden;
   isolation: isolate;
-  background: #f4f0ea;
+  background: var(--paper);
+  /* Sideways belongs to the bubble (a finger can throw it round), down to the page. */
+  touch-action: pan-y pinch-zoom;
+  -webkit-user-select: none;
+  user-select: none;
 }
 .lumen-gl {
   position: absolute;
@@ -730,19 +760,11 @@ h2 .italic {
 }
 .lumen.no-gl .lumen-stage {
   background:
-    radial-gradient(ellipse 56% 46% at 50% 50%, #f8f4ef, transparent),
-    radial-gradient(circle at 18% 82%, rgba(201, 150, 104, 0.28), transparent 42%),
-    radial-gradient(circle at 86% 14%, rgba(176, 192, 232, 0.28), transparent 42%),
-    #eee7dd;
-}
-/* Where the light has gone down: the header turns light over it. */
-.lumen-night {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 35%;
-  bottom: 0;
-  pointer-events: none;
+    radial-gradient(ellipse 56% 46% at 50% 50%, #fbfbf9, transparent),
+    radial-gradient(circle at 16% 80%, rgba(255, 176, 214, 0.38), transparent 40%),
+    radial-gradient(circle at 86% 16%, rgba(169, 203, 255, 0.42), transparent 42%),
+    radial-gradient(circle at 80% 86%, rgba(255, 208, 179, 0.4), transparent 38%),
+    var(--paper);
 }
 .lumen-copy {
   position: absolute;
@@ -752,46 +774,29 @@ h2 .italic {
   grid-template-columns: 100%;
   align-content: center;
   justify-items: center;
-  gap: clamp(30px, 5.4vh, 56px);
+  gap: clamp(32px, 5.6vh, 60px);
   padding: 0 var(--gutter);
   text-align: center;
   pointer-events: none;
 }
 .lumen-title {
+  display: grid;
   font-family: var(--font-serif), Georgia, serif;
-  font-size: clamp(60px, 10.2vw, 190px);
-  line-height: 0.9;
-  letter-spacing: -0.045em;
+  font-weight: 300;
+  font-size: clamp(58px, 9.4vw, 172px);
+  line-height: 0.94;
+  letter-spacing: -0.042em;
   color: var(--ink);
 }
-.lumen-title .italic {
-  color: #94582f;
-}
-.lumen-title {
-  display: grid;
-}
-.lumen-ink,
-.lumen-cream {
+.lumen-ink {
   grid-area: 1 / 1;
-}
-.lumen-cream {
-  color: #f6eee3;
-  opacity: 0;
-}
-.lumen-cream .italic {
-  color: #e2b588;
-}
-/* Without scroll-driven animations the renderer hands over --night. */
-@supports not (animation-timeline: view()) {
-  .lumen-ink {
-    opacity: calc(1 - clamp(0, (var(--night, 0) - 0.72) * 12, 1));
-  }
-  .lumen-cream {
-    opacity: clamp(0, (var(--night, 0) - 0.64) * 12, 1);
-  }
 }
 .lt {
   display: block;
+}
+.lt.italic {
+  font-weight: 300;
+  letter-spacing: -0.035em;
 }
 .lw,
 .lw-in {
@@ -812,8 +817,67 @@ h2 .italic {
     filter 1.4s var(--ease) calc(0.25s + var(--wi) * 130ms),
     transform 1.9s var(--ease-out) calc(0.25s + var(--wi) * 130ms);
 }
+/* Made digital: each letter stands on a bit until it is decoded. The bit is
+   drawn over the letter's own box, so the line keeps its width throughout;
+   along the line the bits run through the prism, peach to blue. */
+.lb {
+  position: relative;
+  display: inline-block;
+  --bit: oklch(0.68 0.17 calc(40deg - var(--bt, 0) * 230deg));
+}
+.lb-ch {
+  display: inline-block;
+}
+.lb-bit {
+  position: absolute;
+  left: 50%;
+  top: 54%;
+  translate: -50% -50%;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-style: normal;
+  font-weight: 230;
+  font-size: 0.56em;
+  line-height: 1;
+  letter-spacing: 0;
+  color: var(--bit);
+  opacity: 0;
+  scale: 0.5;
+  pointer-events: none;
+}
+.lb.is-thin .lb-bit {
+  font-size: 0.38em;
+  top: 56%;
+}
+.js .lb .lb-ch,
+.js .lb .lb-bit {
+  transition:
+    opacity 0.3s var(--ease),
+    filter 0.5s var(--ease),
+    scale 0.5s var(--ease);
+}
+.js .lb:not(.is-on) .lb-ch {
+  opacity: 0;
+  filter: blur(7px);
+}
+.js .lb:not(.is-on) .lb-bit {
+  opacity: 1;
+  scale: 1;
+}
+.js .lb.is-on .lb-ch {
+  animation: bit-lock 1.1s var(--ease) both;
+}
+@keyframes bit-lock {
+  from {
+    color: var(--bit);
+    text-shadow: 0 0 0.35em color-mix(in oklch, var(--bit) 70%, transparent);
+  }
+  to {
+    color: var(--ink);
+    text-shadow: 0 0 0 transparent;
+  }
+}
 .lumen-idea {
-  width: min(540px, 100%);
+  width: min(560px, 100%);
   pointer-events: auto;
 }
 .js .idea {
@@ -824,41 +888,56 @@ h2 .italic {
   opacity: 1;
   translate: none;
   transition:
-    opacity 1s var(--ease) 1.05s,
-    translate 1.5s var(--ease-out) 1.05s,
+    opacity 1s var(--ease) 1.6s,
+    translate 1.5s var(--ease-out) 1.6s,
     background-color 0.4s,
     box-shadow 0.4s;
 }
-/* One line to start a conversation, on frosted glass. */
+/* One line to start a conversation, on white glass. When it is being written
+   in, the prism wakes up around it and turns slowly. */
 .idea {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 7px 7px 7px 18px;
+  padding: 7px 7px 7px 20px;
   border-radius: 60px;
-  background: rgba(255, 252, 248, 0.74);
-  -webkit-backdrop-filter: blur(20px) saturate(1.4);
-  backdrop-filter: blur(20px) saturate(1.4);
+  background: rgba(255, 255, 255, 0.78);
+  -webkit-backdrop-filter: blur(22px) saturate(1.5);
+  backdrop-filter: blur(22px) saturate(1.5);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.95),
-    0 0 0 1px rgba(27, 21, 17, 0.07),
-    0 30px 70px -34px rgba(60, 36, 18, 0.55);
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 0 0 1px rgba(17, 17, 19, 0.06),
+    0 30px 70px -34px rgba(17, 17, 19, 0.38);
   transition:
     background-color 0.4s,
     box-shadow 0.4s;
 }
+.idea::before {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  z-index: -1;
+  border-radius: inherit;
+  background: conic-gradient(from var(--spin), #ff9466, #ff5fae, #9a6bff, #4e8dff, #35d3b2, #ffd36e, #ff9466);
+  filter: blur(14px);
+  opacity: 0;
+  transition: opacity 0.6s var(--ease);
+  animation: spin-light 5s linear infinite;
+}
+.idea:hover::before {
+  opacity: 0.35;
+}
+.idea:focus-within::before {
+  opacity: 0.75;
+}
 .idea:focus-within {
-  background: rgba(255, 252, 248, 0.95);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.95),
-    0 0 0 1px rgba(162, 104, 61, 0.55),
-    0 0 0 6px rgba(162, 104, 61, 0.12),
-    0 30px 70px -34px rgba(60, 36, 18, 0.55);
+  background: rgba(255, 255, 255, 0.96);
 }
 .idea-mark {
   display: grid;
   place-items: center;
-  color: var(--accent);
+  color: #8f6bff;
 }
 .idea input {
   flex: 1;
@@ -874,7 +953,7 @@ h2 .italic {
   outline: none;
 }
 .idea input::placeholder {
-  color: rgba(75, 61, 51, 0.6);
+  color: rgba(70, 70, 75, 0.62);
   opacity: 1;
 }
 .idea button {
@@ -890,8 +969,10 @@ h2 .italic {
   overflow: hidden;
   isolation: isolate;
   background: var(--ink);
-  color: var(--paper);
+  color: #fff;
   font-size: 13.5px;
+  font-weight: 500;
+  transition: color 0.45s var(--ease);
 }
 .idea button::before {
   content: "";
@@ -899,9 +980,13 @@ h2 .italic {
   inset: 0;
   z-index: -1;
   border-radius: inherit;
-  background: var(--accent);
+  background: var(--prism);
   transform: translateY(101%);
   transition: transform 0.6s var(--ease);
+}
+.idea button:hover,
+.idea button:focus-visible {
+  color: var(--ink);
 }
 .idea button:hover::before,
 .idea button:focus-visible::before {
@@ -913,7 +998,7 @@ h2 .italic {
 .idea button svg {
   width: 15px;
 }
-/* The way on, said quietly: a word and a ring at the foot of the screen. */
+/* The way on, said quietly: a ring at the foot of the screen. */
 .lumen-go {
   position: absolute;
   left: 50%;
@@ -923,25 +1008,23 @@ h2 .italic {
   justify-items: center;
   gap: 12px;
   translate: -50% 0;
-  font-size: 9.5px;
-  letter-spacing: 0.26em;
-  text-transform: uppercase;
-  color: var(--ink-soft);
+  color: var(--ink);
 }
 .lumen-go i {
   display: grid;
   place-items: center;
   width: 46px;
   height: 46px;
-  border: 1px solid rgba(27, 21, 17, 0.08);
   border-radius: 50%;
-  background: rgba(255, 252, 248, 0.88);
-  box-shadow: 0 14px 30px -16px rgba(43, 26, 14, 0.6);
+  background: rgba(255, 255, 255, 0.82);
+  box-shadow:
+    inset 0 1px 0 #fff,
+    0 0 0 1px rgba(17, 17, 19, 0.06),
+    0 14px 30px -16px rgba(17, 17, 19, 0.45);
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
   transition:
     background-color 0.4s,
-    border-color 0.4s,
     color 0.4s;
 }
 .lumen-go svg {
@@ -949,16 +1032,15 @@ h2 .italic {
   animation: go-bob 2.6s var(--ease-io) infinite;
 }
 .lumen-go:hover i {
-  border-color: var(--ink);
   background: var(--ink);
-  color: var(--paper);
+  color: #fff;
 }
 .js .lumen-go > * {
   opacity: 0;
 }
 .js .lumen.is-in .lumen-go > * {
   opacity: 1;
-  transition: opacity 1.2s var(--ease) 1.8s;
+  transition: opacity 1.2s var(--ease) 2.2s;
 }
 @keyframes go-bob {
   0%,
@@ -983,33 +1065,24 @@ h2 .italic {
   }
 }
 @supports (animation-timeline: view()) {
-  /* Flying in, the words part and pass the camera, one after another. */
+  /* Flying in, the words part and pass the camera, one after another, while
+     the bubble goes on into the light. */
   .lw {
     animation: word-past linear both;
     animation-timeline: --lumen;
-    animation-range: contain calc(74% + var(--wi) * (9% / var(--wn)))
+    animation-range: contain calc(72% + var(--wi) * (9% / var(--wn)))
       contain calc(88% + var(--wi) * (8% / var(--wn)));
-  }
-  /* Ink to cream as the light goes down: the cream words come in over the ink
-     ones while those are still solid, so the title is never see-through. */
-  .lumen-cream {
-    animation: fade-in linear both;
-    animation-timeline: --lumen;
-    animation-range: contain 66% contain 70%;
-  }
-  .lumen-ink {
-    animation: fade-away linear both;
-    animation-timeline: --lumen;
-    animation-range: contain 69.5% contain 70.5%;
   }
   @keyframes word-past {
     0% {
       opacity: 1;
       transform: none;
+      filter: none;
     }
     100% {
       opacity: 0;
       transform: translate3d(var(--ex), var(--ey), 0) scale(2.6);
+      filter: blur(6px);
     }
   }
   .lumen-idea,
@@ -1027,27 +1100,63 @@ h2 .italic {
   position: relative;
   z-index: 2;
   padding-bottom: 32px;
-  background: var(--espresso);
-  color: var(--paper);
+  background: var(--paper);
+  color: var(--ink);
+  overflow-x: clip;
 }
+/* The statement before the work: two lines that pass each other sideways as
+   the page goes by, one from the right and one from the left. */
 .work-head {
   display: grid;
-  gap: clamp(20px, 3.4vh, 34px);
-  padding: clamp(120px, 20vh, 220px) var(--gutter) clamp(80px, 13vh, 150px);
-}
-.work-head .eyebrow {
-  color: var(--cream-soft);
-}
-.work-head .eyebrow span {
-  color: var(--caramel);
+  padding: clamp(110px, 18vh, 210px) 0 clamp(90px, 14vh, 160px);
 }
 .work-heading {
-  max-width: 13ch;
-  font-size: clamp(52px, 8.6vw, 156px);
-  line-height: 0.92;
+  display: grid;
+  font-size: clamp(54px, 10.4vw, 196px);
+  font-weight: 300;
+  line-height: 0.96;
+  letter-spacing: -0.045em;
+}
+.work-heading .cline {
+  white-space: nowrap;
+  padding: 0 var(--gutter);
+}
+.work-heading .cline:last-child {
+  justify-self: end;
 }
 .work-heading .italic {
-  color: var(--caramel);
+  color: var(--ink);
+}
+@supports (animation-timeline: view()) {
+  .work-heading .cline {
+    animation: pass-left linear both;
+    animation-timeline: view();
+    animation-range: cover;
+  }
+  .work-heading .cline:last-child {
+    animation-name: pass-right;
+  }
+  @media (max-width: 767px) {
+    .work-heading .cline {
+      animation-range: cover 10% cover 90%;
+    }
+  }
+  @keyframes pass-left {
+    from {
+      transform: translate3d(8vw, 0, 0);
+    }
+    to {
+      transform: translate3d(-8vw, 0, 0);
+    }
+  }
+  @keyframes pass-right {
+    from {
+      transform: translate3d(-8vw, 0, 0);
+    }
+    to {
+      transform: translate3d(8vw, 0, 0);
+    }
+  }
 }
 .ch {
   /* The title's size, shared with the stage so the laptop can stand in front of
@@ -1060,6 +1169,8 @@ h2 .italic {
   view-timeline: --ch;
   view-timeline-inset: 0;
 }
+/* Each chapter is a room lit by its own project: the cover, blurred to light,
+   tints the pearl, so every room has the colour of the work it holds. */
 .ch-inner {
   position: absolute;
   inset: 0;
@@ -1069,10 +1180,10 @@ h2 .italic {
   overflow: hidden;
   isolation: isolate;
   border-radius: 32px 32px 0 0;
-  background: var(--espresso);
+  background: var(--paper);
   box-shadow:
-    0 -40px 80px -24px rgba(0, 0, 0, 0.6),
-    inset 0 1px 0 rgba(242, 235, 225, 0.09);
+    0 -36px 80px -40px rgba(17, 17, 19, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
   transform-origin: 50% 0;
 }
 .ch-aura {
@@ -1083,19 +1194,20 @@ h2 .italic {
 }
 .ch-aura img {
   position: absolute;
-  inset: -6%;
-  width: 112%;
-  height: 112%;
+  inset: -10%;
+  width: 120%;
+  height: 120%;
   max-width: none;
-  opacity: 0.4;
+  opacity: 0.62;
+  filter: saturate(1.35);
 }
 .ch-aura::after {
   content: "";
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(ellipse 62% 56% at 50% 54%, transparent, rgba(23, 17, 14, 0.82) 72%, var(--espresso)),
-    linear-gradient(180deg, rgba(23, 17, 14, 0.5), transparent 30%, transparent 70%, rgba(23, 17, 14, 0.8));
+    radial-gradient(ellipse 64% 58% at 50% 56%, rgba(255, 255, 255, 0.2), rgba(245, 245, 242, 0.62) 70%, rgba(245, 245, 242, 0.9)),
+    linear-gradient(180deg, rgba(245, 245, 242, 0.55), transparent 32%, transparent 68%, rgba(245, 245, 242, 0.85));
 }
 .ch-title {
   position: relative;
@@ -1103,12 +1215,13 @@ h2 .italic {
   flex: none;
   margin: clamp(8px, 2vh, 24px) -2vw 0;
   font-family: var(--font-serif), Georgia, serif;
+  font-weight: 300;
   font-size: var(--tf);
-  line-height: 0.86;
-  letter-spacing: -0.045em;
+  line-height: 0.88;
+  letter-spacing: -0.05em;
   text-align: center;
   white-space: nowrap;
-  color: rgba(242, 235, 225, 0.94);
+  color: var(--ink);
 }
 .ch-word {
   display: inline-block;
@@ -1144,7 +1257,7 @@ h2 .italic {
 }
 .ch-device .laptop-main {
   -webkit-box-reflect: unset;
-  filter: drop-shadow(0 60px 50px rgba(0, 0, 0, 0.5));
+  filter: drop-shadow(0 50px 44px rgba(17, 17, 19, 0.3));
 }
 .ch-phone {
   position: absolute;
@@ -1161,11 +1274,11 @@ h2 .italic {
   aspect-ratio: 9 / 19.5;
   overflow: hidden;
   border-radius: 16% / 7.4%;
-  background: #0d0a08;
+  background: #111113;
   box-shadow:
-    0 0 0 2px #2b2420,
-    0 0 0 5px #0d0a08,
-    0 40px 60px -20px rgba(0, 0, 0, 0.7);
+    0 0 0 2px #3a3a40,
+    0 0 0 5px #111113,
+    0 40px 60px -22px rgba(17, 17, 19, 0.55);
   animation: phone-float 7s ease-in-out infinite alternate;
 }
 .ch-phone-body img {
@@ -1184,9 +1297,9 @@ h2 .italic {
   aspect-ratio: 16 / 10;
   border-radius: 5.5% / 8.8%;
   box-shadow:
-    0 0 0 2px #2b2420,
-    0 0 0 8px #0d0a08,
-    0 40px 60px -20px rgba(0, 0, 0, 0.7);
+    0 0 0 2px #3a3a40,
+    0 0 0 8px #111113,
+    0 40px 60px -22px rgba(17, 17, 19, 0.55);
 }
 .ch-phone.is-wide .ch-phone-body img {
   object-position: 50% 50%;
@@ -1212,10 +1325,11 @@ h2 .italic {
 .ch-line {
   max-width: 34ch;
   font-family: var(--font-serif), Georgia, serif;
+  font-weight: 350;
   font-size: clamp(20px, 1.9vw, 30px);
   line-height: 1.18;
-  letter-spacing: -0.012em;
-  color: rgba(242, 235, 225, 0.86);
+  letter-spacing: -0.015em;
+  color: var(--ink);
 }
 .ch-go {
   display: inline-flex;
@@ -1223,9 +1337,10 @@ h2 .italic {
   align-items: center;
   gap: 18px;
   font-size: 10.5px;
-  letter-spacing: 0.24em;
+  font-weight: 500;
+  letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: var(--cream-soft);
+  color: var(--ink-soft);
   transition: color 0.4s;
 }
 .ch-go-ring {
@@ -1236,12 +1351,11 @@ h2 .italic {
   aspect-ratio: 1;
   overflow: hidden;
   isolation: isolate;
-  border: 1px solid rgba(201, 150, 104, 0.55);
   border-radius: 50%;
-  color: var(--caramel);
-  transition:
-    color 0.45s,
-    border-color 0.45s;
+  background: var(--ink);
+  color: #fff;
+  box-shadow: 0 18px 40px -20px rgba(17, 17, 19, 0.6);
+  transition: color 0.45s;
 }
 .ch-go-ring::before {
   content: "";
@@ -1249,7 +1363,8 @@ h2 .italic {
   inset: 0;
   z-index: -1;
   border-radius: 50%;
-  background: var(--caramel);
+  background: conic-gradient(from var(--spin), #ffb08a, #ff8ac4, #b593ff, #85b2ff, #86e8d0, #ffe08a, #ffb08a);
+  animation: spin-light 5s linear infinite;
   transform: scale(0);
   transition: transform 0.6s var(--ease);
 }
@@ -1258,11 +1373,10 @@ h2 .italic {
   transition: transform 0.6s var(--ease);
 }
 .ch-go:hover {
-  color: var(--paper);
+  color: var(--ink);
 }
 .ch-go:hover .ch-go-ring {
-  color: var(--night);
-  border-color: var(--caramel);
+  color: var(--ink);
 }
 .ch-go:hover .ch-go-ring::before {
   transform: none;
@@ -1274,20 +1388,53 @@ h2 .italic {
   position: absolute;
   inset: 0;
   z-index: 5;
-  background: var(--night);
+  background: var(--paper);
   opacity: 0;
   pointer-events: none;
 }
 @supports (animation-timeline: view()) {
-  /* Arriving: the laptop stands up out of the dark and its lid opens. */
+  /* The room's light drifts sideways the whole way through. */
+  .ch-aura img {
+    animation: aura-pan linear both;
+    animation-timeline: --ch;
+    animation-range: cover;
+  }
+  @keyframes aura-pan {
+    from {
+      transform: translate3d(7%, 0, 0) scale(1.12);
+    }
+    to {
+      transform: translate3d(-7%, 0, 0) scale(1.12);
+    }
+  }
+  /* The name comes in from the right, letter by letter, and keeps going left
+     while the page moves: it is centred only while the chapter is. */
+  .ch-title {
+    animation: title-pass linear both;
+    animation-timeline: --ch;
+    animation-range: cover 0% cover 100%;
+  }
+  @keyframes title-pass {
+    from {
+      transform: translate3d(22vw, 0, 0);
+    }
+    50% {
+      transform: none;
+    }
+    to {
+      transform: translate3d(-22vw, 0, 0);
+    }
+  }
+  /* Arriving: the laptop slides in from the left on a turntable, stands up and
+     its lid opens. */
   .ch-device {
     animation: ch-rise linear both;
     animation-timeline: --ch;
-    animation-range: cover 6% cover 46%;
+    animation-range: cover 4% cover 46%;
   }
   @keyframes ch-rise {
     from {
-      transform: translate3d(0, 26%, -360px) rotateX(38deg) scale(0.9);
+      transform: translate3d(-26%, 22%, -320px) rotateY(34deg) rotateX(30deg) scale(0.9);
     }
     to {
       transform: none;
@@ -1319,15 +1466,16 @@ h2 .italic {
       opacity: 0;
     }
   }
+  /* The phone crosses it the other way, from the right. */
   .ch-phone {
     animation: ch-phone linear both;
     animation-timeline: --ch;
-    animation-range: cover 20% cover 50%;
+    animation-range: cover 12% cover 50%;
   }
   @keyframes ch-phone {
     from {
       opacity: 0;
-      transform: translate3d(70%, 40%, -240px) rotateY(-50deg) rotateZ(14deg);
+      transform: translate3d(240%, 30%, -200px) rotateY(-58deg) rotateZ(16deg);
     }
     to {
       opacity: 1;
@@ -1343,10 +1491,12 @@ h2 .italic {
   @keyframes ch-letter {
     from {
       opacity: 0;
-      transform: translate3d(0, 0.42em, 0) rotateX(-85deg);
+      filter: blur(8px);
+      transform: translate3d(0.5em, 0.3em, 0) rotateY(-70deg);
     }
     to {
       opacity: 1;
+      filter: none;
       transform: none;
     }
   }
@@ -1365,7 +1515,7 @@ h2 .italic {
       transform: none;
     }
   }
-  /* Leaving: the next chapter slides over and this one sinks into the dark. */
+  /* Leaving: the next chapter slides over and this one sinks into the light. */
   .ch-inner {
     animation: ch-sink linear both;
     animation-timeline: --ch;
@@ -1384,7 +1534,7 @@ h2 .italic {
   }
   @keyframes ch-dim {
     to {
-      opacity: 0.86;
+      opacity: 0.8;
     }
   }
 }
@@ -1403,7 +1553,7 @@ h2 .italic {
   content: "";
   position: absolute;
   inset: 0;
-  background: var(--night);
+  background: var(--paper);
   opacity: 0;
   transition: opacity 0.7s var(--ease) 0.08s;
 }
@@ -1446,7 +1596,7 @@ html[data-arrival="dive"] .stage-glow {
   position: absolute;
   inset: 0;
   z-index: 4;
-  background: var(--night);
+  background: var(--paper);
   opacity: 0;
   transition: opacity 1.1s var(--ease);
 }
@@ -1504,14 +1654,16 @@ html[data-arrival="dive"] .stage-glow {
 }
 
 /* ————— Home · the studio note and the services ————— */
+/* A white sheet slides over the last chapter: the person behind the work,
+   then what the studio does, row by row. */
 .note {
   position: relative;
   z-index: 20;
   margin-top: -32px;
   padding: clamp(110px, 18vh, 200px) var(--gutter) clamp(90px, 15vh, 170px);
   border-radius: 32px 32px 0 0;
-  background: var(--paper);
-  box-shadow: 0 -40px 80px -30px rgba(0, 0, 0, 0.5);
+  background: #fff;
+  box-shadow: 0 -40px 80px -40px rgba(17, 17, 19, 0.3);
 }
 .note-grid {
   display: grid;
@@ -1526,17 +1678,36 @@ html[data-arrival="dive"] .stage-glow {
   max-width: 24ch;
   margin: clamp(22px, 4vh, 36px) 0 clamp(30px, 5vh, 50px);
   font-family: var(--font-serif), Georgia, serif;
-  font-size: clamp(30px, 3.5vw, 60px);
+  font-weight: 300;
+  font-size: clamp(30px, 3.6vw, 62px);
   line-height: 1.1;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.028em;
 }
 .note-figure {
   position: relative;
   margin: 0;
   aspect-ratio: 4 / 5.2;
   overflow: hidden;
-  border-radius: 999px 999px 20px 20px;
+  border-radius: 999px 999px 24px 24px;
   background: var(--paper-dark);
+  box-shadow: 0 50px 90px -50px rgba(17, 17, 19, 0.45);
+}
+/* A ring of prism light around the portrait's arch. */
+.note-figure::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: conic-gradient(from var(--spin), #ffb08a, #ff8ac4, #b593ff, #85b2ff, #86e8d0, #ffe08a, #ffb08a);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: spin-light 9s linear infinite;
+  opacity: 0.85;
+  pointer-events: none;
 }
 .note-drift {
   position: absolute;
@@ -1571,40 +1742,39 @@ html[data-arrival="dive"] .stage-glow {
 .row:last-child {
   border-bottom: 1px solid var(--line);
 }
+/* Hovered, a band of prism light rises behind the row. */
 .row::before {
   content: "";
   position: absolute;
   inset: -1px calc(var(--gutter) * -1);
   z-index: -1;
-  background: var(--espresso);
+  background: var(--prism);
   transform: scaleY(0);
   transform-origin: 50% 100%;
   transition: transform 0.65s var(--ease);
-}
-.row:hover {
-  color: var(--paper);
 }
 .row:hover::before {
   transform: none;
   transform-origin: 50% 0;
 }
 .row-index {
-  font-size: 11px;
-  letter-spacing: 0.12em;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 12px;
   color: var(--muted);
 }
 .row-title {
   font-family: var(--font-serif), Georgia, serif;
+  font-weight: 300;
   font-size: clamp(36px, 4.8vw, 80px);
   line-height: 1;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.04em;
   transition: transform 0.7s var(--ease);
 }
 .row:hover .row-title {
   transform: translateX(16px);
 }
 .row-title em {
-  color: var(--accent);
+  font-style: italic;
 }
 .row-includes {
   font-size: 13px;
@@ -1613,13 +1783,14 @@ html[data-arrival="dive"] .stage-glow {
   transition: color 0.5s;
 }
 .row:hover .row-includes {
-  color: var(--cream-soft);
+  color: var(--ink-soft);
 }
 .row-count {
   display: flex;
   justify-content: flex-end;
   align-items: center;
   gap: 12px;
+  font-family: var(--font-mono), ui-monospace, monospace;
   font-size: 12px;
 }
 .row-count svg {
@@ -1665,17 +1836,19 @@ html[data-arrival="dive"] .stage-glow {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: clamp(32px, 7vw, 120px);
   padding: clamp(90px, 15vh, 170px) var(--gutter);
-  background: var(--espresso);
-  color: var(--paper);
+  background: #fff;
+  color: var(--ink);
   border-radius: 32px 32px 0 0;
+  box-shadow: 0 -40px 80px -46px rgba(17, 17, 19, 0.28);
 }
 .case-notes .eyebrow {
   display: block;
   margin-bottom: 22px;
-  color: var(--caramel);
+  color: var(--muted);
 }
 .case-notes p {
   font-family: var(--font-serif), Georgia, serif;
+  font-weight: 300;
   font-size: clamp(24px, 2.4vw, 38px);
   line-height: 1.24;
   letter-spacing: -0.015em;
@@ -1685,8 +1858,8 @@ html[data-arrival="dive"] .stage-glow {
   display: grid;
   gap: clamp(60px, 11vh, 130px);
   padding: clamp(80px, 13vh, 150px) var(--gutter) clamp(90px, 15vh, 170px);
-  background: var(--espresso);
-  color: var(--paper);
+  background: #fff;
+  color: var(--ink);
 }
 .case-notes + .case-shots {
   padding-top: 0;
@@ -1702,22 +1875,28 @@ html[data-arrival="dive"] .stage-glow {
   display: block;
   overflow: hidden;
   border-radius: clamp(10px, 1vw, 16px);
-  background: #241b16;
+  background: #f2f2f0;
   box-shadow:
-    0 60px 100px -50px rgba(0, 0, 0, 0.8),
-    0 0 0 1px rgba(242, 235, 225, 0.08);
+    0 60px 100px -50px rgba(17, 17, 19, 0.4),
+    0 0 0 1px rgba(17, 17, 19, 0.07);
 }
 .cshot-bar {
   display: flex;
   gap: 6px;
   padding: 12px 14px;
-  background: #241b16;
+  background: #f2f2f0;
 }
 .cshot-bar i {
-  width: 8px;
-  height: 8px;
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
-  background: rgba(242, 235, 225, 0.18);
+  background: #ff6159;
+}
+.cshot-bar i:nth-child(2) {
+  background: #ffbd2e;
+}
+.cshot-bar i:nth-child(3) {
+  background: #29c941;
 }
 .cshot-window img {
   display: block;
@@ -1729,7 +1908,7 @@ html[data-arrival="dive"] .stage-glow {
   font-size: 11px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--cream-soft);
+  color: var(--muted);
 }
 .cphones {
   display: flex;
@@ -1753,6 +1932,7 @@ html[data-arrival="dive"] .stage-glow {
 .cphones .ch-phone-body:nth-child(even) {
   margin-top: 60px;
 }
+/* The way on: a band of prism light rises behind the next name on hover. */
 .next-link {
   position: relative;
   display: grid;
@@ -1761,15 +1941,31 @@ html[data-arrival="dive"] .stage-glow {
   gap: 18px 24px;
   padding: clamp(90px, 15vh, 160px) var(--gutter);
   overflow: hidden;
-  background: var(--night);
-  color: var(--paper);
+  isolation: isolate;
+  background: var(--paper);
+  color: var(--ink);
+  border-top: 1px solid var(--line);
+}
+.next-link::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--prism);
+  transform: scaleY(0);
+  transform-origin: 50% 100%;
+  transition: transform 0.8s var(--ease);
+}
+.next-link:hover::before {
+  transform: none;
 }
 .next-link .eyebrow {
   grid-column: 1 / -1;
-  color: var(--caramel);
+  color: var(--muted);
 }
 .next-link-title {
   font-family: var(--font-serif), Georgia, serif;
+  font-weight: 300;
   font-size: clamp(54px, 9.5vw, 170px);
   line-height: 0.9;
   letter-spacing: -0.045em;
@@ -1935,6 +2131,8 @@ html[data-arrival="dive"] .stage-glow {
 }
 
 /* ————— Footer ————— */
+/* The closing scene, in daylight: an invitation, a glass orb to say hello,
+   and the studio's name standing up out of the floor in prism light. */
 .foot {
   position: relative;
   z-index: 21;
@@ -1942,19 +2140,25 @@ html[data-arrival="dive"] .stage-glow {
   padding: clamp(110px, 18vh, 190px) var(--gutter) 0;
   overflow: hidden;
   border-radius: 32px 32px 0 0;
-  background: var(--night);
-  color: var(--paper);
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 -40px 80px -46px rgba(17, 17, 19, 0.3);
   view-timeline: --foot;
   view-timeline-inset: 0;
 }
 .foot-glow {
   position: absolute;
   left: 50%;
-  bottom: -20%;
-  width: 130vw;
-  height: 90%;
+  bottom: -26%;
+  width: 140vw;
+  height: 96%;
   translate: -50% 0;
-  background: radial-gradient(ellipse 50% 60% at 50% 100%, rgba(201, 150, 104, 0.26), transparent 70%);
+  background:
+    radial-gradient(ellipse 30% 46% at 24% 100%, rgba(255, 176, 138, 0.55), transparent 70%),
+    radial-gradient(ellipse 30% 50% at 44% 100%, rgba(255, 138, 196, 0.45), transparent 70%),
+    radial-gradient(ellipse 30% 50% at 60% 100%, rgba(181, 147, 255, 0.5), transparent 70%),
+    radial-gradient(ellipse 30% 46% at 78% 100%, rgba(133, 178, 255, 0.5), transparent 70%);
+  filter: blur(30px);
   pointer-events: none;
 }
 .foot-cta {
@@ -1965,16 +2169,17 @@ html[data-arrival="dive"] .stage-glow {
   gap: 40px;
 }
 .foot-say .eyebrow {
-  color: var(--cream-soft);
+  color: var(--muted);
 }
 .foot-say h2 {
   max-width: 11ch;
   margin-top: 22px;
   font-size: clamp(54px, 8.4vw, 150px);
-  line-height: 0.92;
+  font-weight: 300;
+  line-height: 0.94;
 }
 .foot-say h2 .italic {
-  color: var(--caramel);
+  color: var(--ink);
 }
 .foot-avatar {
   position: relative;
@@ -1984,6 +2189,9 @@ html[data-arrival="dive"] .stage-glow {
   margin-bottom: 28px;
   overflow: hidden;
   border-radius: 50%;
+  box-shadow:
+    0 0 0 3px #fff,
+    0 18px 40px -18px rgba(17, 17, 19, 0.5);
 }
 .foot-avatar .media {
   position: absolute;
@@ -1992,6 +2200,7 @@ html[data-arrival="dive"] .stage-glow {
   height: 100%;
   object-fit: cover;
 }
+/* The orb: a soap bubble of the prism, its highlight up and to the left. */
 .foot-orb {
   position: relative;
   display: grid;
@@ -2002,22 +2211,41 @@ html[data-arrival="dive"] .stage-glow {
   overflow: hidden;
   isolation: isolate;
   border-radius: 50%;
-  background: var(--caramel);
-  color: var(--night);
+  color: var(--ink);
   font-size: 15px;
+  font-weight: 500;
+  background: #fff;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.7),
+    0 40px 80px -40px rgba(90, 60, 180, 0.55);
+  transition: transform 0.8s var(--ease);
 }
 .foot-orb::before {
   content: "";
   position: absolute;
-  inset: -10%;
+  inset: -20%;
+  z-index: -2;
+  background: conic-gradient(from var(--spin), #ffb08a, #ff8ac4, #b593ff, #85b2ff, #86e8d0, #ffe08a, #ffb08a);
+  filter: blur(18px);
+  animation: spin-light 7s linear infinite;
+}
+.foot-orb::after {
+  content: "";
+  position: absolute;
+  inset: 0;
   z-index: -1;
   border-radius: 50%;
-  background: var(--paper);
-  transform: translateY(102%);
-  transition: transform 0.75s var(--ease);
+  background:
+    radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.4) 18%, transparent 42%),
+    radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.05) 62%),
+    radial-gradient(circle at 70% 82%, rgba(60, 40, 140, 0.22), transparent 55%);
+  transition: opacity 0.6s var(--ease);
 }
-.foot-orb:hover::before {
-  transform: none;
+.foot-orb:hover {
+  transform: scale(1.06);
+}
+.foot-orb:hover::after {
+  opacity: 0.55;
 }
 .foot-orb span {
   display: inline-flex;
@@ -2026,6 +2254,10 @@ html[data-arrival="dive"] .stage-glow {
 }
 .foot-orb svg {
   width: 16px;
+  transition: transform 0.6s var(--ease);
+}
+.foot-orb:hover svg {
+  transform: rotate(45deg);
 }
 .foot-row {
   position: relative;
@@ -2035,7 +2267,7 @@ html[data-arrival="dive"] .stage-glow {
   gap: 22px 30px;
   margin-top: clamp(80px, 14vh, 150px);
   padding: 26px 0 0;
-  border-top: 1px solid var(--line-dark);
+  border-top: 1px solid var(--line);
 }
 .foot-nav {
   display: flex;
@@ -2044,11 +2276,11 @@ html[data-arrival="dive"] .stage-glow {
   font-size: 13px;
 }
 .foot-nav a {
-  opacity: 0.75;
-  transition: opacity 0.3s;
+  color: var(--ink-soft);
+  transition: color 0.3s;
 }
 .foot-nav a:hover {
-  opacity: 1;
+  color: var(--ink);
 }
 .foot-socials {
   display: flex;
@@ -2060,17 +2292,18 @@ html[data-arrival="dive"] .stage-glow {
   place-items: center;
   width: 42px;
   height: 42px;
-  border: 1px solid var(--line-dark);
   border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--line);
   transition:
     background 0.4s,
     color 0.4s,
-    border-color 0.4s;
+    box-shadow 0.4s;
 }
 .foot-social:hover {
-  background: var(--paper);
-  border-color: var(--paper);
-  color: var(--night);
+  background: var(--ink);
+  box-shadow: 0 0 0 1px var(--ink);
+  color: #fff;
 }
 .foot-social svg {
   width: 17px;
@@ -2081,7 +2314,7 @@ html[data-arrival="dive"] .stage-glow {
   gap: 6px;
   margin-left: 10px;
   font-size: 12px;
-  opacity: 0.75;
+  color: var(--ink-soft);
 }
 .foot-links svg {
   width: 14px;
@@ -2089,24 +2322,25 @@ html[data-arrival="dive"] .stage-glow {
 .foot-legal {
   grid-column: 1 / -1;
   font-size: 11.5px;
-  color: rgba(242, 235, 225, 0.4);
+  color: var(--muted);
 }
 .foot-mark {
   position: relative;
   display: flex;
   justify-content: center;
-  margin: clamp(10px, 3vw, 40px) calc(var(--gutter) * -1) -0.08em;
+  margin: clamp(10px, 3vw, 40px) calc(var(--gutter) * -1) -0.1em;
   font-family: var(--font-serif), Georgia, serif;
-  font-size: 43vw;
-  line-height: 0.72;
-  letter-spacing: -0.04em;
+  font-weight: 300;
+  font-size: 40vw;
+  line-height: 0.74;
+  letter-spacing: -0.06em;
   perspective: 1000px;
   user-select: none;
 }
 .foot-mark span {
   display: inline-block;
   padding-top: 0.08em;
-  background: linear-gradient(180deg, rgba(232, 200, 165, 0.17), rgba(201, 150, 104, 0.06) 62%, transparent 92%);
+  background: linear-gradient(180deg, rgba(17, 17, 19, 0.9), rgba(17, 17, 19, 0.55) 48%, rgba(17, 17, 19, 0) 86%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -2139,17 +2373,23 @@ html[data-arrival="dive"] .stage-glow {
   max-height: none;
   border: 0;
   padding: 26px var(--gutter);
-  background: var(--espresso);
-  color: var(--paper);
+  background:
+    radial-gradient(ellipse 60% 40% at 100% 100%, rgba(181, 147, 255, 0.28), transparent 70%),
+    radial-gradient(ellipse 50% 36% at 0% 100%, rgba(255, 176, 138, 0.28), transparent 70%),
+    var(--paper);
+  color: var(--ink);
 }
 .mobile-menu::backdrop {
-  background: var(--night);
+  background: rgba(245, 245, 242, 0.6);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
 }
 .menu-top {
   display: flex;
   justify-content: space-between;
   align-items: center;
   font-size: 11px;
+  font-weight: 500;
   letter-spacing: 0.24em;
 }
 .menu-top button {
@@ -2157,8 +2397,9 @@ html[data-arrival="dive"] .stage-glow {
   place-items: center;
   width: 44px;
   height: 44px;
-  border: 1px solid var(--line-dark);
   border-radius: 50%;
+  background: var(--ink);
+  color: #fff;
   font-size: 26px;
   line-height: 1;
 }
@@ -2170,17 +2411,18 @@ html[data-arrival="dive"] .stage-glow {
   align-items: center;
   gap: 18px;
   padding: 16px 0;
-  border-bottom: 1px solid var(--line-dark);
+  border-bottom: 1px solid var(--line);
   font-family: var(--font-serif), Georgia, serif;
+  font-weight: 300;
   font-size: clamp(46px, 13vw, 64px);
   line-height: 1;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.035em;
 }
 .mobile-menu nav small {
-  font-family: var(--font-sans), sans-serif;
-  font-size: 10px;
-  letter-spacing: 0.1em;
-  color: var(--caramel);
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 11px;
+  letter-spacing: 0;
+  color: var(--muted);
 }
 .mobile-menu nav svg {
   margin-left: auto;
@@ -2194,15 +2436,15 @@ html[data-arrival="dive"] .stage-glow {
   margin-bottom: 34px;
 }
 .menu-cta {
-  background: var(--caramel);
-  color: var(--night);
+  background: var(--ink);
+  color: #fff;
 }
-.menu-cta::before {
-  background: var(--paper);
+.menu-cta:hover {
+  color: var(--ink);
 }
 .mobile-menu p {
   font-size: 12px;
-  color: var(--cream-soft);
+  color: var(--muted);
 }
 .mobile-menu[open] nav a {
   animation: menu-in 0.8s var(--ease) both;
@@ -2287,9 +2529,6 @@ html[data-arrival="dive"] .stage-glow {
   .lumen {
     height: 220svh;
   }
-  .lumen-night {
-    top: 33%;
-  }
   .lumen-title {
     font-size: clamp(54px, 15.6vw, 112px);
   }
@@ -2321,6 +2560,10 @@ html[data-arrival="dive"] .stage-glow {
   }
   .work-head {
     padding-top: clamp(100px, 16vh, 150px);
+  }
+  .work-heading {
+    font-size: 9.4vw;
+    line-height: 1.02;
   }
   .ch {
     min-height: 600px;
@@ -2392,8 +2635,6 @@ html[data-arrival="dive"] .stage-glow {
 }
 @media (prefers-reduced-motion: reduce) {
   .lw,
-  .lumen-ink,
-  .lumen-cream,
   .lumen-idea,
   .lumen-go,
   .lumen-go svg,
@@ -2417,9 +2658,6 @@ html[data-arrival="dive"] .stage-glow {
   }
   .lumen {
     height: 100svh;
-  }
-  .lumen-night {
-    display: none;
   }
   .js .lw-in,
   .js .idea,

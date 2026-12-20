@@ -34,9 +34,13 @@ export default async function ServicePage({ params }: { params: Params }) {
   const own = works.filter((w) => w.category_id === id);
   const next = categories.length > 1 ? categories[(index + 1) % categories.length] : null;
   const nextCover = next
-    ? next.image || works.filter((w) => w.category_id === next.id).map(workCover)[0] || ""
+    ? works.filter((w) => w.category_id === next.id).map(workCover)[0] || next.image || ""
     : "";
-  const cover = service.image || own.map(workCover)[0] || settings.heroImage;
+  // A strip of the service's own projects passes sideways under the title; the
+  // service's picture stands in only while it has none.
+  const covers = own.map(workCover).filter(Boolean);
+  const shots = covers.length ? covers : [service.image || settings.heroImage];
+  const reel = Array.from({ length: Math.max(5, shots.length) }, (_, i) => shots[i % shots.length]);
   const t = copy[lang];
   return (
     <main id="main">
@@ -68,9 +72,13 @@ export default async function ServicePage({ params }: { params: Params }) {
         </div>
       </section>
 
-      <div className="wide-media" data-arch>
-        <div className="wide-media-drift" data-parallax>
-          <Media src={cover} sizes="100vw" alt="" priority />
+      <div className="reel" aria-hidden="true">
+        <div className="reel-track">
+          {reel.map((src, i) => (
+            <span className="reel-card" key={i}>
+              <Media src={src} sizes="(max-width: 767px) 80vw, 46vw" alt="" priority={i < 2} />
+            </span>
+          ))}
         </div>
       </div>
 

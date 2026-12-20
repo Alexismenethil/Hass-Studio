@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties } from "re
 import { Arrow } from "./icon";
 import { Media } from "./media";
 import { createRenderer, type Texture } from "./gl/gl";
+import { auraSource } from "@/lib/media";
 import { copy, pad, type Locale } from "@/lib/content";
 import { clamp, easeInOut, easeOut, useScene } from "@/lib/scene";
 
@@ -12,13 +13,34 @@ export type ServiceSlide = {
   title: string;
   tagline: string;
   includes: string;
-  media: string;
+  /** The picture whose light fills the room: the first project's cover. */
+  aura: string;
   covers: string[];
   count: number;
 };
 
-/** Light burns through one photograph into the next along a drifting noise field. */
+/**
+ * Each service is a pearl room lit by its own projects: a tiny blurred copy of a
+ * cover, stretched over the screen, gives the room that work's colour. Going to
+ * the next one, its light burns through the last along a drifting noise field,
+ * and the burning edge runs through the prism.
+ */
 const DISSOLVE = `
+const vec3 PEARL = vec3(0.961, 0.961, 0.949);
+vec3 prism(float t) {
+  t = fract(t) * 5.0;
+  float f = smoothstep(0.0, 1.0, fract(t));
+  vec3 h0 = vec3(1.0, 0.816, 0.702);
+  vec3 h1 = vec3(1.0, 0.69, 0.84);
+  vec3 h2 = vec3(0.80, 0.71, 1.0);
+  vec3 h3 = vec3(0.66, 0.80, 1.0);
+  vec3 h4 = vec3(0.71, 0.945, 0.88);
+  if (t < 1.0) return mix(h0, h1, f);
+  if (t < 2.0) return mix(h1, h2, f);
+  if (t < 3.0) return mix(h2, h3, f);
+  if (t < 4.0) return mix(h3, h4, f);
+  return mix(h4, h0, f);
+}
 uniform sampler2D uA;
 uniform sampler2D uB;
 uniform vec2 uRes;
@@ -35,20 +57,27 @@ void main() {
   float edge = uP * 1.3 - 0.15;
   float field = n + (0.5 - uv.y) * 0.18;
   float m = 1.0 - smoothstep(edge - 0.09, edge + 0.09, field);
-  vec2 push = vec2(n - 0.5, n - 0.5) * 0.09;
-  vec2 ua = (uv - 0.5) / (1.0 + 0.1 * uP) + 0.5 + push * m;
-  vec2 ub = (uv - 0.5) / (1.1 - 0.1 * uP) + 0.5 - push * (1.0 - m);
+  // The light drifts slowly sideways, never quite still.
+  vec2 drift = vec2(sin(uTime * 0.05), cos(uTime * 0.037)) * 0.05;
+  vec2 ua = (uv - 0.5) / (1.0 + 0.1 * uP) + 0.5 + drift;
+  vec2 ub = (uv - 0.5) / (1.1 - 0.1 * uP) + 0.5 - drift;
   vec3 a = texture2D(uA, cover(ua, uRes, uImgA)).rgb;
   vec3 b = texture2D(uB, cover(ub, uRes, uImgB)).rgb;
   vec3 col = mix(a, b, m);
-  col += vec3(1.0, 0.72, 0.42) * m * (1.0 - m) * 4.0 * 0.32;
+  // Keep the picture's colour, lose its weight: more saturated, then lifted
+  // towards the pearl so the room stays light.
+  float l = dot(col, vec3(0.299, 0.587, 0.114));
+  col = mix(vec3(l), col, 1.55);
+  col = mix(col, PEARL, 0.4) + 0.06;
   float leaves = fbm(q * 1.4 + vec2(-uTime * 0.012, uTime * 0.008));
-  col *= mix(0.9, 1.06, smoothstep(0.4, 0.7, leaves));
+  col *= mix(0.97, 1.03, smoothstep(0.4, 0.7, leaves));
+  vec3 pr = prism(uv.x * 0.7 + uv.y * 0.35 + uTime * 0.03);
+  col = mix(col, pr, m * (1.0 - m) * 4.0 * 0.55);
   float ie = uIntro * 1.3 - 0.15;
   float shown = 1.0 - smoothstep(ie - 0.1, ie + 0.1, fbm(q * 2.0 + 7.0) + (uv.y - 0.5) * 0.3);
-  vec3 night = vec3(0.078, 0.086, 0.07);
-  col = mix(night, col, shown) + vec3(1.0, 0.7, 0.4) * shown * (1.0 - shown) * 4.0 * 0.25;
-  gl_FragColor = vec4(col, 1.0);
+  col = mix(PEARL, col, shown);
+  col = mix(col, pr, shown * (1.0 - shown) * 4.0 * 0.5);
+  gl_FragColor = vec4(min(col, vec3(1.0)), 1.0);
 }`;
 
 function CardCovers({ covers, active }: { covers: string[]; active: boolean }) {
@@ -105,7 +134,7 @@ export function ServicesCarousel({ slides, locale }: { slides: ServiceSlide[]; l
     if (!r) return;
     let loaded = 0;
     textures.current = slides.map((slide) =>
-      r.texture(slide.media, () => {
+      r.texture(auraSource(slide.aura), () => {
         loaded += 1;
         if (loaded === 1) surface.classList.add("is-ready");
       }),
@@ -115,8 +144,8 @@ export function ServicesCarousel({ slides, locale }: { slides: ServiceSlide[]; l
       r.destroy();
       renderer.current = null;
     };
-    // Media URLs identify the slides; re-create only when they change.
-  }, [slides.map((s) => s.media).join("|")]);
+    // The pictures identify the slides; re-create only when they change.
+  }, [slides.map((s) => s.aura).join("|")]);
 
   // Where the browser can tie animations to scroll itself, the arrival runs on the compositor
   // (see .svc in site.css). Moving layers from script lags native scrolling, which shakes on
@@ -141,7 +170,7 @@ export function ServicesCarousel({ slides, locale }: { slides: ServiceSlide[]; l
       const f = position - i;
       p = i + f - (0.62 * Math.sin(2 * Math.PI * f)) / (2 * Math.PI);
     }
-    // Light breaks through the dark as soon as the section reaches the screen.
+    // The room's light comes through the pearl as soon as the section reaches the screen.
     const enter = reduced ? 1 : easeOut(clamp((vh - rect.top) / (vh * 0.72)));
     el.style.setProperty("--enter", enter.toFixed(4));
     if (lifts.current === "script")
@@ -196,7 +225,7 @@ export function ServicesCarousel({ slides, locale }: { slides: ServiceSlide[]; l
       ref={root}
       id="services"
       className="svc"
-      data-header="dark"
+      data-header="light"
       aria-roledescription="carousel"
       aria-label={t.services}
       style={{ "--n": n } as CSSProperties}
@@ -239,7 +268,7 @@ export function ServicesCarousel({ slides, locale }: { slides: ServiceSlide[]; l
           <div className="svc-fallback">
             {slides.map((s, i) => (
               <div className="svc-fallback-item" data-slide={i} key={s.id}>
-                <Media src={s.media} sizes="100vw" />
+                <img className="media" src={auraSource(s.aura)} alt="" decoding="async" />
               </div>
             ))}
           </div>
@@ -290,6 +319,21 @@ export function ServicesCarousel({ slides, locale }: { slides: ServiceSlide[]; l
                 <CardCovers covers={s.covers} active={i === active} />
               </span>
             ))}
+            {/* The title again, in white, seen through the arch: where the name
+                crosses the picture it turns to light, over a band of frosted glass
+                so it never fights the words inside the picture. */}
+            <span className="svc-frost" aria-hidden="true" />
+            <span className="svc-knock" aria-hidden="true">
+              {slides.map((s, i) => (
+                <span key={s.id} className="svc-title" data-slide={i}>
+                  {Array.from(s.title).map((char, c) => (
+                    <span key={c} style={{ "--ci": c, "--cc": s.title.length } as CSSProperties}>
+                      {char === " " ? "\u00a0" : char}
+                    </span>
+                  ))}
+                </span>
+              ))}
+            </span>
             <span className="svc-arch-count">
               {pad(slide.count)} {t.projects}
             </span>
