@@ -1,3 +1,7 @@
+/**
+ * An arrow with a soft, swept head; `diagonal` points it up and to the right.
+ * It leans on a little when whatever holds it is hovered.
+ */
 export function Arrow({
   diagonal = false,
   className = "",
@@ -7,20 +11,53 @@ export function Arrow({
 }) {
   return (
     <svg
-      className={className}
+      className={"arrow" + (diagonal ? " is-diagonal" : "") + (className ? " " + className : "")}
       width="20"
       height="20"
       viewBox="0 0 24 24"
       fill="none"
       aria-hidden="true"
     >
+      <g transform={diagonal ? "rotate(-45 12 12)" : undefined}>
+        <path d="M4.6 12h14.3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+        <path
+          d="M13.4 6.3c1.5 2.7 3.5 4.6 6 5.7-2.5 1.1-4.5 3-6 5.7"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </g>
+    </svg>
+  );
+}
+/** A paper plane, for sending. */
+export function SendIcon({ className = "" }: { className?: string }) {
+  return (
+    <svg className={"send-icon " + className} width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <path
-        d={diagonal ? "M6 18 18 6M6 6h12v12" : "M4 12h15m-6-6 6 6-6 6"}
+        d="M20.4 3.6 3.9 10.1c-.7.3-.6 1.2.1 1.4l6.1 2.1 2.1 6.1c.2.7 1.1.8 1.4.1l6.8-16.2Z"
         stroke="currentColor"
-        strokeWidth="1.2"
-        strokeLinecap="round"
+        strokeWidth="1.5"
         strokeLinejoin="round"
       />
+      <path d="m10.1 13.6 4.6-4.6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+    </svg>
+  );
+}
+/** A little message: a speech bubble whose three dots type when it is hovered. */
+export function ChatIcon({ className = "" }: { className?: string }) {
+  return (
+    <svg className={"chat-icon " + className} width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d="M12 4.2c4.6 0 8.2 3 8.2 6.8s-3.6 6.8-8.2 6.8c-.9 0-1.8-.1-2.6-.3l-4.1 2.1c-.4.2-.9-.2-.8-.6l.7-3.2C4.4 14.6 3.8 12.9 3.8 11c0-3.8 3.6-6.8 8.2-6.8Z"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinejoin="round"
+      />
+      <circle className="chat-dot" cx="8.6" cy="11" r="1.15" fill="currentColor" />
+      <circle className="chat-dot" cx="12" cy="11" r="1.15" fill="currentColor" />
+      <circle className="chat-dot" cx="15.4" cy="11" r="1.15" fill="currentColor" />
     </svg>
   );
 }

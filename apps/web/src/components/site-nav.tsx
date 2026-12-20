@@ -3,7 +3,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { Arrow } from "./icon";
+import { Arrow, ChatIcon } from "./icon";
 import { copy, type Locale, type Settings } from "@/lib/content";
 import { loaderFor } from "@/lib/media";
 export function SiteNav({
@@ -124,7 +124,7 @@ export function SiteNav({
           <Link className="nav-cta" href={"/" + locale + "/contact"}>
             <span>{t.talk}</span>
             <i>
-              <Arrow diagonal />
+              <ChatIcon />
             </i>
           </Link>
         </div>
@@ -147,7 +147,7 @@ export function SiteNav({
         </nav>
         <div className="menu-foot">
           <Link className="pill menu-cta" href={"/" + locale + "/contact"} onClick={() => dialog.current?.close()}>
-            {t.talk} <Arrow diagonal />
+            {t.talk} <ChatIcon />
           </Link>
           <Link
             className="language-switch"

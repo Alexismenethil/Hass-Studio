@@ -396,11 +396,52 @@ h2 .italic {
   color: var(--ink);
 }
 .nav-cta svg {
-  width: 15px;
+  width: 17px;
   transition: transform 0.6s var(--ease);
 }
 .nav-cta:hover svg {
-  transform: rotate(45deg);
+  transform: scale(1.1);
+}
+/* Arrows lean on a little while whatever holds them is hovered. */
+.arrow > g {
+  transition: translate 0.5s var(--ease);
+}
+a:hover .arrow > g,
+button:hover .arrow > g {
+  translate: 1.6px 0;
+}
+a:hover .arrow.is-diagonal > g,
+button:hover .arrow.is-diagonal > g {
+  translate: 1.3px -1.3px;
+}
+/* The little message: its dots type while the way to talk is hovered. */
+.chat-dot {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+a:hover .chat-dot,
+button:hover .chat-dot {
+  animation: chat-type 0.9s ease-in-out infinite;
+}
+a:hover .chat-dot:nth-of-type(2),
+button:hover .chat-dot:nth-of-type(2) {
+  animation-delay: 0.12s;
+}
+a:hover .chat-dot:nth-of-type(3),
+button:hover .chat-dot:nth-of-type(3) {
+  animation-delay: 0.24s;
+}
+@keyframes chat-type {
+  0%,
+  60%,
+  100% {
+    translate: 0 0;
+    opacity: 0.55;
+  }
+  30% {
+    translate: 0 -2px;
+    opacity: 1;
+  }
 }
 .menu-button {
   display: none;
@@ -1035,7 +1076,17 @@ h2 .italic {
   outline-offset: 3px;
 }
 .idea button svg {
-  width: 15px;
+  width: 18px;
+}
+/* While an idea is being written, the little message types along. */
+.idea.is-focus button .chat-dot {
+  animation: chat-type 0.9s ease-in-out infinite;
+}
+.idea.is-focus button .chat-dot:nth-of-type(2) {
+  animation-delay: 0.12s;
+}
+.idea.is-focus button .chat-dot:nth-of-type(3) {
+  animation-delay: 0.24s;
 }
 /* The way on, said quietly: a ring at the foot of the screen. */
 .lumen-go {
@@ -2170,13 +2221,12 @@ html[data-arrival="dive"] .stage-glow {
 }
 
 /* ————— Footer ————— */
-/* The closing scene, in daylight: an invitation, a glass orb to say hello,
-   and the studio's name standing up out of the floor in prism light. */
+/* The closing scene, in daylight: an invitation and a glass orb to say hello. */
 .foot {
   position: relative;
   z-index: 21;
   margin-top: -32px;
-  padding: clamp(110px, 18vh, 190px) var(--gutter) 0;
+  padding: clamp(110px, 18vh, 190px) var(--gutter) clamp(30px, 5vh, 48px);
   overflow: hidden;
   border-radius: 32px 32px 0 0;
   background: var(--paper);
@@ -2209,6 +2259,19 @@ html[data-arrival="dive"] .stage-glow {
 }
 .foot-say .eyebrow {
   color: var(--muted);
+}
+/* On the contact page the invitation is already being taken up: only the
+   ways round the site are left. */
+.contact-main ~ .foot {
+  padding-top: clamp(40px, 7vh, 72px);
+}
+.contact-main ~ .foot .foot-cta {
+  display: none;
+}
+.contact-main ~ .foot .foot-row {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
 }
 .foot-say h2 {
   max-width: 11ch;
@@ -2292,11 +2355,11 @@ html[data-arrival="dive"] .stage-glow {
   gap: 8px;
 }
 .foot-orb svg {
-  width: 16px;
+  width: 19px;
   transition: transform 0.6s var(--ease);
 }
 .foot-orb:hover svg {
-  transform: rotate(45deg);
+  transform: scale(1.1);
 }
 .foot-row {
   position: relative;
@@ -2363,46 +2426,6 @@ html[data-arrival="dive"] .stage-glow {
   font-size: 11.5px;
   color: var(--muted);
 }
-.foot-mark {
-  position: relative;
-  display: flex;
-  justify-content: center;
-  margin: clamp(10px, 3vw, 40px) calc(var(--gutter) * -1) -0.1em;
-  font-family: var(--font-serif), Georgia, serif;
-  font-weight: 300;
-  font-size: 40vw;
-  line-height: 0.74;
-  letter-spacing: -0.06em;
-  perspective: 1000px;
-  user-select: none;
-}
-.foot-mark span {
-  display: inline-block;
-  padding-top: 0.08em;
-  background: linear-gradient(180deg, rgba(17, 17, 19, 0.9), rgba(17, 17, 19, 0.55) 48%, rgba(17, 17, 19, 0) 86%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  transform-origin: 50% 100%;
-}
-@supports (animation-timeline: view()) {
-  .foot-mark span {
-    animation: mark-rise linear both;
-    animation-timeline: --foot;
-    animation-range: entry calc(40% + var(--mi) * 7%) entry calc(80% + var(--mi) * 5%);
-  }
-  @keyframes mark-rise {
-    from {
-      opacity: 0;
-      transform: translate3d(0, 50%, 0) rotateX(80deg);
-    }
-    to {
-      opacity: 1;
-      transform: none;
-    }
-  }
-}
-
 /* ————— Menu ————— */
 .mobile-menu {
   inset: 0;
@@ -2692,13 +2715,16 @@ html[data-arrival="dive"] .stage-glow {
   .ch-foot,
   .ch-inner,
   .ch-shade,
-  .foot-mark span,
   [data-parallax],
   [data-words] .w,
   [data-arch],
   [data-arch] .media,
-  [data-tilt] {
+  [data-tilt],
+  .chat-dot {
     animation: none !important;
+  }
+  .arrow > g {
+    transition: none;
   }
   .lumen {
     height: 100svh;

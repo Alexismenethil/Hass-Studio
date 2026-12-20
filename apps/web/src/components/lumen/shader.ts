@@ -289,8 +289,8 @@ void main() {
   vec3 col = vec3(scene(sr).r, scene(sg).g, scene(sb).b);
 
   if (R > 0.0) {
-    // A little milk in the glass, more in the middle, so Burbu's face reads
-    // on whatever picture is behind it.
+    // A little milk in the glass, more in the middle, so whatever sits in it
+    // reads on whatever picture is behind it.
     col = mix(col, vec3(1.0), inLens * (0.36 - 0.22 * u * u));
     float angle = atan(dp.y, dp.x) / TAU;
     vec3 iri = prism(angle * 1.5 + uTime * 0.06 + u * 0.8);

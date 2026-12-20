@@ -1,12 +1,14 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { Arrow } from "./icon";
+import { Arrow, SendIcon } from "./icon";
 import { Sun } from "./cinema";
 import { contactSchema, copy, whatsappLink, type Locale } from "@/lib/content";
 
 type State = "idle" | "sending" | "sent" | "error";
-/** What the form is going through, for whoever is watching it (Burbu). */
+/** What the form is going through, for whoever is watching it (Hassi). */
 export type FormMood = "typing" | "rest" | "missing" | "sending" | "sent" | "error";
+/** The field being written in, when there is one. */
+export type FormField = "name" | "email" | "service" | "message";
 type Values = { name: string; email: string; service: string; message: string; website: string };
 
 /** A short form: name, email, service and a few words. */
@@ -22,7 +24,7 @@ export function ContactForm({
   services: string[];
   email: string;
   whatsapp: string;
-  onMood?: (mood: FormMood) => void;
+  onMood?: (mood: FormMood, field?: FormField, value?: string) => void;
   /** An idea arrived from the opening, already written in. */
   onIdea?: () => void;
 }) {
@@ -48,7 +50,7 @@ export function ContactForm({
   const set = (key: keyof Values, value: string) => {
     setValues((v) => ({ ...v, [key]: value }));
     setMissing((list) => list.filter((k) => k !== key));
-    onMood?.("typing");
+    if (key !== "website") onMood?.("typing", key, value);
   };
   const draft = () =>
     [
@@ -213,7 +215,7 @@ export function ContactForm({
 
       <button type="submit" className="contact-send" disabled={state === "sending"}>
         <span>{state === "sending" ? t.sending : t.send}</span>
-        <Arrow diagonal />
+        <SendIcon />
       </button>
       {whatsapp && (
         <a className="contact-alt" href={whatsappLink(whatsapp, draft())} target="_blank" rel="noopener noreferrer">

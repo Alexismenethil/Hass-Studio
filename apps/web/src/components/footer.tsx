@@ -1,17 +1,15 @@
 import Link from "next/link";
-import type { CSSProperties } from "react";
-import { Arrow, SocialIcon } from "./icon";
+import { Arrow, ChatIcon, SocialIcon } from "./icon";
 import { Chars } from "./text";
 import { Media } from "./media";
 import { text, copy, type Settings, type Locale } from "@/lib/content";
 
 /**
- * The closing scene: an invitation, a prism orb to say hello, and the studio's name
- * standing up out of the floor, letter by letter, as the page runs out.
+ * The closing scene: an invitation, a prism orb to say hello, and the ways
+ * round the site.
  */
 export function Footer({ settings, locale }: { settings: Settings; locale: Locale }) {
   const t = copy[locale];
-  const mark = settings.brand.split(" ")[0].toUpperCase() || "HASS";
   const links = [
     ["work", "/" + locale + "/work"],
     ["services", "/" + locale + "/services"],
@@ -34,7 +32,7 @@ export function Footer({ settings, locale }: { settings: Settings; locale: Local
         </div>
         <Link className="foot-orb" href={"/" + locale + "/contact"} data-magnetic="0.35" data-label={t.contact}>
           <span>
-            {t.talk} <Arrow diagonal />
+            {t.talk} <ChatIcon />
           </span>
         </Link>
       </div>
@@ -69,14 +67,6 @@ export function Footer({ settings, locale }: { settings: Settings; locale: Local
         <p className="foot-legal">
           © {new Date().getFullYear()} {settings.brand} · {t.made}
         </p>
-      </div>
-
-      <div className="foot-mark" aria-hidden="true">
-        {Array.from(mark).map((char, i) => (
-          <span key={i} style={{ "--mi": i, "--mc": mark.length } as CSSProperties}>
-            {char}
-          </span>
-        ))}
       </div>
     </footer>
   );

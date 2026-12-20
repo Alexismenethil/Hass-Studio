@@ -1,81 +1,74 @@
 "use client";
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ContactForm, type FormMood } from "./contact-form";
+import { useEffect, useRef } from "react";
+import { ContactForm, type FormField, type FormMood } from "./contact-form";
 import { Mascot, SAYINGS, type MascotHandle } from "./mascot";
-import { copy, type Locale } from "@/lib/content";
+import type { Locale } from "@/lib/content";
 
 /**
- * The contact desk: the page's title, Burbu, and under it one button that
- * opens the form (name, email, service, a description). Burbu says hello,
- * cheers when the form opens, watches while it is filled in, worries when
- * something is missing and celebrates when the message is sent.
+ * The contact desk: Hassi at its laptop on top of the form. It waves and
+ * writes hello into its bubble (a slip of the finger and all), then types
+ * along while the form is filled in: it greets the visitor by name, loves the
+ * service they pick, worries when something is missing, curls up into a ball
+ * while the message goes and cheers when it has arrived.
  */
 export function ContactDesk({
   locale,
   services,
   email,
   whatsapp,
-  children,
 }: {
   locale: Locale;
   services: string[];
   email: string;
   whatsapp: string;
-  children: ReactNode;
 }) {
-  const t = copy[locale];
   const words = SAYINGS[locale];
   const pet = useRef<MascotHandle>(null);
-  const drop = useRef<HTMLDivElement>(null);
-  const [open, setOpen] = useState(false);
-  // Clipped while it opens or closes, free once open, so the sheet's glow shows.
-  const [settled, setSettled] = useState(false);
-  const typed = useRef(0);
+  const idea = useRef(false);
+  const name = useRef("");
+  const greeted = useRef("");
+  const nameTimer = useRef(0);
+  const back = useRef(0);
 
   useEffect(() => {
-    if (window.location.hash === "#message") setOpen(true);
-    const hello = window.setTimeout(() => pet.current?.say(words.contact, 4600), 900);
-    return () => window.clearTimeout(hello);
+    const hello = window.setTimeout(() => {
+      pet.current?.wave(1700);
+      pet.current?.feel("happy", 1300);
+    }, 450);
+    // The form has already said whether an idea came along from the opening.
+    const write = window.setTimeout(() => void pet.current?.write(idea.current ? words.idea : words.contact, { hold: 6000 }), 1500);
+    return () => {
+      window.clearTimeout(hello);
+      window.clearTimeout(write);
+      window.clearTimeout(nameTimer.current);
+      window.clearTimeout(back.current);
+    };
   }, [words]);
 
-  useEffect(() => {
-    if (!open) {
-      setSettled(false);
-      return;
-    }
-    const done = window.setTimeout(() => setSettled(true), 720);
-    return () => window.clearTimeout(done);
-  }, [open]);
-
-  const toggle = () => {
-    const next = !open;
-    setOpen(next);
-    const p = pet.current;
-    if (!next) {
-      p?.feel("wink", 900);
-      return;
-    }
-    p?.kick(2.6);
-    p?.feel("happy", 1400);
-    p?.burst("sparks", 6);
-    p?.say(words.listening, 2200);
-    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    window.setTimeout(
-      () => drop.current?.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "nearest" }),
-      420,
-    );
-  };
-
-  const mood = (m: FormMood) => {
+  const mood = (m: FormMood, field?: FormField, value = "") => {
     const p = pet.current;
     if (!p) return;
     if (m === "typing") {
-      p.rest("listen");
-      p.look(0, 1);
-      const now = Date.now();
-      if (now - typed.current > 2600) {
-        typed.current = now;
-        p.kick(0.9);
+      if (!field) {
+        p.rest("listen");
+        return;
+      }
+      p.key();
+      if (field === "name") {
+        name.current = value.trim().split(/\s+/)[0] ?? "";
+        window.clearTimeout(nameTimer.current);
+        nameTimer.current = window.setTimeout(() => {
+          const first = name.current;
+          if (first.length < 2 || first === greeted.current) return;
+          greeted.current = first;
+          p.say(words.nice(first), 2600);
+          p.feel("happy", 1400);
+          p.burst("sparks", 4);
+        }, 1100);
+      } else if (field === "service" && value) {
+        p.say(words.service, 1800);
+        p.feel("love", 1500);
+        p.burst("hearts", 4);
       }
     } else if (m === "rest") p.rest("idle");
     else if (m === "missing") {
@@ -83,57 +76,42 @@ export function ContactDesk({
       p.kick(2.2);
       p.say(words.missing, 2000);
     } else if (m === "sending") {
-      p.feel("wow", 20000);
+      p.laptop(false);
+      p.curl(true);
       p.say(words.sending, 20000);
     } else if (m === "sent") {
+      p.curl(false);
       p.rest("idle");
-      p.feel("love", 3200, ["giggle", 1200]);
-      p.kick(3);
+      p.cheer(2400);
+      p.feel("love", 3200, ["happy", 1500]);
       p.burst("hearts", 9);
-      p.say(words.sent, 3400);
+      p.say(words.sent(name.current), 3600);
+      back.current = window.setTimeout(() => pet.current?.laptop(true), 4400);
     } else {
+      p.curl(false);
       p.rest("idle");
       p.feel("sad", 3400);
       p.say(words.error, 3000);
+      back.current = window.setTimeout(() => pet.current?.laptop(true), 3600);
     }
   };
 
   return (
-    <div className={"desk" + (open ? " is-open" : "") + (settled ? " is-settled" : "")}>
-      <div className="desk-head">{children}</div>
+    <div className="desk">
       <div className="desk-pet">
-        <Mascot ref={pet} locale={locale} body="css" side="center" />
+        <Mascot ref={pet} locale={locale} side="center" bob={false} />
       </div>
-      <button type="button" className="desk-toggle" aria-expanded={open} aria-controls="desk-drop" onClick={toggle}>
-        <i aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none">
-            <path
-              d="M4.5 6.2c0-1 .8-1.7 1.7-1.7h11.6c1 0 1.7.8 1.7 1.7v8.1c0 1-.8 1.7-1.7 1.7H10l-4.2 3.3c-.5.4-1.3 0-1.3-.6V6.2Z"
-              stroke="currentColor"
-              strokeWidth="1.6"
-              strokeLinejoin="round"
-            />
-            <path d="M8.5 9.6h7M8.5 12.6h4.2" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-          </svg>
-        </i>
-        <span>{t.message}</span>
-        <svg className="desk-chev" viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
-          <path d="M6 9.5l6 6 6-6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      </button>
-      <div id="desk-drop" ref={drop} className="desk-drop" inert={!open}>
-        <div className="desk-drop-in">
-          <div className="contact-sheet">
-            <ContactForm
-              locale={locale}
-              services={services}
-              email={email}
-              whatsapp={whatsapp}
-              onMood={mood}
-              onIdea={() => setOpen(true)}
-            />
-          </div>
-        </div>
+      <div className="contact-sheet">
+        <ContactForm
+          locale={locale}
+          services={services}
+          email={email}
+          whatsapp={whatsapp}
+          onMood={mood}
+          onIdea={() => {
+            idea.current = true;
+          }}
+        />
       </div>
     </div>
   );

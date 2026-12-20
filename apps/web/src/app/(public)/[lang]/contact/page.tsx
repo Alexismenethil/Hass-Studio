@@ -2,13 +2,12 @@ import { pageMetadata } from "@/lib/server/metadata";
 import { getContent } from "@/lib/server/content";
 import { text, copy, whatsappLink, type Locale } from "@/lib/content";
 import { Arrow, SocialIcon } from "@/components/icon";
-import { Chars } from "@/components/text";
 import { auraSource } from "@/lib/media";
 import { ContactDesk } from "@/components/contact-desk";
 
 /**
- * Contact, in one column: the title, Burbu with a button that opens the form,
- * and under it every other way to reach the studio, written out.
+ * Contact, in one column: Hassi at its laptop on top of the form, and under
+ * it every other way to reach the studio, written out.
  */
 export default async function Contact({ params }: { params: Promise<{ lang: Locale }> }) {
   const { lang } = await params;
@@ -26,19 +25,13 @@ export default async function Contact({ params }: { params: Promise<{ lang: Loca
           <img className="media" src={auraSource(s.contactImage || s.studioImage || s.heroImage)} alt="" />
         </div>
         <div className="contact-flow">
+          <h1 className="sr-only">{text(s.contactTitle, lang)}</h1>
           <ContactDesk
             locale={lang}
             services={categories.map((c) => text(c.title, lang)).filter(Boolean)}
             email={s.email}
             whatsapp={s.whatsapp}
-          >
-            <h1 className="display" data-chars>
-              <Chars text={text(s.contactTitle, lang)} italicLast />
-            </h1>
-            <p className="contact-lead" data-reveal>
-              {text(s.contactText, lang)}
-            </p>
-          </ContactDesk>
+          />
 
           {(direct.length > 0 || socials.length > 0) && (
             <div className="ways" data-reveal>

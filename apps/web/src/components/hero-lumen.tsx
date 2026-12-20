@@ -1,7 +1,7 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { Fragment, useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
-import { Arrow } from "./icon";
+import { Fragment, useEffect, useRef, useState, type CSSProperties, type FormEvent, type RefObject } from "react";
+import { Arrow, ChatIcon } from "./icon";
 import { Mascot, SAYINGS, type MascotHandle } from "./mascot";
 import { createLumen, type Frame, type Tile } from "./lumen/renderer";
 import { copy, lines, type Locale } from "@/lib/content";
@@ -115,15 +115,18 @@ const IDEAS = {
 /**
  * One line to start a conversation: the visitor writes what they want to make,
  * and the contact form opens with it already written. The placeholder types
- * the kinds of things the studio has made, one after another.
+ * the kinds of things the studio has made, one after another. Hassi takes out
+ * its laptop and types along, and cheers when the idea is sent.
  */
-function IdeaLine({ locale }: { locale: Locale }) {
+function IdeaLine({ locale, pet }: { locale: Locale; pet: RefObject<MascotHandle | null> }) {
   const t = copy[locale];
   const router = useRouter();
   const [value, setValue] = useState("");
   const [hint, setHint] = useState("");
   const [focus, setFocus] = useState(false);
+  const away = useRef(0);
   const lead = locale === "es" ? "Quiero " : "I want ";
+  useEffect(() => () => window.clearTimeout(away.current), []);
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -176,7 +179,15 @@ function IdeaLine({ locale }: { locale: Locale }) {
     } catch {
       /* Private mode: the form simply opens empty. */
     }
-    router.push("/" + locale + "/contact");
+    const go = () => router.push("/" + locale + "/contact");
+    const p = pet.current;
+    if (!p || !idea || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return go();
+    // A moment for Hassi to cheer before the page turns.
+    window.clearTimeout(away.current);
+    p.cheer(1100);
+    p.feel("love", 1100);
+    p.burst("hearts", 6);
+    window.setTimeout(go, 520);
   };
 
   return (
@@ -196,16 +207,29 @@ function IdeaLine({ locale }: { locale: Locale }) {
         id="idea"
         name="idea"
         value={value}
-        onChange={(e) => setValue(e.target.value)}
-        onFocus={() => setFocus(true)}
-        onBlur={() => setFocus(false)}
+        onChange={(e) => {
+          setValue(e.target.value);
+          pet.current?.key();
+        }}
+        onFocus={() => {
+          setFocus(true);
+          window.clearTimeout(away.current);
+          pet.current?.laptop(true);
+          pet.current?.rest("listen");
+          router.prefetch("/" + locale + "/contact");
+        }}
+        onBlur={() => {
+          setFocus(false);
+          pet.current?.rest("idle");
+          away.current = window.setTimeout(() => pet.current?.laptop(false), 1400);
+        }}
         placeholder={focus ? lead + "…" : hint}
         autoComplete="off"
         maxLength={300}
       />
       <button type="submit" aria-label={t.talk}>
         <span>{t.talk}</span>
-        <Arrow diagonal />
+        <ChatIcon />
       </button>
     </form>
   );
@@ -214,16 +238,16 @@ function IdeaLine({ locale }: { locale: Locale }) {
 
 /**
  * The opening: a bubble papered with the studio's work, the title in its quiet
- * middle, Burbu beside it, and one line to start a conversation.
+ * middle, Hassi beside it, and one line to start a conversation.
  *
  * The bubble never stands still: it turns sideways on its own, faster towards
  * wherever the pointer is (a finger or a mouse can also throw it round), and a
- * touch on the paper sends a ring through it. Burbu, the studio's mascot, is a
- * glass bubble that magnifies the paper behind it; it pops in once the bubble
- * has opened, watches the pointer and reacts when it is poked or thrown. The
+ * touch on the paper sends a ring through it. Hassi, the studio's mascot, pops
+ * in once the bubble has opened and waves; it watches the pointer, reacts when
+ * it is poked or thrown, and types along when an idea is written. The
  * bubble opens like a ripple from the middle while the title's words rise out
  * of their windows and its last line is decoded out of bits; now and then the
- * line and the picture glitch together, and Burbu's eyes turn to pixels.
+ * line and the picture glitch together, and Hassi's eyes turn to pixels.
  * Scrolling flies into the bubble: the pictures grow and part, the paper
  * turns, the last line comes undone into bits, the words drift past and
  * everything goes on into the light.
@@ -269,8 +293,7 @@ export function HeroLumen({ tiles, title, locale }: { tiles: LumenTile[]; title:
     if (!lumen) {
       el.classList.add("no-gl", "is-in");
       letters.forEach((letter) => setOn(letter, true));
-      // Without the shader Burbu brings its own glass and floats by itself.
-      box.querySelector(".pet")?.setAttribute("data-body", "css");
+      // Without the shader Hassi simply floats beside the title.
       pet.current?.float(true);
       return;
     }
@@ -281,7 +304,7 @@ export function HeroLumen({ tiles, title, locale }: { tiles: LumenTile[]; title:
     let quality = 1;
     const portrait = () => W / H < 0.9;
 
-    // Burbu's place: beside the title's last line on a wide screen, above the
+    // Hassi's place: beside the title's last line on a wide screen, above the
     // title on a phone, as big as the room there allows.
     const home = { x: 1, y: -0.2, r: 0.2 };
     const placeHome = () => {
@@ -380,7 +403,7 @@ export function HeroLumen({ tiles, title, locale }: { tiles: LumenTile[]; title:
     };
     const settle = () => letters.forEach((letter) => SLIPS.forEach((v) => letter.node.style.removeProperty(v)));
 
-    // Burbu: how much of it is there, and where it is on the canvas.
+    // Hassi: how much of it is there, and where it is on the canvas.
     let petW = 0;
     let petShown = false;
     let flown = false;
@@ -389,7 +412,7 @@ export function HeroLumen({ tiles, title, locale }: { tiles: LumenTile[]; title:
 
     // The pointer: where it is steers the turn; a drag (or a finger thrown
     // sideways) spins the bubble and lets it coast back; a tap on the paper
-    // sends a ring through it, and Burbu turns to look.
+    // sends a ring through it, and Hassi turns to look.
     const pointer = { x: 0, y: 0, nx: 0, active: false };
     const parallax = { x: 0, y: 0 };
     const holo = { x: 0, y: 0 };
@@ -526,7 +549,7 @@ export function HeroLumen({ tiles, title, locale }: { tiles: LumenTile[]; title:
         parallax.y += (pointer.y * 0.04 - parallax.y) * Math.min(1, dt * 2);
       }
 
-      // Burbu pops in once the bubble has opened, floats beside the title,
+      // Hassi pops in once the bubble has opened, floats beside the title,
       // leans a little towards the pointer and fades as the reader flies in.
       const appear = calm ? 1 : introAt < 0 ? 0 : clamp01((now - introAt - 1500) / 450);
       const petTarget = appear * (1 - smooth(0.03, 0.2, dive));
@@ -539,12 +562,17 @@ export function HeroLumen({ tiles, title, locale }: { tiles: LumenTile[]; title:
         p.feel("wow", 450, ["happy", 1200]);
         let greeted = false;
         try {
-          greeted = !!sessionStorage.getItem("hass-burbu");
-          sessionStorage.setItem("hass-burbu", "1");
+          greeted = !!sessionStorage.getItem("hass-hassi");
+          sessionStorage.setItem("hass-hassi", "1");
         } catch {
           /* Without storage it simply says hello every time. */
         }
-        if (!greeted) window.setTimeout(() => !disposed && p.say(words.hello, 2600), 650);
+        // It always waves; the first time in a visit it also says who it is.
+        window.setTimeout(() => {
+          if (disposed) return;
+          p.wave(1500);
+          if (!greeted) p.say(words.hello, 2600);
+        }, 650);
       }
       // Flying in, it watches where the reader is going.
       if (p && petShown && !calm) {
@@ -558,7 +586,6 @@ export function HeroLumen({ tiles, title, locale }: { tiles: LumenTile[]; title:
         pointer.active ? Math.max(-0.07, Math.min(0.07, (v - from) * 0.05)) : 0;
       lean.x += (leanTo(pointer.x, home.x) - lean.x) * Math.min(1, dt * 2);
       lean.y += (leanTo(pointer.y, home.y) - lean.y) * Math.min(1, dt * 2);
-      const st = p?.state() ?? { x: 0, y: 0, sx: 1, sy: 1 };
       const px = home.x + lean.x + (calm ? 0 : Math.sin(clock * 0.8) * 0.01);
       const py = home.y + lean.y + (calm ? 0 : Math.sin(clock * 1.55) * 0.016);
       petPx.x = W / 2 + (px * H) / 2;
@@ -620,8 +647,8 @@ export function HeroLumen({ tiles, title, locale }: { tiles: LumenTile[]; title:
         light,
         clear: (tall ? 0.9 : 0.98) * (1 + fly * 0.35),
         clearShape: tall ? [0.95, 1.55] : [0.56, 1.2],
-        lens: [px + (st.x / H) * 2, py - (st.y / H) * 2, home.r, petW],
-        lensSquash: [st.sx, st.sy],
+        lens: [0, 0, 0, 0],
+        lensSquash: [1, 1],
         glitch: glitchLevel,
         ripple: rippleAge >= 0 && rippleAge < 2.6 ? [ripple.x, ripple.y, rippleAge, 1] : [0, 0, 0, 0],
       };
@@ -693,11 +720,11 @@ export function HeroLumen({ tiles, title, locale }: { tiles: LumenTile[]; title:
             </span>
           </h1>
           <div className="lumen-idea">
-            <IdeaLine locale={locale} />
+            <IdeaLine locale={locale} pet={pet} />
           </div>
         </div>
         <div ref={petBox} className="lumen-pet">
-          <Mascot ref={pet} locale={locale} body="glass" bob={false} side="center" />
+          <Mascot ref={pet} locale={locale} bob={false} side="center" notes={SAYINGS[locale].notes} />
         </div>
         <a className="lumen-go" href="#work" aria-label={t.selectedWork}>
           <i>
