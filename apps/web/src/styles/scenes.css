@@ -1273,22 +1273,24 @@
 .contact-main {
   min-height: 70vh;
 }
-/* Contact · the studio's light on one side, a clean sheet to write on, on the other */
+/* Contact · one column: the title, Burbu and the button that opens the
+   form, then every other way to reach the studio. */
 .contact {
   position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
   min-height: 100svh;
   overflow: hidden;
   isolation: isolate;
   background: var(--paper);
   color: var(--ink);
 }
-.contact-stage {
+.contact-flow {
   position: relative;
-  display: flex;
-  align-items: flex-end;
-  padding: clamp(150px, 20vh, 220px) clamp(32px, 4.6vw, 88px) clamp(56px, 8vh, 96px);
+  display: grid;
+  justify-items: center;
+  width: min(100%, 700px);
+  margin: 0 auto;
+  padding: clamp(124px, 17vh, 170px) var(--gutter) clamp(80px, 12vh, 140px);
+  text-align: center;
 }
 .contact-bg {
   position: absolute;
@@ -1327,77 +1329,276 @@
     opacity: 0.36;
   }
 }
-.contact-intro {
-  position: relative;
+.desk {
+  display: grid;
+  justify-items: center;
   width: 100%;
-  max-width: 620px;
 }
-.contact-intro .eyebrow {
-  display: block;
-  margin-bottom: clamp(18px, 3vh, 30px);
-  color: var(--muted);
-}
-.contact-intro h1 {
-  font-size: clamp(50px, 5.6vw, 104px);
+.desk-head h1 {
+  font-size: clamp(46px, 5.6vw, 92px);
   color: var(--ink);
 }
 .contact-lead {
-  max-width: 34ch;
-  margin-top: clamp(20px, 3.4vh, 32px);
+  max-width: 38ch;
+  margin: clamp(16px, 2.6vh, 24px) auto 0;
   font-size: clamp(15px, 1.2vw, 18px);
   line-height: 1.65;
   color: var(--ink-soft);
 }
-/* The two ways to reach the studio, written out. */
-.contact-direct {
-  margin-top: clamp(34px, 6vh, 62px);
-  border-top: 1px solid var(--line);
+/* Burbu, with room above it for what it says. */
+.desk-pet {
+  width: clamp(150px, 15vw, 200px);
+  aspect-ratio: 1;
+  margin-top: clamp(84px, 12vh, 112px);
 }
-.contact-direct a {
+.desk-pet .pet-say {
+  width: max-content;
+  max-width: min(300px, 78vw);
+  white-space: normal;
+  text-align: center;
+}
+/* The button that opens the form: ink, a prism drop that floods it on hover. */
+.desk-toggle {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  height: 62px;
+  margin-top: clamp(40px, 6vh, 58px);
+  padding: 0 24px 0 9px;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 60px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 500;
+  white-space: nowrap;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.09),
+    0 24px 50px -26px rgba(17, 17, 19, 0.7);
+  transition: color 0.5s var(--ease);
+}
+.desk-toggle::before {
+  content: "";
+  position: absolute;
+  left: 9px;
+  top: 50%;
+  z-index: -1;
+  width: 44px;
+  height: 44px;
+  margin-top: -22px;
+  border-radius: 50%;
+  background: conic-gradient(from var(--spin), #ff9466, #ff5fae, #9a6bff, #4e8dff, #35d3b2, #ffd36e, #ff9466);
+  animation: spin-light 6s linear infinite;
+  transition: transform 0.8s var(--ease);
+}
+.desk-toggle:hover {
+  color: var(--ink);
+}
+.desk-toggle:hover::before,
+.desk.is-open .desk-toggle::before {
+  transform: scale(15);
+}
+.desk.is-open .desk-toggle {
+  color: var(--ink);
+}
+.desk-toggle i {
   display: grid;
-  grid-template-columns: minmax(74px, 0.28fr) 1fr auto;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: #fff;
+  transition: color 0.5s var(--ease);
+}
+.desk-toggle:hover i,
+.desk.is-open .desk-toggle i {
+  color: var(--ink);
+}
+.desk-chev {
+  transition: rotate 0.6s var(--ease);
+}
+.desk.is-open .desk-chev {
+  rotate: 180deg;
+}
+/* The form folds open under the button. */
+.desk-drop {
+  display: grid;
+  grid-template-rows: 0fr;
+  width: 100%;
+  max-width: 540px;
+  margin-top: clamp(26px, 4vh, 40px);
+  opacity: 0;
+  text-align: left;
+  transition:
+    grid-template-rows 0.7s var(--ease),
+    opacity 0.5s var(--ease);
+}
+.desk.is-open .desk-drop {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.desk-drop-in {
+  min-height: 0;
+  overflow: hidden;
+}
+.desk.is-settled .desk-drop-in {
+  overflow: visible;
+}
+.desk-drop .contact-card {
+  translate: 0 -24px;
+  transition:
+    translate 0.8s var(--ease),
+    opacity 0.4s;
+}
+.desk.is-open .desk-drop .contact-card {
+  translate: none;
+}
+.desk:not(.is-open) .desk-drop {
+  margin-top: 0;
+}
+
+/* Every other way, written out: email and WhatsApp on a white card, the
+   networks as pills under it. */
+.ways {
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+  width: 100%;
+  max-width: 540px;
+  margin-top: clamp(64px, 10vh, 104px);
+}
+.ways-title {
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.ways-card {
+  width: 100%;
+  padding: 6px 0;
+  border-radius: clamp(20px, 2vw, 28px);
+  background: #fff;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.9),
+    0 0 0 1px rgba(17, 17, 19, 0.04),
+    0 40px 80px -48px rgba(17, 17, 19, 0.35);
+  text-align: left;
+}
+.way {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 16px;
-  padding: clamp(14px, 2vh, 20px) 0;
-  border-bottom: 1px solid var(--line);
-  transition: padding-left 0.5s var(--ease);
+  padding: 16px clamp(18px, 2.4vw, 26px);
+  transition: background-color 0.4s;
 }
-.contact-direct a:hover {
-  padding-left: 10px;
+.way + .way {
+  border-top: 1px solid var(--line);
 }
-.contact-direct small {
+.way:hover {
+  background: rgba(245, 245, 242, 0.7);
+}
+.way-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--ink);
+  isolation: isolate;
+}
+.way-icon::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 50%;
+  background: conic-gradient(from var(--spin), #ffb08a, #ff8ac4, #b593ff, #85b2ff, #86e8d0, #ffe08a, #ffb08a);
+  opacity: 0;
+  scale: 0.6;
+  animation: spin-light 6s linear infinite;
+  transition:
+    opacity 0.5s,
+    scale 0.6s var(--ease);
+}
+.way:hover .way-icon::before {
+  opacity: 1;
+  scale: 1;
+}
+.way-icon .social-icon {
+  width: 21px;
+  height: 21px;
+}
+.way-text {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.way-text small {
   font-size: 10px;
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--muted);
 }
-.contact-direct b {
+.way-text b {
   font-weight: 400;
-  font-size: clamp(15px, 1.3vw, 19px);
+  font-size: clamp(15px, 1.25vw, 18px);
   overflow-wrap: anywhere;
 }
-.contact-direct svg {
+.way > svg {
   width: 14px;
-  opacity: 0.6;
+  opacity: 0.55;
   transition:
     transform 0.5s var(--ease),
     opacity 0.4s;
 }
-.contact-direct a:hover svg {
+.way:hover > svg {
   opacity: 1;
   transform: translate(3px, -3px);
 }
+.ways-socials {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+.way-social {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  height: 46px;
+  padding: 0 18px 0 14px;
+  border-radius: 40px;
+  background: rgba(255, 255, 255, 0.72);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.9),
+    0 0 0 1px rgba(17, 17, 19, 0.05),
+    0 16px 30px -22px rgba(17, 17, 19, 0.35);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  font-size: 14px;
+  transition:
+    background-color 0.4s,
+    color 0.4s,
+    translate 0.5s var(--ease);
+}
+.way-social:hover {
+  background: var(--ink);
+  color: #fff;
+  translate: 0 -3px;
+}
+.way-social .social-icon {
+  width: 19px;
+  height: 19px;
+}
 
 /* The sheet: white paper, hairlines, and the prism glowing softly behind it. */
-.contact-panel {
-  display: flex;
-  align-items: center;
-  padding: clamp(112px, 15vh, 168px) clamp(20px, 3.4vw, 70px) clamp(44px, 7vh, 96px) 0;
-}
 .contact-sheet {
   position: relative;
   width: 100%;
-  max-width: 500px;
   isolation: isolate;
 }
 .contact-sheet::before {
@@ -1416,7 +1617,6 @@
   display: grid;
   gap: clamp(18px, 2.4vh, 26px);
   width: 100%;
-  max-width: 500px;
   padding: clamp(28px, 3vw, 48px);
   border-radius: clamp(20px, 2vw, 30px);
   background: #fff;
@@ -1657,23 +1857,7 @@
     display: none;
   }
 }
-@media (max-width: 899px) {
-  .contact {
-    grid-template-columns: minmax(0, 1fr);
-    min-height: 0;
-  }
-  .contact-panel {
-    padding: clamp(28px, 5vh, 54px) clamp(16px, 5vw, 40px) clamp(56px, 9vh, 90px);
-  }
-  .contact-card,
-  .contact-sheet {
-    max-width: none;
-  }
-  .contact-stage {
-    min-height: 82svh;
-    padding-top: clamp(118px, 16vh, 170px);
-  }
-}
+
 @media (max-width: 767px) {
   .reel-card {
     width: 80vw;
@@ -1740,12 +1924,12 @@
     bottom: auto;
     translate: none;
   }
-  .contact-direct a {
-    grid-template-columns: 1fr auto;
-    row-gap: 4px;
+  .contact-flow {
+    padding-top: 112px;
   }
-  .contact-direct small {
-    grid-column: 1 / -1;
+  .desk-toggle {
+    height: 58px;
+    font-size: 14.5px;
   }
 }
 @media (max-width: 759px) {

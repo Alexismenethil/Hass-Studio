@@ -8,7 +8,11 @@
  * it, turns slowly sideways (the pan, driven from script), and breaks into a
  * prism at its edges (`aber`).
  *
- * A glass lens follows the pointer and magnifies what is under it. Scrolling
+ * A glass bubble with a face (the studio's mascot, drawn over it in HTML)
+ * floats over the paper and magnifies what is under it; poked, it squashes and
+ * stretches like jelly. A touch on the paper sends a ring through it, and now
+ * and then the whole picture glitches for a few frames, in step with the
+ * title's last line. Scrolling
  * flies into the bubble (`dive`) and on into the light (`light`): the prism
  * widens, the pictures overexpose from the middle outwards and the page is
  * left pearl, which is what the work is shown on next.
@@ -38,6 +42,9 @@ uniform vec4 uRect[${MAX_TILES}];
 uniform int uWebCount;
 uniform int uTallCount;
 uniform vec4 uLens;      // xy centre (scene units), z radius, w strength 0..1
+uniform vec2 uLensSquash; // the glass squashed and stretched: x and y scale
+uniform float uGlitch;   // 0..1 a burst of digital glitch
+uniform vec4 uRipple;    // xy where the paper was touched, z seconds since, w strength
 uniform float uIntro;    // 0..1 the bubble opening
 uniform float uCurve;
 uniform float uZoom;
@@ -224,9 +231,37 @@ vec3 scene(vec2 p) {
 void main() {
   vec2 p = (gl_FragCoord.xy - 0.5 * uRes) / uRes.y * 2.0;
 
+  // A touch sends a ring through the paper, like a drop on a soap film: it
+  // bends the paper as it passes and catches the prism's light.
+  float ringGlow = 0.0;
+  float ringAngle = 0.0;
+  if (uRipple.w > 0.0) {
+    vec2 rd = p - uRipple.xy;
+    float rl = length(rd);
+    float fade = exp(-uRipple.z * 1.3) * uRipple.w;
+    float ringPos = exp(-pow((rl - uRipple.z * 1.4) / 0.12, 2.0));
+    p -= rd / max(rl, 1e-3) * ringPos * 0.085 * fade;
+    ringGlow = ringPos * fade;
+    ringAngle = atan(rd.y, rd.x) / TAU;
+  }
+
+  // A glitch: for a few frames bands of the picture jump sideways and the
+  // colours come apart. The bands and their jumps change many times a second.
+  float jolt = 0.0;
+  if (uGlitch > 0.0) {
+    float tick = floor(uTime * 30.0);
+    float band = floor(gl_FragCoord.y / uRes.y * 24.0);
+    float r = hash21(vec2(band, tick));
+    float sgn = hash21(vec2(tick, band * 1.7)) < 0.5 ? -1.0 : 1.0;
+    jolt = step(0.62, r) * sgn * (0.04 + 0.14 * r) * uGlitch;
+    p.x += jolt;
+  }
+
   vec2 m = uLens.xy;
   float R = uLens.z * uLens.w;
-  vec2 dp = p - m;
+  vec2 dp0 = p - m;
+  // The glass is measured squashed, so it bulges and narrows like jelly.
+  vec2 dp = dp0 / uLensSquash;
   float d = length(dp);
   float pixel = 2.0 / uRes.y;
   float inLens = R > 0.0 ? 1.0 - smoothstep(R - pixel * 1.5, R + pixel * 1.5, d) : 0.0;
@@ -236,14 +271,15 @@ void main() {
   // three colours bend by different amounts.
   float lens = 0.5 + 0.5 * u * u;
   float split = 0.085 * u * u;
-  vec2 lr = m + dp * lens * (1.0 + split);
-  vec2 lg = m + dp * lens;
-  vec2 lb = m + dp * lens * (1.0 - split);
+  vec2 lr = m + dp0 * lens * (1.0 + split);
+  vec2 lg = m + dp0 * lens;
+  vec2 lb = m + dp0 * lens * (1.0 - split);
 
   // Outside the glass the aberration grows towards the edges of the screen,
   // and on the way into the light it opens into a full prism.
   float rr = dot(p * vec2(uSquash, 1.0), p * vec2(uSquash, 1.0));
   vec2 ab = p * (uAber * 0.0042 * rr + uDive * 0.006 + sin(3.14159 * uLight) * 0.03);
+  ab.x += uGlitch * (0.012 + abs(jolt) * 0.25);
   vec2 sr = mix(p + ab, lr, inLens);
   vec2 sg = mix(p, lg, inLens);
   vec2 sb = mix(p - ab, lb, inLens);
@@ -253,6 +289,9 @@ void main() {
   vec3 col = vec3(scene(sr).r, scene(sg).g, scene(sb).b);
 
   if (R > 0.0) {
+    // A little milk in the glass, more in the middle, so Burbu's face reads
+    // on whatever picture is behind it.
+    col = mix(col, vec3(1.0), inLens * (0.36 - 0.22 * u * u));
     float angle = atan(dp.y, dp.x) / TAU;
     vec3 iri = prism(angle * 1.5 + uTime * 0.06 + u * 0.8);
     // The coloured rim of the glass, brighter where it faces away.
@@ -267,6 +306,8 @@ void main() {
     float ring = exp(-pow((d - R) / (R * 0.05), 2.0));
     col += ring * iri * 0.3 * uLens.w;
   }
+
+  col += prism(ringAngle + uTime * 0.1) * ringGlow * 0.32;
 
   // The corners dissolve into the paper, as in a photograph of light.
   float corner = smoothstep(1.35, 2.3, length(p * vec2(uSquash * 1.05, 1.0)));

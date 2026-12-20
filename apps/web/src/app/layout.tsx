@@ -5,10 +5,12 @@ import localFont from "next/font/local";
 import "@/styles/globals.css";
 /*
  * Type: Newsreader for everything that is read as a headline (its display cut,
- * light weights and the italic), Inter for everything small, and Geist Mono's
- * digits for the binary the opening's last line is decoded from. The files are
- * trimmed copies made with fontTools (see src/fonts): Newsreader pinned at
- * optical size 72 with weights 200–500, Inter 300–700, the mono only "0"–"9".
+ * light weights and the italic), Inter for everything small, Geist Mono's
+ * digits for small counters, and Doto, a dot-matrix monospace, for what is
+ * "made digital": the opening's last line and the bits it is decoded from.
+ * The files are trimmed copies made with fontTools (see src/fonts): Newsreader
+ * pinned at optical size 72 with weights 200–500, Inter 300–700, the mono only
+ * "0"–"9"; Doto keeps both of its axes (weight and the roundness of its dots).
  */
 const sans = localFont({
   src: "../fonts/inter.woff2",
@@ -32,6 +34,13 @@ const mono = localFont({
   display: "swap",
   adjustFontFallback: false,
 });
+const pixel = localFont({
+  src: "../fonts/doto.woff2",
+  weight: "100 900",
+  variable: "--font-pixel",
+  display: "swap",
+  adjustFontFallback: false,
+});
 export const metadata: Metadata = {
   title: "HASS Studio",
   description: "Design and development by Alexis Huamani Rivera.",
@@ -47,7 +56,7 @@ export default async function RootLayout({
     <html
       lang={locale}
       data-scroll-behavior="smooth"
-      className={sans.variable + " " + serif.variable + " " + mono.variable}
+      className={[sans, serif, mono, pixel].map((font) => font.variable).join(" ")}
       suppressHydrationWarning
     >
       <head>

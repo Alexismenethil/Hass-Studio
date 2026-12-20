@@ -359,6 +359,7 @@ h2 .italic {
   isolation: isolate;
   font-size: 13px;
   font-weight: 500;
+  white-space: nowrap;
 }
 .site-header.on-dark .nav-cta {
   background: #fff;
@@ -817,36 +818,70 @@ h2 .italic {
     filter 1.4s var(--ease) calc(0.25s + var(--wi) * 130ms),
     transform 1.9s var(--ease-out) calc(0.25s + var(--wi) * 130ms);
 }
-/* Made digital: each letter stands on a bit until it is decoded. The bit is
-   drawn over the letter's own box, so the line keeps its width throughout;
-   along the line the bits run through the prism, peach to blue. */
+/* Made digital: a dot-matrix line, its dots round like pearls. It floats like
+   a hologram, turning towards the pointer (--hx, --hy from script), and every
+   letter carries two copies of itself behind it, magenta and cyan, a hair
+   apart: the fringe of light that shifts as the line turns. In a glitch the
+   copies tear into slices, the letters slip, the dots snap square and a few
+   letters fall back into bits. */
+.lt-bits {
+  margin-top: 0.1em;
+  font-family: var(--font-pixel), ui-monospace, monospace;
+  font-weight: 800;
+  font-size: 0.74em;
+  letter-spacing: -0.03em;
+  font-variation-settings: "ROND" 100;
+  transform: perspective(12em) rotateY(calc(var(--hx, 0) * 12deg)) rotateX(calc(var(--hy, 0) * 9deg));
+}
+.lt-bits.is-glitch {
+  font-variation-settings: "ROND" 0;
+}
+/* Each letter stands on a bit until it is decoded. The bit is drawn in the
+   letter's own cell, so the line keeps its width throughout; along the line
+   the bits run through the prism, peach to blue. */
 .lb {
   position: relative;
   display: inline-block;
   --bit: oklch(0.68 0.17 calc(40deg - var(--bt, 0) * 230deg));
 }
 .lb-ch {
+  position: relative;
   display: inline-block;
+  isolation: isolate;
+  translate: var(--gj, 0em) 0;
+}
+.lb-ch::before,
+.lb-ch::after {
+  content: attr(data-ch);
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: -1;
+  opacity: 0.78;
+  pointer-events: none;
+}
+.lb-ch::before {
+  color: #ff2e88;
+  translate: calc(var(--gx, 0em) - var(--gr, 0.024em) - var(--hx, 0) * 0.045em) calc(var(--hy, 0) * 0.035em);
+  clip-path: inset(var(--gt, 0%) 0 var(--gb, 0%) 0);
+}
+.lb-ch::after {
+  color: #12b4ff;
+  translate: calc(var(--gr, 0.024em) - var(--gx, 0em) + var(--hx, 0) * 0.045em) calc(var(--hy, 0) * -0.035em);
+  clip-path: inset(var(--gb, 0%) 0 var(--gt, 0%) 0);
+}
+.lt-bits.is-glitch .lb-ch::before,
+.lt-bits.is-glitch .lb-ch::after {
+  opacity: 0.95;
 }
 .lb-bit {
   position: absolute;
-  left: 50%;
-  top: 54%;
-  translate: -50% -50%;
-  font-family: var(--font-mono), ui-monospace, monospace;
-  font-style: normal;
-  font-weight: 230;
-  font-size: 0.56em;
-  line-height: 1;
-  letter-spacing: 0;
+  left: 0;
+  top: 0;
   color: var(--bit);
   opacity: 0;
   scale: 0.5;
   pointer-events: none;
-}
-.lb.is-thin .lb-bit {
-  font-size: 0.38em;
-  top: 56%;
 }
 .js .lb .lb-ch,
 .js .lb .lb-bit {
@@ -854,6 +889,10 @@ h2 .italic {
     opacity 0.3s var(--ease),
     filter 0.5s var(--ease),
     scale 0.5s var(--ease);
+}
+.js .lt-bits.is-glitch .lb-ch,
+.js .lt-bits.is-glitch .lb-bit {
+  transition: none;
 }
 .js .lb:not(.is-on) .lb-ch {
   opacity: 0;
@@ -2531,6 +2570,11 @@ html[data-arrival="dive"] .stage-glow {
   }
   .lumen-title {
     font-size: clamp(54px, 15.6vw, 112px);
+  }
+  /* On a phone the digital line stays on one line under the stacked words. */
+  .lt-bits {
+    margin-top: 0.14em;
+    font-size: 0.62em;
   }
   .lumen-copy {
     gap: clamp(26px, 4.6vh, 40px);

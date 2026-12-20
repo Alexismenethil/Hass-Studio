@@ -5,6 +5,8 @@ import { Sun } from "./cinema";
 import { contactSchema, copy, whatsappLink, type Locale } from "@/lib/content";
 
 type State = "idle" | "sending" | "sent" | "error";
+/** What the form is going through, for whoever is watching it (Burbu). */
+export type FormMood = "typing" | "rest" | "missing" | "sending" | "sent" | "error";
 type Values = { name: string; email: string; service: string; message: string; website: string };
 
 /** A short form: name, email, service and a few words. */
@@ -13,11 +15,16 @@ export function ContactForm({
   services,
   email,
   whatsapp,
+  onMood,
+  onIdea,
 }: {
   locale: Locale;
   services: string[];
   email: string;
   whatsapp: string;
+  onMood?: (mood: FormMood) => void;
+  /** An idea arrived from the opening, already written in. */
+  onIdea?: () => void;
 }) {
   const t = copy[locale];
   const startedAt = useRef(Date.now());
@@ -31,13 +38,17 @@ export function ContactForm({
       if (!idea) return;
       sessionStorage.removeItem("hass-idea");
       setValues((v) => (v.message ? v : { ...v, message: idea }));
+      onIdea?.();
     } catch {
       /* Storage can be off; the form simply opens empty. */
     }
+    // Once, on arrival.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const set = (key: keyof Values, value: string) => {
     setValues((v) => ({ ...v, [key]: value }));
     setMissing((list) => list.filter((k) => k !== key));
+    onMood?.("typing");
   };
   const draft = () =>
     [
@@ -53,10 +64,12 @@ export function ContactForm({
     const checked = contactSchema.safeParse(message);
     if (!checked.success) {
       setMissing(checked.error.issues.map((issue) => String(issue.path[0])));
+      onMood?.("missing");
       return;
     }
     setMissing([]);
     setState("sending");
+    onMood?.("sending");
     try {
       const response = await fetch("/api/contact", {
         method: "POST",
@@ -64,8 +77,10 @@ export function ContactForm({
         body: JSON.stringify(message),
       });
       setState(response.ok ? "sent" : "error");
+      onMood?.(response.ok ? "sent" : "error");
     } catch {
       setState("error");
+      onMood?.("error");
     }
   }
 
@@ -87,6 +102,7 @@ export function ContactForm({
             startedAt.current = Date.now();
             setValues((v) => ({ ...v, message: "", service: "" }));
             setState("idle");
+            onMood?.("rest");
           }}
         >
           {t.again}
@@ -100,6 +116,10 @@ export function ContactForm({
     <form
       className={"contact-card" + (state === "sending" ? " is-sending" : "")}
       noValidate
+      onFocus={() => onMood?.("typing")}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) onMood?.("rest");
+      }}
       onSubmit={(e) => {
         e.preventDefault();
         void submit();

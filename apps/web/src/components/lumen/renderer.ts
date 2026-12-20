@@ -21,6 +21,12 @@ export type Frame = {
   clear: number;
   clearShape: [number, number];
   lens: [number, number, number, number];
+  /** The glass squashed and stretched (x and y scale), for the mascot's jelly. */
+  lensSquash: [number, number];
+  /** 0..1 a burst of digital glitch. */
+  glitch: number;
+  /** Where the paper was touched (scene units), seconds since, and strength. */
+  ripple: [number, number, number, number];
 };
 
 /*
@@ -114,6 +120,9 @@ export function createLumen(canvas: HTMLCanvasElement) {
     webCount: at("uWebCount"),
     tallCount: at("uTallCount"),
     lens: at("uLens"),
+    lensSquash: at("uLensSquash"),
+    glitch: at("uGlitch"),
+    ripple: at("uRipple"),
     intro: at("uIntro"),
     curve: at("uCurve"),
     zoom: at("uZoom"),
@@ -236,6 +245,9 @@ export function createLumen(canvas: HTMLCanvasElement) {
     gl.uniform1f(u.clear, f.clear);
     gl.uniform2f(u.clearShape, f.clearShape[0], f.clearShape[1]);
     gl.uniform4f(u.lens, f.lens[0], f.lens[1], f.lens[2], f.lens[3]);
+    gl.uniform2f(u.lensSquash, f.lensSquash[0], f.lensSquash[1]);
+    gl.uniform1f(u.glitch, f.glitch);
+    gl.uniform4f(u.ripple, f.ripple[0], f.ripple[1], f.ripple[2], f.ripple[3]);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 
