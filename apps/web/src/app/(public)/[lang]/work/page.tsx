@@ -18,10 +18,10 @@ export default async function WorkPage({ params }: { params: Promise<{ lang: Loc
       </section>
       <section className="wgrid" data-header="light">
         {works.length ? (
-          works.map((w) => (
+          works.map((w, i) => (
             <Link key={w.slug} href={"/" + lang + "/work/" + w.slug} className="wcard" data-cursor={t.view}>
               <span className="wcard-media" data-tilt>
-                <Media src={workCover(w)} sizes="(max-width: 859px) 92vw, 46vw" alt={w.title} />
+                <Media src={workCover(w)} sizes="(max-width: 859px) 92vw, 46vw" alt={w.title} priority={i === 0} />
               </span>
               <span className="wcard-meta">
                 <span className="wcard-title">{w.title}</span>

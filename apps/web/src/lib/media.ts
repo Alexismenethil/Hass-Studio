@@ -1,6 +1,8 @@
 import { getImageProps, type ImageLoader } from "next/image";
-import type { SyntheticEvent } from "react";
-import { cloudinaryUrl, isCloudinary, videoPoster, videoSource } from "./content";
+import { cloudinaryUrl, isCloudinary, videoPoster } from "./content";
+
+/** A phone's screen, held either way: it gets smaller pictures and videos. */
+export const PHONE = "(max-width: 767px), (max-height: 500px)";
 
 /** Cloudinary resizes and picks the best format itself; other images go through Next. */
 export const cloudinaryLoader: ImageLoader = ({ src, width }) =>
@@ -14,16 +16,13 @@ export const imageSource = (src: string, width: number, height: number) =>
     ? src
     : getImageProps({ src, alt: "", width, height, quality: 75, ...loaderFor(src) }).props.src;
 
-/**
- * Props for a <video> of any upload. The light MP4 rendition is tried first;
- * while Cloudinary is still preparing it, the original file plays instead.
- */
-export const videoProps = (src: string) => ({
-  src: videoSource(src),
-  poster: videoPoster(src) || undefined,
-  onError: (e: SyntheticEvent<HTMLVideoElement>) => fallBack(e.currentTarget, src),
-});
+/** A video's first frame, to stand in while it loads, at the size this screen needs (only in the browser). */
+export const posterFor = (src: string) =>
+  isCloudinary(src) && window.matchMedia(PHONE).matches
+    ? cloudinaryUrl(src, "c_limit,f_auto,q_auto,so_0,w_960", "jpg")
+    : videoPoster(src);
 
+/** While Cloudinary is still preparing a rendition, a video made in script plays the original file. */
 export function fallBack(video: HTMLVideoElement, original: string) {
   if (video.getAttribute("src") === original) return;
   video.src = original;

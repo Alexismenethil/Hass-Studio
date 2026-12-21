@@ -338,6 +338,272 @@
   }
 }
 
+/* ——— What it wears, holds and plays with ——— */
+/* components/hassi-props.ts draws them. .pet-head goes where its head goes,
+   its middle on the head's own; .pet-air holds what flies about by itself.
+   Each thing is a still picture moved by the compositor alone. */
+.pet-head,
+.pet-air {
+  position: absolute;
+  inset: 0;
+  display: block;
+  pointer-events: none;
+}
+.pet-head:not(:empty) {
+  will-change: transform;
+}
+.hp {
+  position: absolute;
+  display: block;
+  pointer-events: none;
+}
+.hp svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+/* A hat for the holidays: 100 of its units to one of the head's (half the button). */
+.hp-hat {
+  left: 15%;
+  top: -8%;
+  width: 70%;
+  height: 46%;
+  transform-origin: 50% 78%;
+  filter: drop-shadow(0 5px 7px rgba(90, 10, 60, 0.28));
+}
+/* Its words make room for the hat, and keep to it when it curls up or comes
+   close. */
+.pet.has-hat .pet-say {
+  bottom: 119%;
+}
+.pet.is-close .pet-say {
+  bottom: 91%;
+}
+.pet.is-close.has-hat .pet-say {
+  bottom: 106%;
+}
+.pet.is-curled .pet-say {
+  bottom: 66%;
+}
+.pet.is-curled.has-hat .pet-say {
+  bottom: 88%;
+}
+.hp-glasses {
+  left: 23.5%;
+  top: 45.6%;
+  width: 53%;
+  height: 12.2%;
+  will-change: transform;
+}
+.hp-glasses > b {
+  position: absolute;
+  inset: 0;
+  display: block;
+  filter: drop-shadow(0 4px 5px rgba(50, 10, 80, 0.35));
+}
+/* A white mug with the studio's pearl, and two curls of steam. */
+.hp-mug {
+  left: 50%;
+  top: 50%;
+  z-index: 3;
+  width: 27%;
+  height: 21.8%;
+  margin: -10.9% 0 0 -11.2%;
+  will-change: transform;
+}
+.hp-mug > b {
+  position: absolute;
+  inset: 0;
+  display: block;
+  filter: drop-shadow(0 8px 9px rgba(50, 30, 110, 0.28));
+  animation: mug-in 0.42s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+@keyframes mug-in {
+  from {
+    opacity: 0;
+    scale: 0.4;
+  }
+}
+.hp-mug i {
+  position: absolute;
+  left: 26%;
+  bottom: 88%;
+  width: 11%;
+  height: 74%;
+  border-radius: 50%;
+  background: linear-gradient(0deg, rgba(255, 255, 255, 0.95), rgba(225, 214, 255, 0));
+  animation: steam 1.7s ease-out infinite;
+}
+.hp-mug i:last-of-type {
+  left: 48%;
+  height: 92%;
+  animation-delay: -0.85s;
+}
+@keyframes steam {
+  0% {
+    opacity: 0;
+    transform: translateY(30%) scaleY(0.4) skewX(10deg);
+  }
+  35% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-38%) scaleY(1.1) skewX(-14deg);
+  }
+}
+/* A butterfly of light: each wing beats on its own hinge. */
+.hp-fly {
+  left: 50%;
+  top: 50%;
+  z-index: 5;
+  width: 24%;
+  height: 24%;
+  margin: -12% 0 0 -12%;
+}
+.fw {
+  position: absolute;
+  left: 50%;
+  top: 6%;
+  width: 46%;
+  height: 78%;
+  transform-origin: 0 50%;
+  animation: wing 0.13s ease-in-out infinite alternate;
+}
+.fw.is-l {
+  animation-name: wing-l;
+}
+.hp-fly .fb {
+  position: absolute;
+  left: 39%;
+  top: 14%;
+  width: 22%;
+  height: 62%;
+}
+/* Settled, it opens and shuts them slowly. */
+.hp-fly.is-sat {
+  top: 59%;
+  scale: 1.12;
+}
+.hp-fly.is-sat .fw {
+  animation-name: wing-slow;
+  animation-duration: 0.7s;
+}
+.hp-fly.is-sat .fw.is-l {
+  animation-name: wing-slow-l;
+}
+@keyframes wing {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0.28) skewY(-9deg);
+  }
+}
+@keyframes wing-slow {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0.6) skewY(-5deg);
+  }
+}
+@keyframes wing-slow-l {
+  from {
+    transform: scaleX(-1);
+  }
+  to {
+    transform: scaleX(-0.6) skewY(5deg);
+  }
+}
+@keyframes wing-l {
+  from {
+    transform: scaleX(-1);
+  }
+  to {
+    transform: scaleX(-0.28) skewY(9deg);
+  }
+}
+/* A marble it juggles, with a bit on it. */
+.hp-bit {
+  left: 50%;
+  top: 50%;
+  width: 32px;
+  height: 32px;
+  margin: -16px 0 0 -16px;
+  border-radius: 50%;
+  background-image:
+    radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 0.95) 0 9%, rgba(255, 255, 255, 0) 26%),
+    radial-gradient(circle at 60% 72%, transparent 42%, rgba(40, 10, 90, 0.32) 100%),
+    linear-gradient(160deg, rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0) 55%);
+  box-shadow: 0 5px 9px -2px rgba(60, 20, 120, 0.4);
+  color: #fff;
+  font: 800 18px/32px var(--font-sans), system-ui, sans-serif;
+  text-align: center;
+  text-shadow: 0 1px 2px rgba(60, 10, 90, 0.45);
+}
+/* A soap bubble: the prism is thickest at its rim, where the film is seen
+   edge on, and two windows of light sit on it. It can be popped. */
+.hp-soap {
+  left: 50%;
+  top: 50%;
+  z-index: 6;
+  width: 44%;
+  height: 44%;
+  margin: -22% 0 0 -22%;
+  border-radius: 50%;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+/* Easier to hit than it looks. */
+.hp-soap::after {
+  content: "";
+  position: absolute;
+  inset: -12%;
+  border-radius: 50%;
+}
+.soap-film,
+.soap-light {
+  position: absolute;
+  inset: 0;
+  display: block;
+  border-radius: 50%;
+}
+.soap-film {
+  background: conic-gradient(
+    from 30deg,
+    #ffc2a6,
+    #ff8ac6,
+    #b79bff,
+    #86bcff,
+    #7fe6cd,
+    #ffe59a,
+    #ff9fc0,
+    #a7a1ff,
+    #ffc2a6
+  );
+  -webkit-mask: radial-gradient(closest-side, rgba(0, 0, 0, 0.1) 45%, rgba(0, 0, 0, 0.42) 78%, #000 96%, transparent 100%);
+  mask: radial-gradient(closest-side, rgba(0, 0, 0, 0.1) 45%, rgba(0, 0, 0, 0.42) 78%, #000 96%, transparent 100%);
+}
+.soap-light {
+  background:
+    radial-gradient(ellipse 15% 10% at 30% 24%, #fff 0 45%, transparent 100%),
+    radial-gradient(ellipse 7% 9% at 21% 37%, rgba(255, 255, 255, 0.9) 0 40%, transparent 100%),
+    radial-gradient(ellipse 20% 8% at 66% 86%, rgba(255, 255, 255, 0.75) 0 30%, transparent 100%),
+    radial-gradient(closest-side, transparent 86%, rgba(255, 255, 255, 0.85) 95%, transparent 100%);
+}
+.hp-drop {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  border-radius: 50%;
+}
+
 /* What it says, in a small white bubble with a tail; while it types, a caret. */
 .pet-say {
   position: absolute;
@@ -402,6 +668,19 @@
 @keyframes pet-shimmer {
   to {
     background-position: 0 0;
+  }
+}
+/* A shimmer repaints its words in every frame; on a phone they breathe. */
+@media (pointer: coarse) {
+  .pet-say.is-working .pet-say-t {
+    background: none;
+    color: inherit;
+    animation: pet-think 0.85s ease-in-out infinite alternate;
+  }
+  @keyframes pet-think {
+    to {
+      opacity: 0.5;
+    }
   }
 }
 .pet-caret {
@@ -486,6 +765,32 @@
   height: var(--ps, 200px);
   visibility: hidden;
   will-change: transform;
+}
+/* Its float in the opening. With a pointer to lean towards the script does it
+   (components/hero-lumen.tsx); on a touch screen, the compositor alone. */
+@media (pointer: coarse) and (prefers-reduced-motion: no-preference) {
+  .lumen:not(.no-gl) .lumen-pet {
+    animation: pet-sway 3.93s cubic-bezier(0.37, 0, 0.63, 1) infinite alternate;
+  }
+  .lumen:not(.no-gl) .lumen-pet > .pet {
+    animation: pet-hover 2.03s cubic-bezier(0.37, 0, 0.63, 1) infinite alternate;
+  }
+  @keyframes pet-sway {
+    from {
+      translate: -0.5svh 0;
+    }
+    to {
+      translate: 0.5svh 0;
+    }
+  }
+  @keyframes pet-hover {
+    from {
+      translate: 0 0.8svh;
+    }
+    to {
+      translate: 0 -0.8svh;
+    }
+  }
 }
 .lumen.no-gl .lumen-spot {
   display: none;

@@ -3,10 +3,11 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Arrow } from "./icon";
 import { Chars } from "./text";
-import { OpeningLaptop, screenSource, useFits } from "./laptop";
+import { OpeningLaptop, ScreenImage, useFits } from "./laptop";
+import { VideoSources } from "./media";
 import { copy, isVideo, pad, stillOf, type Locale } from "@/lib/content";
-import { videoProps } from "@/lib/media";
-import { clamp, easeInOut, easeOut, setVar, span, useScene } from "@/lib/scene";
+import { auraSource, posterFor } from "@/lib/media";
+import { clamp, easeInOut, easeOut, setVar, span, tiesToScroll, useScene } from "@/lib/scene";
 
 export type ShowcaseWork = {
   id: string;
@@ -52,21 +53,35 @@ function ShowcaseItem({
     [work.media, work.cover],
   );
   const [fits, detect] = useFits(screens.length);
-  const sources = useMemo(() => screens.map(screenSource), [screens]);
   const backdrop = [work.cover, ...screens].map(stillOf).find(Boolean) ?? "";
   const [active, setActive] = useState(0);
   const [hover, setHover] = useState(false);
   const [inView, setInView] = useState(false);
+  // How many of the screens have been given their picture: none until the room
+  // is a screen away, then the first, and from there always one ahead of the
+  // one on show. A project may have a dozen, and nobody waits to see them all.
+  const [given, setGiven] = useState(0);
+  const loaded = useRef(new Set<number>());
   const href = "/" + locale + "/work/" + work.slug;
 
   // Screens take turns; a full-page capture gets time to travel while the pointer rests on it.
   useEffect(() => {
     if (screens.length < 2 || !(hover || inView)) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const wait = hover ? (fits[active] === "scroll" ? 6800 : 2200) : 3600;
-    const timer = window.setTimeout(() => setActive((n) => (n + 1) % screens.length), wait);
+    const next = (active + 1) % screens.length;
+    let tries = 0;
+    let timer = window.setTimeout(turn, hover ? (fits[active] === "scroll" ? 6800 : 2200) : 3600);
+    function turn() {
+      // On a slow line the next one may still be on its way: a little longer, then.
+      if (loaded.current.has(next) || ++tries > 10) setActive(next);
+      else timer = window.setTimeout(turn, 400);
+    }
     return () => window.clearTimeout(timer);
   }, [active, hover, inView, fits, screens.length]);
+
+  useEffect(() => {
+    if (inView || hover) setGiven((n) => Math.max(n, active + 2));
+  }, [active, hover, inView]);
 
   useEffect(() => {
     const el = root.current;
@@ -74,8 +89,20 @@ function ShowcaseItem({
     const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), {
       threshold: 0.35,
     });
+    const near = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        near.disconnect();
+        setGiven((n) => Math.max(n, 1));
+      },
+      { rootMargin: "100% 0px" },
+    );
     observer.observe(el);
-    return () => observer.disconnect();
+    near.observe(el);
+    return () => {
+      observer.disconnect();
+      near.disconnect();
+    };
   }, []);
 
   useEffect(() => {
@@ -84,7 +111,7 @@ function ShowcaseItem({
       if (i === active && inView) void video.play().catch(() => {});
       else video.pause();
     });
-  }, [active, inView]);
+  }, [active, inView, given]);
 
   useScene(
     root,
@@ -99,7 +126,9 @@ function ShowcaseItem({
       setVar(el, "--flash", (power * (1 - power) * 4).toFixed(4));
       setVar(el, "--drift", clamp((vh - rect.top) / (vh + rect.height)).toFixed(4));
     },
-    { idle: true },
+    // Where the browser ties animations to the scroll, scenes.css does all this
+    // (and with less motion asked for, the parts simply stand as they end).
+    { idle: true, off: tiesToScroll },
   );
 
   const tilt = (x: number, y: number) => {
@@ -137,7 +166,7 @@ function ShowcaseItem({
       >
         {backdrop && (
           <div className="showcase-backdrop" aria-hidden="true">
-            <img src={screenSource(backdrop)} alt="" loading="lazy" decoding="async" />
+            <img src={auraSource(backdrop)} alt="" loading="lazy" decoding="async" />
           </div>
         )}
         <div className="showcase-beam" aria-hidden="true" />
@@ -152,35 +181,35 @@ function ShowcaseItem({
                   data-fit={fits[i]}
                   aria-hidden={i !== active}
                 >
-                  {isVideo(src) ? (
+                  {i >= given ? null : isVideo(src) ? (
                     <video
                       ref={(node) => {
                         videos.current[i] = node;
+                        if (node && !node.poster) node.poster = posterFor(src);
                       }}
-                      {...videoProps(src)}
                       muted
                       loop
                       playsInline
                       preload="metadata"
-                      onLoadedMetadata={(e) =>
-                        detect(i, e.currentTarget.videoWidth, e.currentTarget.videoHeight, true)
-                      }
-                    />
+                      onLoadedMetadata={(e) => {
+                        loaded.current.add(i);
+                        detect(i, e.currentTarget.videoWidth, e.currentTarget.videoHeight, true);
+                      }}
+                    >
+                      <VideoSources src={src} />
+                    </video>
                   ) : (
                     <>
-                      {fits[i] === "contain" && <img className="shot-backdrop" src={sources[i]} alt="" />}
-                      <img
-                        src={sources[i]}
+                      {fits[i] === "contain" && <ScreenImage className="shot-backdrop" src={src} alt="" />}
+                      <ScreenImage
+                        src={src}
                         alt=""
-                        loading="lazy"
                         decoding="async"
                         draggable={false}
-                        ref={(node) => {
-                          if (node?.complete) detect(i, node.naturalWidth, node.naturalHeight, false);
+                        onLoad={(e) => {
+                          loaded.current.add(i);
+                          detect(i, e.currentTarget.naturalWidth, e.currentTarget.naturalHeight, false);
                         }}
-                        onLoad={(e) =>
-                          detect(i, e.currentTarget.naturalWidth, e.currentTarget.naturalHeight, false)
-                        }
                       />
                     </>
                   )}

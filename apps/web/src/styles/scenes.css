@@ -121,6 +121,13 @@
   filter: saturate(1.5);
   transform: scale(calc(1.15 - var(--v, 1) * 0.15));
 }
+/* On a phone this light only fades: nobody sees it breathe, and it is as big
+   as the screen. */
+@media (pointer: coarse) {
+  .svc-fallback-item .media {
+    transform: none;
+  }
+}
 .svc-gl {
   position: absolute;
   inset: 0;
@@ -630,6 +637,14 @@
 .showcase-room:hover .showcase-backdrop img {
   filter: blur(32px) saturate(1.8) brightness(1.18);
 }
+/* The picture arrives already blurred: a phone need not do it again, nor when
+   a tap leaves the room as if the pointer were on it. */
+@media (pointer: coarse) {
+  .showcase-backdrop img,
+  .showcase-room:hover .showcase-backdrop img {
+    filter: saturate(1.6) brightness(1.12);
+  }
+}
 .showcase-beam {
   position: absolute;
   left: 50%;
@@ -689,9 +704,13 @@
   opacity: 1;
   transform: none;
 }
-.shot > img,
-.shot > video,
-.shot > canvas {
+.shot picture,
+.screen picture {
+  display: contents;
+}
+.shot img,
+.shot video,
+.shot canvas {
   position: absolute;
   inset: 0;
   display: block;
@@ -701,25 +720,142 @@
   object-fit: cover;
   object-position: 50% 0;
 }
-.shot[data-fit="contain"] > img:not(.shot-backdrop),
-.shot[data-fit="contain"] > video,
-.shot[data-fit="contain"] > canvas {
+.shot[data-fit="contain"] img:not(.shot-backdrop),
+.shot[data-fit="contain"] video,
+.shot[data-fit="contain"] canvas {
   object-fit: contain;
   object-position: center;
 }
-.shot > .shot-backdrop {
+.shot .shot-backdrop {
   filter: blur(20px) brightness(0.5);
   transform: scale(1.2);
 }
-.shot[data-fit="scroll"] > img {
+.shot[data-fit="scroll"] img {
   bottom: auto;
   height: auto;
   transform: translate3d(0, 0, 0);
   transition: transform 1.4s var(--ease);
 }
-.showcase-room:hover .shot.is-active[data-fit="scroll"] > img {
+.showcase-room:hover .shot.is-active[data-fit="scroll"] img {
   transform: translate3d(0, calc(100cqh - 100%), 0);
   transition: transform 6.2s cubic-bezier(0.45, 0, 0.55, 1) 0.3s;
+}
+/* The same arrival tied to the scroll by the browser where it can: the laptop
+   rises, opens and lights up in step with the finger, whatever the page is
+   busy with (components/work-showcase.tsx does it where it cannot). The
+   ranges are the script's own: from 5% of the screen's height in to 67%. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .showcase {
+      view-timeline: --show;
+      view-timeline-inset: 0;
+    }
+    .showcase-room {
+      animation: show-room cubic-bezier(0.33, 1, 0.68, 1) both;
+      animation-timeline: --show;
+      animation-range: cover 5vh cover 67vh;
+    }
+    .showcase-device {
+      animation: show-device cubic-bezier(0.33, 1, 0.68, 1) both;
+      animation-timeline: --show;
+      animation-range: cover 5vh cover 67vh;
+    }
+    .showcase-beam {
+      animation: show-beam cubic-bezier(0.33, 1, 0.68, 1) both;
+      animation-timeline: --show;
+      animation-range: cover 5vh cover 67vh;
+    }
+    .showcase-backdrop {
+      animation: show-drift linear both;
+      animation-timeline: --show;
+      animation-range: cover;
+    }
+    .showcase .laptop-lid {
+      animation: show-lid cubic-bezier(0.4, 0, 0.2, 1) both;
+      animation-timeline: --show;
+      animation-range: cover 9.5vh cover 32vh;
+    }
+    .showcase-glow {
+      animation: show-glow cubic-bezier(0.2, 0.5, 0.6, 1) both;
+      animation-timeline: --show;
+      animation-range: cover 24vh cover 46vh;
+    }
+    .showcase .screen-power {
+      animation: show-power cubic-bezier(0.2, 0.5, 0.6, 1) both;
+      animation-timeline: --show;
+      animation-range: cover 24vh cover 46vh;
+    }
+    .showcase .screen-power::after {
+      animation: show-flash linear both;
+      animation-timeline: --show;
+      animation-range: cover 24vh cover 46vh;
+    }
+  }
+}
+@keyframes show-room {
+  from {
+    clip-path: inset(8% round 288px);
+  }
+  to {
+    clip-path: inset(0% round 28px);
+  }
+}
+@keyframes show-device {
+  from {
+    transform: translate3d(0, 16%, 0) scale(0.84);
+  }
+  to {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+@keyframes show-beam {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes show-drift {
+  from {
+    transform: translate3d(0, 5%, 0) scale(1.08);
+  }
+  to {
+    transform: translate3d(0, -5%, 0) scale(1.08);
+  }
+}
+@keyframes show-lid {
+  from {
+    transform: rotateX(-87deg);
+  }
+  to {
+    transform: rotateX(0deg);
+  }
+}
+@keyframes show-glow {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 0.9;
+  }
+}
+@keyframes show-power {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes show-flash {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  40% {
+    opacity: 1;
+  }
 }
 .showcase-top {
   position: absolute;
@@ -951,6 +1087,27 @@
   container-type: size;
   pointer-events: none;
 }
+/* The same light on a phone: painted small and already blurred, and stretched
+   (components/mirror-stage.tsx). The picture fills 51 of its 108 columns. */
+.stage-halo {
+  position: absolute;
+  left: 50%;
+  top: 45%;
+  z-index: 1;
+  display: none;
+  width: calc(var(--lw) * 1.1 * 108 / 51);
+  aspect-ratio: 108 / 89;
+  max-width: none;
+  translate: -50% -50%;
+  opacity: calc(var(--power, 0) * 0.5 * var(--land, 1));
+  pointer-events: none;
+}
+.stage.has-halo .stage-halo {
+  display: block;
+}
+.stage.has-halo .stage-glow {
+  display: none;
+}
 .stage-room {
   position: absolute;
   inset: 0;
@@ -1091,9 +1248,9 @@
   transform: translate3d(0, calc(var(--y) * 1%), 0);
   will-change: opacity, transform;
 }
-.screen > img,
-.screen > video,
-.screen > canvas {
+.screen img,
+.screen video,
+.screen canvas {
   position: absolute;
   inset: 0;
   display: block;
@@ -1103,17 +1260,17 @@
   object-fit: cover;
   object-position: 50% 0;
 }
-.screen[data-fit="contain"] > img:not(.screen-backdrop),
-.screen[data-fit="contain"] > video,
-.screen[data-fit="contain"] > canvas {
+.screen[data-fit="contain"] img:not(.screen-backdrop),
+.screen[data-fit="contain"] video,
+.screen[data-fit="contain"] canvas {
   object-fit: contain;
   object-position: center;
 }
-.screen > .screen-backdrop {
+.screen .screen-backdrop {
   filter: blur(22px) brightness(0.5);
   transform: scale(1.2);
 }
-.screen[data-fit="scroll"] > img {
+.screen[data-fit="scroll"] img {
   bottom: auto;
   height: auto;
   transform: translate3d(0, calc(var(--s) * (100cqh - 100%)), 0);
@@ -1856,12 +2013,20 @@
     bottom: 14px;
     translate: 50% 0;
   }
+  /* Short enough for a dozen screens beside the "live" label. */
   .showcase-ticks {
     left: auto;
     right: 20px;
-    top: 30px;
+    top: 34px;
     bottom: auto;
+    gap: 4px;
     translate: none;
+  }
+  .showcase-ticks i {
+    width: 8px;
+  }
+  .showcase-ticks i.is-on {
+    width: 22px;
   }
   .contact-flow {
     padding-top: 138px;
@@ -1884,7 +2049,8 @@
     display: none;
   }
   .stage-device,
-  .stage-glow {
+  .stage-glow,
+  .stage-halo {
     top: 42%;
   }
   .stage-ui {

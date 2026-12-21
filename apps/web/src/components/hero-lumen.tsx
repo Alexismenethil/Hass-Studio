@@ -312,6 +312,7 @@ export function HeroLumen({ tiles, title, locale }: { tiles: LumenTile[]; title:
   const canvas = useRef<HTMLCanvasElement>(null);
   const petBox = useRef<HTMLDivElement>(null);
   const pet = useRef<MascotHandle>(null);
+  const knocked = useRef<((x: number, y: number) => void) | null>(null);
 
   useEffect(() => {
     const el = root.current;
@@ -320,6 +321,10 @@ export function HeroLumen({ tiles, title, locale }: { tiles: LumenTile[]; title:
     if (!el || !cv || !box) return;
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const fine = window.matchMedia("(pointer: fine)").matches;
+    // With no pointer to follow, Hassi's float and the sway of the digital line
+    // are always the same: on a touch screen the CSS does them on its own (see
+    // pet-hover and holo-sway), with nothing to work out here in every frame.
+    const byItself = restsSlowly();
     const words = SAYINGS[locale];
     const line = el.querySelector<HTMLElement>(".lt-bits");
     const heading = el.querySelector<HTMLElement>(".lumen-title");
@@ -342,12 +347,19 @@ export function HeroLumen({ tiles, title, locale }: { tiles: LumenTile[]; title:
 
     // A phone-sized screen gets the lighter sheet (see lumen/renderer).
     const sheet = !fine && Math.min(screen.width, screen.height) < 600 ? 0.75 : 1;
-    const lumen = createLumen(cv, sheet);
-    if (!lumen) {
+    const lumen = createLumen(cv, sheet, () => {
+      // The phone took the GPU away and has given it back: the bubble returns.
+      if (!calm) cv.animate?.({ opacity: [0, 1] }, { duration: 700, easing: "ease-out" });
+      arrived();
+    });
+    const plain = () => {
       el.classList.add("no-gl", "is-in");
       letters.forEach((letter) => setOn(letter, true));
       // Without the shader Hassi simply floats beside the title.
       pet.current?.float(true);
+    };
+    if (!lumen) {
+      plain();
       return;
     }
 
@@ -419,9 +431,12 @@ export function HeroLumen({ tiles, title, locale }: { tiles: LumenTile[]; title:
       placeHome();
     };
     size();
-    // Resizing clears the canvas, so it is drawn again even when the loop rests.
+    // Resizing clears the canvas (an opaque one goes black), so it is only done
+    // inside a frame, just before it is drawn again.
+    let resizing = false;
     const sizes = new ResizeObserver(() => {
-      size();
+      moved = true;
+      resizing = true;
       schedule();
     });
     sizes.observe(cv);
@@ -444,12 +459,24 @@ export function HeroLumen({ tiles, title, locale }: { tiles: LumenTile[]; title:
       });
     };
     const late = window.setTimeout(open, 2600);
-    lumen.setTiles(tiles.map((tile) => ({ ...tile, src: tileSource(tile.src, tile.tall, sheet) }))).then(() => {
+    const arrived = () => {
       if (disposed) return;
+      if (lumen.failed()) {
+        // This GPU cannot build the bubble: the opening does without it.
+        disposed = true;
+        cancelFrame(draw);
+        sizes.disconnect();
+        window.clearTimeout(late);
+        box.removeAttribute("style");
+        pet.current?.pause(false);
+        plain();
+        return;
+      }
       el.classList.add("is-ready");
       open();
       schedule();
-    });
+    };
+    lumen.setTiles(tiles.map((tile) => ({ ...tile, src: tileSource(tile.src, tile.tall, sheet) }))).then(arrived);
 
     // The glitch: now and then (and when the paper is touched) the picture
     // tears into bands, the digital line slips and splits into its colours,
@@ -484,12 +511,13 @@ export function HeroLumen({ tiles, title, locale }: { tiles: LumenTile[]; title:
 
     // Hassi: how much of it is there, and where it is on the canvas.
     let petW = 0;
-    let petVisible = true;
+    let petVisible: boolean | null = null;
     let petShown = false;
     let flown = false;
     let deep = false;
     let backAt = 0;
     const petPx = { x: 0, y: 0 };
+    let petWas = "";
     const lean = { x: 0, y: 0 };
 
     // The pointer: where it is steers the turn; a drag (or a finger thrown
@@ -507,11 +535,18 @@ export function HeroLumen({ tiles, title, locale }: { tiles: LumenTile[]; title:
       pointer.y = (-(e.clientY - rect.top - H / 2) / H) * 2;
       pointer.nx = Math.max(-1, Math.min(1, ((e.clientX - rect.left) / W - 0.5) * 2));
     };
-    const touched = (x: number, y: number) => {
+    const ring = (x: number, y: number) => {
       const rect = cv.getBoundingClientRect();
       ripple.x = ((x - rect.left - W / 2) / H) * 2;
       ripple.y = (-(y - rect.top - H / 2) / H) * 2;
       ripple.at = performance.now();
+      schedule();
+      return rect;
+    };
+    // Hassi knocking on the glass sends a ring through the paper too.
+    knocked.current = calm ? null : ring;
+    const touched = (x: number, y: number) => {
+      const rect = ring(x, y);
       glitchNow(0.42, 200);
       const p = pet.current;
       if (p && petW > 0.5) {
@@ -519,7 +554,6 @@ export function HeroLumen({ tiles, title, locale }: { tiles: LumenTile[]; title:
         p.feel("wow", 420, ["happy", 900]);
         if (Math.random() < 0.35) p.say(words.ooh, 1100);
       }
-      schedule();
     };
     const move = (e: PointerEvent) => {
       if (drag.id === e.pointerId) {
@@ -570,6 +604,17 @@ export function HeroLumen({ tiles, title, locale }: { tiles: LumenTile[]; title:
       el.addEventListener("pointerleave", leave);
     }
 
+    // Where the section is on the screen, read again only once something has
+    // moved: asking in every frame has the browser lay the page out for it.
+    let moved = true;
+    let top = 0;
+    let travel = 1;
+    const resized = () => {
+      moved = true;
+      if (visible) schedule();
+    };
+    window.addEventListener("resize", resized);
+
     // Only draw while the opening is on screen and the tab is visible.
     let visible = true;
     const seen = new IntersectionObserver(([entry]) => {
@@ -599,6 +644,9 @@ export function HeroLumen({ tiles, title, locale }: { tiles: LumenTile[]; title:
     let turn = 0;
     let speed = 0.06;
     let spin = 0;
+    let spunAt = 0;
+    // After a glitch it may well look round at the title: did you see that?
+    let wonderAt = 0;
 
     const draw = (now: number) => {
       frame = 0;
@@ -607,14 +655,22 @@ export function HeroLumen({ tiles, title, locale }: { tiles: LumenTile[]; title:
       const dt = Math.min(0.05, raw);
       last = now;
       if (!calm) clock += dt;
+      if (resizing) {
+        resizing = false;
+        size();
+      }
 
       // Scroll: how far into the bubble the reader has flown.
-      const rect = el.getBoundingClientRect();
-      const travel = Math.max(1, el.offsetHeight - window.innerHeight);
+      if (moved) {
+        moved = false;
+        const rect = el.getBoundingClientRect();
+        top = rect.top;
+        travel = Math.max(1, rect.height - window.innerHeight);
+      }
       // With reduced motion the bubble stays still and the page simply scrolls on.
       // While an idea is being written it holds where it was: a phone's
       // keyboard pushes the page up, and that is not the reader flying in.
-      const into = calm ? 0 : clamp01(-rect.top / travel);
+      const into = calm ? 0 : clamp01(-top / travel);
       if (!el.classList.contains("is-writing")) held = -1;
       else if (held < 0) held = into;
       const progress = held >= 0 ? held : into;
@@ -627,6 +683,15 @@ export function HeroLumen({ tiles, title, locale }: { tiles: LumenTile[]; title:
       const intro = calm ? 1 : introAt < 0 ? 0 : easeOut((now - introAt) / 2400);
       const tall = portrait();
       const aspect = W / H;
+
+      // Thrown round hard, the bubble takes Hassi by surprise.
+      if (Math.abs(spin) > 1.15 && now > spunAt && petShown && pet.current?.free()) {
+        spunAt = now + 14000;
+        pet.current.feel("wow", 600, ["giggle", 1100]);
+        pet.current.kick(2.6);
+        pet.current.look(spin > 0 ? -1 : 1, 0);
+        pet.current.say(words.whoa[(Math.random() * words.whoa.length) | 0], 1500);
+      }
 
       // The turn: it always drifts right to left, quickens towards the side the
       // pointer is on (and reverses at the far left), and carries a throw.
@@ -671,6 +736,17 @@ export function HeroLumen({ tiles, title, locale }: { tiles: LumenTile[]; title:
           if (disposed) return;
           p.wave(1500);
           if (!greeted) p.greet(2600);
+          else {
+            // Back from a project's page, it asks about it.
+            let seen = "";
+            try {
+              seen = sessionStorage.getItem("hass-seen") ?? "";
+              sessionStorage.removeItem("hass-seen");
+            } catch {
+              /* Then it does not know, and just waves. */
+            }
+            if (seen) p.say(words.liked(seen), 2800);
+          }
           // Then a glance down at the line to write in: your turn.
           if (home.spot)
             window.setTimeout(() => {
@@ -716,13 +792,15 @@ export function HeroLumen({ tiles, title, locale }: { tiles: LumenTile[]; title:
         pointer.active ? Math.max(-0.07, Math.min(0.07, (v - from) * 0.05)) : 0;
       lean.x += (leanTo(pointer.x, home.x) - lean.x) * Math.min(1, dt * 2);
       lean.y += (leanTo(pointer.y, home.y) - lean.y) * Math.min(1, dt * 2);
-      const px = home.x + lean.x + (calm ? 0 : Math.sin(clock * 0.8) * 0.01);
-      const py = home.y + lean.y + (calm ? 0 : Math.sin(clock * 1.55) * 0.016);
+      const floats = !calm && !byItself;
+      const px = home.x + lean.x + (floats ? Math.sin(clock * 0.8) * 0.01 : 0);
+      const py = home.y + lean.y + (floats ? Math.sin(clock * 1.55) * 0.016 : 0);
       petPx.x = W / 2 + (px * H) / 2;
       petPx.y = H / 2 - (py * H) / 2;
-      box.style.transform =
+      const petAt =
         "translate3d(" + petPx.x.toFixed(1) + "px," + petPx.y.toFixed(1) + "px,0) translate(-50%,-50%) scale(" +
         petW.toFixed(3) + ")";
+      if (petAt !== petWas) box.style.transform = petWas = petAt;
       const petOn = petW > 0.02;
       if (petOn !== petVisible) {
         petVisible = petOn;
@@ -737,6 +815,15 @@ export function HeroLumen({ tiles, title, locale }: { tiles: LumenTile[]; title:
         if (decoded && now > glitch.at && now > glitch.until) {
           glitch.at = now + 6500 + Math.random() * 5500;
           glitchNow(0.75 + Math.random() * 0.25, 360 + Math.random() * 320);
+          if (Math.random() < 0.3) wonderAt = glitch.until + 260;
+        }
+        if (wonderAt && now > wonderAt) {
+          wonderAt = 0;
+          if (p?.free()) {
+            p.look(0, 1);
+            p.feel("curious", 1300, ["happy", 600]);
+            if (Math.random() < 0.6) p.say(words.glitch[(Math.random() * words.glitch.length) | 0], 1500);
+          }
         }
         if (now < glitch.until) {
           const k = (now - glitch.start) / Math.max(1, glitch.until - glitch.start);
@@ -756,21 +843,25 @@ export function HeroLumen({ tiles, title, locale }: { tiles: LumenTile[]; title:
           settle();
         }
         // The digital line floats like a hologram: it turns towards the
-        // pointer, or sways by itself on a phone, and its fringe follows.
-        const hx = pointer.active ? pointer.nx : Math.sin(clock * 0.35) * 0.45;
-        const hy = pointer.active ? Math.max(-1, Math.min(1, pointer.y)) : Math.sin(clock * 0.27 + 1) * 0.3;
-        holo.x += (hx - holo.x) * Math.min(1, dt * 3);
-        holo.y += (hy - holo.y) * Math.min(1, dt * 3);
-        // Written only when it moves by a visible step: each write restyles the line.
-        const hxs = holo.x.toFixed(2);
-        const hys = holo.y.toFixed(2);
-        if (hxs !== holo.sx) line.style.setProperty("--hx", (holo.sx = hxs));
-        if (hys !== holo.sy) line.style.setProperty("--hy", (holo.sy = hys));
+        // pointer, or sways while there is none, and its fringe follows.
+        if (!byItself) {
+          const hx = pointer.active ? pointer.nx : Math.sin(clock * 0.35) * 0.45;
+          const hy = pointer.active ? Math.max(-1, Math.min(1, pointer.y)) : Math.sin(clock * 0.27 + 1) * 0.3;
+          holo.x += (hx - holo.x) * Math.min(1, dt * 3);
+          holo.y += (hy - holo.y) * Math.min(1, dt * 3);
+          // Written only when it moves by a visible step: each write restyles the line.
+          const hxs = holo.x.toFixed(2);
+          const hys = holo.y.toFixed(2);
+          if (hxs !== holo.sx) line.style.setProperty("--hx", (holo.sx = hxs));
+          if (hys !== holo.sy) line.style.setProperty("--hy", (holo.sy = hys));
+        }
       }
 
       const baseCurve = tall ? 1.1 : 1.32;
       const baseZoom = tall ? 1.18 : 1;
       const rippleAge = (now - ripple.at) / 1000;
+      // The clearing in the paper goes where Hassi goes, and grows as it comes close.
+      const at = p?.place();
       const f: Frame = {
         time: clock,
         intro,
@@ -789,7 +880,7 @@ export function HeroLumen({ tiles, title, locale }: { tiles: LumenTile[]; title:
         lensSquash: [1, 1],
         glitch: glitchLevel,
         ripple: rippleAge >= 0 && rippleAge < 2.6 ? [ripple.x, ripple.y, rippleAge, 1] : [0, 0, 0, 0],
-        spot: [px, py, home.r * petW],
+        spot: [px + ((at?.x ?? 0) / H) * 2, py, home.r * petW * (at?.size ?? 1)],
       };
       lumen.render(f);
 
@@ -820,7 +911,7 @@ export function HeroLumen({ tiles, title, locale }: { tiles: LumenTile[]; title:
           if (budget.frames >= 12 && budget.late / budget.frames > 0.3) {
             level++;
             lumen.looks(STEPS[level].looks);
-            size();
+            resizing = true;
           }
           budget.from = now;
           budget.frames = 0;
@@ -867,6 +958,7 @@ export function HeroLumen({ tiles, title, locale }: { tiles: LumenTile[]; title:
     // back into view.
     const scrolled = () => {
       scrollAt = performance.now();
+      moved = true;
       if (visible) schedule();
     };
     window.addEventListener("scroll", scrolled, { passive: true });
@@ -881,6 +973,7 @@ export function HeroLumen({ tiles, title, locale }: { tiles: LumenTile[]; title:
       settle();
       document.removeEventListener("visibilitychange", wake);
       window.removeEventListener("scroll", scrolled);
+      window.removeEventListener("resize", resized);
       el.removeEventListener("pointermove", move);
       el.removeEventListener("pointerdown", down);
       window.removeEventListener("pointerup", up);
@@ -907,7 +1000,15 @@ export function HeroLumen({ tiles, title, locale }: { tiles: LumenTile[]; title:
           <div className="lumen-spot" aria-hidden="true" />
         </div>
         <div ref={petBox} className="lumen-pet">
-          <Mascot ref={pet} locale={locale} bob={false} side="center" notes={SAYINGS[locale].notes} />
+          <Mascot
+            ref={pet}
+            locale={locale}
+            bob={false}
+            side="center"
+            notes={SAYINGS[locale].notes}
+            stage
+            onKnock={(x, y) => knocked.current?.(x, y)}
+          />
         </div>
         <a className="lumen-go" href="#work" aria-label={t.selectedWork}>
           <i>

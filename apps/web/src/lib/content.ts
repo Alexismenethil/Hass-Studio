@@ -35,8 +35,9 @@ export const isVideo = (url: string) =>
 export const isCloudinary = (url: string) => cloudinary.test(url);
 /** Cloudinary renditions. Uploads request the video ones eagerly, so large files are ready in time. */
 export const cloudinaryVideo = "c_limit,q_auto,w_1920";
+export const cloudinaryVideoSmall = "c_limit,q_auto,w_960";
 export const cloudinaryPoster = "c_limit,q_auto,so_0,w_1600";
-export const cloudinaryEager = cloudinaryVideo + "/mp4|" + cloudinaryPoster + "/jpg";
+export const cloudinaryEager = [cloudinaryVideo + "/mp4", cloudinaryVideoSmall + "/mp4", cloudinaryPoster + "/jpg"].join("|");
 export const cloudinaryUrl = (url: string, transformation: string, format?: string) => {
   const match = url.match(cloudinary);
   if (!match) return url;
@@ -46,6 +47,9 @@ export const cloudinaryUrl = (url: string, transformation: string, format?: stri
 /** A light MP4 for any uploaded video (other hosts are served as uploaded). */
 export const videoSource = (url: string) =>
   isCloudinary(url) ? cloudinaryUrl(url, cloudinaryVideo, "mp4") : url;
+/** The same for a phone: less than half the bytes, and a lighter job to play. */
+export const videoSmall = (url: string) =>
+  isCloudinary(url) ? cloudinaryUrl(url, cloudinaryVideoSmall, "mp4") : url;
 /** First frame of a Cloudinary video as an image, or "" when none can be made. */
 export const videoPoster = (url: string) =>
   isCloudinary(url) && isVideo(url) ? cloudinaryUrl(url, cloudinaryPoster, "jpg") : "";

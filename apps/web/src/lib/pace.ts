@@ -7,7 +7,11 @@
  * out instead: on a touch screen, while nothing quick is going on, the jobs
  * are drawn together thirty times a second and no frame is asked for in
  * between. A job that needs the very next frame (a drag, a throw, the reader
- * scrolling) says so, and everyone is drawn at the screen's own rate again.
+ * scrolling) says so and gets it; the other goes on at its resting pace.
+ *
+ * "The very next" stops at about sixty a second on touch screens: many phones
+ * refresh at 90 or 120, and drawing the bubble that often takes from the GPU
+ * just what the scrolling itself needs to stay smooth.
  */
 type Job = (now: number) => void;
 
@@ -15,12 +19,22 @@ const REST = 1000 / 30;
 // The timer wakes a little before the frame it aims at; the browser then draws
 // at the next refresh of the screen, whatever its rate.
 const EARLY = 8;
+// Two quick frames are never closer than this (80 a second).
+const CLOSEST = 12.5;
+// Beside a quick job, a resting one sits out the frames that come before this.
+const TURN = 20;
 
 const waiting = new Map<Job, boolean>();
+const ranAt = new WeakMap<Job, number>();
 let raf = 0;
 let timer = 0;
 let lastAt = 0;
 let slow: boolean | null = null;
+// The beat in ms of a screen faster than that, learnt from frames asked for
+// back to back; 0 on the others.
+let beat = 0;
+let fast = 0;
+let straight = false;
 
 /** Whether this device rests at thirty frames a second (touch screens). */
 export const restsSlowly = () => {
@@ -32,32 +46,58 @@ export const restsSlowly = () => {
   return slow;
 };
 
+const anyQuick = () => {
+  if (!restsSlowly()) return true;
+  for (const quick of waiting.values()) if (quick) return true;
+  return false;
+};
+
 const fire = (now: number) => {
   raf = 0;
+  if (straight && restsSlowly()) {
+    const gap = now - lastAt;
+    if (gap > 3 && gap < CLOSEST) {
+      if (++fast > 4) beat = gap;
+    } else fast = 0;
+  }
   lastAt = now;
-  const jobs = Array.from(waiting.keys());
-  waiting.clear();
-  for (const job of jobs) job(now);
+  // Resting, everyone is drawn together; beside a quick job, the others only
+  // when their own turn comes.
+  const all = !restsSlowly() || !anyQuick();
+  const jobs: Job[] = [];
+  for (const [job, quick] of waiting)
+    if (all || quick || now >= (ranAt.get(job) ?? 0) + TURN) jobs.push(job);
+  for (const job of jobs) waiting.delete(job);
+  for (const job of jobs) {
+    ranAt.set(job, now);
+    job(now);
+  }
+  plan();
+};
+
+const ask = () => {
+  timer = 0;
+  straight = false;
+  if (!raf && waiting.size) raf = requestAnimationFrame(fire);
 };
 
 const plan = () => {
   if (raf || !waiting.size) return;
-  let quick = !restsSlowly();
-  if (!quick) for (const q of waiting.values()) if (q) quick = true;
-  if (quick) {
+  if (anyQuick()) {
     if (timer) window.clearTimeout(timer);
     timer = 0;
-    raf = requestAnimationFrame(fire);
+    // Refreshes to let go by between two frames: none at 60 Hz, one at 90 or 120.
+    const skip = beat ? Math.ceil(CLOSEST / beat) - 1 : 0;
+    const wait = skip ? lastAt + (skip + 0.3) * beat - performance.now() : 0;
+    if (wait > 1) timer = window.setTimeout(ask, wait);
+    else {
+      straight = performance.now() - lastAt < 8;
+      raf = requestAnimationFrame(fire);
+    }
     return;
   }
   if (timer) return;
-  timer = window.setTimeout(
-    () => {
-      timer = 0;
-      if (!raf && waiting.size) raf = requestAnimationFrame(fire);
-    },
-    Math.max(0, lastAt + REST - EARLY - performance.now()),
-  );
+  timer = window.setTimeout(ask, Math.max(0, lastAt + REST - EARLY - performance.now()));
 };
 
 /** Runs `job` on the next shared frame; `quick` when it cannot wait for the resting pace. */

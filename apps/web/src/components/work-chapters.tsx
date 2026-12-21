@@ -4,16 +4,9 @@ import { Fragment, useEffect, useRef, type CSSProperties } from "react";
 import { Arrow } from "./icon";
 import { Chars } from "./text";
 import { OpeningLaptop } from "./laptop";
-import {
-  cloudinaryUrl,
-  copy,
-  isCloudinary,
-  isVideo,
-  videoPoster,
-  videoSource,
-  type Locale,
-} from "@/lib/content";
-import { auraSource, sizedSource } from "@/lib/media";
+import { VideoSources } from "./media";
+import { copy, isVideo, type Locale } from "@/lib/content";
+import { auraSource, posterFor, sizedSource } from "@/lib/media";
 
 export type Chapter = {
   slug: string;
@@ -61,7 +54,6 @@ export function WorkChapters({
     const el = root.current;
     if (!el) return;
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const small = window.matchMedia("(max-width: 767px)").matches;
     // A chapter's video waits until the chapter is a screen away: then its first
     // frame (a lighter one on a phone) and its first bytes are fetched, so the
     // opening downloads only what it shows.
@@ -72,7 +64,7 @@ export function WorkChapters({
           near.unobserve(entry.target);
           const video = entry.target.querySelector<HTMLVideoElement>("video");
           if (!video) continue;
-          const poster = small ? video.dataset.posterSmall : video.dataset.poster;
+          const poster = posterFor(video.dataset.src ?? "");
           if (poster) video.poster = poster;
           video.preload = "metadata";
         }
@@ -159,36 +151,8 @@ export function WorkChapters({
                         style={{ "--o": 1, "--y": 0 } as CSSProperties}
                       >
                         {isVideo(item.screen) ? (
-                          // A phone gets a lighter cut; the original is the last resort
-                          // while Cloudinary is still preparing the renditions.
-                          <video
-                            muted
-                            loop
-                            playsInline
-                            preload="none"
-                            data-poster={videoPoster(item.screen) || undefined}
-                            data-poster-small={
-                              isCloudinary(item.screen)
-                                ? cloudinaryUrl(item.screen, "c_limit,f_auto,q_auto,so_0,w_960", "jpg")
-                                : undefined
-                            }
-                          >
-                            {isCloudinary(item.screen) && (
-                              <source
-                                media="(max-width: 767px)"
-                                src={cloudinaryUrl(
-                                  item.screen,
-                                  "c_limit,q_auto,w_960",
-                                  "mp4",
-                                )}
-                                type="video/mp4"
-                              />
-                            )}
-                            <source
-                              src={videoSource(item.screen)}
-                              type="video/mp4"
-                            />
-                            <source src={item.screen} />
+                          <video muted loop playsInline preload="none" data-src={item.screen}>
+                            <VideoSources src={item.screen} />
                           </video>
                         ) : (
                           // eslint-disable-next-line @next/next/no-img-element

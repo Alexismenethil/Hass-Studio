@@ -494,6 +494,18 @@ button:hover .chat-dot:nth-of-type(3) {
   filter: blur(0);
   transform: none;
 }
+/* A blur, a layer and a turn in depth for every letter are too much for a
+   phone: there they only rise, one after another. */
+@media (pointer: coarse) {
+  .js [data-chars] .char {
+    filter: none;
+    transform: translateY(0.34em);
+  }
+  .js [data-chars].is-in .char {
+    filter: none;
+    transform: none;
+  }
+}
 /* Entrances: a class arrives, the browser eases the rest (see components/motion.tsx). */
 .js [data-reveal] {
   opacity: 0;
@@ -803,6 +815,9 @@ button:hover .chat-dot:nth-of-type(3) {
   width: 100%;
   height: 100%;
 }
+.lumen.no-gl .lumen-gl {
+  display: none;
+}
 .lumen.no-gl .lumen-stage {
   background:
     radial-gradient(ellipse 56% 46% at 50% 50%, #fbfbf9, transparent),
@@ -959,6 +974,35 @@ button:hover .chat-dot:nth-of-type(3) {
     text-shadow: 0 0 0 transparent;
   }
 }
+/* On a touch screen there is no pointer to turn towards: the line sways by
+   itself, moved by the compositor alone, its fringe held at a constant slant.
+   Its letters lock by crossing over from the coloured bit, which costs no
+   repaint, instead of cooling from its colour under a blur. */
+@media (pointer: coarse) {
+  .lt-bits {
+    --hx: 0.3;
+    --hy: 0.12;
+  }
+  .js .lb:not(.is-on) .lb-ch {
+    filter: none;
+  }
+  .js .lb.is-on .lb-ch {
+    animation: none;
+  }
+}
+@media (pointer: coarse) and (prefers-reduced-motion: no-preference) {
+  .lt-bits {
+    animation: holo-sway 9s cubic-bezier(0.37, 0, 0.63, 1) infinite alternate;
+  }
+  @keyframes holo-sway {
+    from {
+      transform: perspective(12em) rotateY(-5.4deg) rotateX(2.2deg);
+    }
+    to {
+      transform: perspective(12em) rotateY(5.4deg) rotateX(-1.6deg);
+    }
+  }
+}
 .lumen-idea {
   width: min(560px, 100%);
   pointer-events: auto;
@@ -995,6 +1039,16 @@ button:hover .chat-dot:nth-of-type(3) {
   transition:
     background-color 0.4s,
     box-shadow 0.4s;
+}
+/* Blurring what lies behind makes a phone draw the whole opening in two goes
+   for every frame of the moving picture: there the glass is a little whiter
+   and lets less through instead. */
+@media (pointer: coarse) {
+  .idea {
+    background: rgba(255, 255, 255, 0.9);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }
 .idea::before {
   content: "";
@@ -1124,6 +1178,13 @@ button:hover .chat-dot:nth-of-type(3) {
     background-color 0.4s,
     color 0.4s;
 }
+@media (pointer: coarse) {
+  .lumen-go i {
+    background: rgba(255, 255, 255, 0.9);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
 .lumen-go b {
   display: block;
   animation: go-bob 2.6s var(--ease-io) infinite;
@@ -1184,6 +1245,22 @@ button:hover .chat-dot:nth-of-type(3) {
       opacity: 0;
       transform: translate3d(var(--ex), var(--ey), 0) scale(2.6);
       filter: blur(6px);
+    }
+  }
+  /* On a phone they pass without the blur, drawn again in every frame. */
+  @media (pointer: coarse) {
+    .lw {
+      animation-name: word-past-lite;
+    }
+    @keyframes word-past-lite {
+      from {
+        opacity: 1;
+        transform: none;
+      }
+      to {
+        opacity: 0;
+        transform: translate3d(var(--ex), var(--ey), 0) scale(2.6);
+      }
     }
   }
   .lumen-idea,
@@ -1369,6 +1446,25 @@ button:hover .chat-dot:nth-of-type(3) {
 .ch-device .laptop-main {
   -webkit-box-reflect: unset;
   filter: drop-shadow(0 50px 44px rgba(17, 17, 19, 0.3));
+}
+/* A shadow made by a filter is blurred again in every frame the laptop moves,
+   which a phone feels. There the lid casts the same shadow as a box, painted
+   once and carried along with it. */
+@media (pointer: coarse) {
+  .ch-device .laptop-main {
+    filter: none;
+  }
+  .ch-device .laptop-lid::before {
+    content: "";
+    position: absolute;
+    left: 6.62%;
+    right: 6.56%;
+    top: 2.84cqw;
+    bottom: 0;
+    border-radius: 1.4cqw 1.4cqw 0.3cqw 0.3cqw;
+    box-shadow: 0 50px 88px rgba(17, 17, 19, 0.3);
+    transform: translateZ(-1px);
+  }
 }
 .ch-phone {
   position: absolute;
@@ -1612,6 +1708,22 @@ button:hover .chat-dot:nth-of-type(3) {
       transform: none;
     }
   }
+  /* A blur per letter is a drawing pass per letter: phones go without. */
+  @media (pointer: coarse) {
+    .ch-char {
+      animation-name: ch-letter-lite;
+    }
+    @keyframes ch-letter-lite {
+      from {
+        opacity: 0;
+        transform: translate3d(0.5em, 0.3em, 0) rotateY(-70deg);
+      }
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+  }
   .ch-foot {
     animation: ch-ui linear both;
     animation-timeline: --ch;
@@ -1637,6 +1749,18 @@ button:hover .chat-dot:nth-of-type(3) {
     to {
       transform: translate3d(0, 34%, 0) scale(0.9);
       border-radius: 48px 48px 0 0;
+    }
+  }
+  /* With the corners in it the whole movement is worked out by the page, a
+     frame behind the finger; without them the compositor does it, in step. */
+  @media (pointer: coarse) {
+    .ch-inner {
+      animation-name: ch-sink-lite;
+    }
+    @keyframes ch-sink-lite {
+      to {
+        transform: translate3d(0, 34%, 0) scale(0.9);
+      }
     }
   }
   .ch-shade {
@@ -1677,6 +1801,7 @@ button:hover .chat-dot:nth-of-type(3) {
   pointer-events: none;
 }
 html[data-arrival="dive"] .stage-room,
+html[data-arrival="dive"] .stage-halo,
 html[data-arrival="dive"] .stage-glow {
   visibility: hidden;
 }
@@ -1764,6 +1889,13 @@ html[data-arrival="dive"] .stage-glow {
 .is-diving .showcase-tilt {
   transform: none;
 }
+/* A lid caught half open finishes opening on the way. */
+.is-diving .showcase-tilt .laptop-lid {
+  transition: transform 0.8s var(--ease-io);
+}
+.is-diving .showcase-tilt .screen-power {
+  transition: opacity 0.5s var(--ease) 0.3s;
+}
 
 /* ————— Home · the studio note and the services ————— */
 /* A white sheet slides over the last chapter: the person behind the work,
@@ -1776,6 +1908,33 @@ html[data-arrival="dive"] .stage-glow {
   border-radius: 32px 32px 0 0;
   background: #fff;
   box-shadow: 0 -40px 80px -40px rgba(17, 17, 19, 0.3);
+}
+/* On a phone the sheets further down stay asleep until the reader comes near
+   (a screen and a half away): every frame of the opening would otherwise put
+   all their layers in order again. The heights are those of their contents,
+   a little short rather than long, so waking them never moves the reader. */
+@media (pointer: coarse) {
+  .note {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 1380px;
+  }
+  .foot {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 640px;
+  }
+}
+@media (pointer: coarse) and (min-width: 768px) {
+  .note {
+    contain-intrinsic-size: auto 1440px;
+  }
+  .foot {
+    contain-intrinsic-size: auto 490px;
+  }
+}
+@media (pointer: coarse) and (min-width: 1000px) {
+  .note {
+    contain-intrinsic-size: auto 920px;
+  }
 }
 .note-grid {
   display: grid;

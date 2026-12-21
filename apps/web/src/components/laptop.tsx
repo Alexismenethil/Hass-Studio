@@ -1,7 +1,7 @@
 "use client";
-import { useCallback, useState, type ReactNode } from "react";
-import { isVideo } from "@/lib/content";
-import { imageSource } from "@/lib/media";
+import { useCallback, useState, type ComponentProps, type ReactNode } from "react";
+import { isCloudinary, isVideo } from "@/lib/content";
+import { imageSource, PHONE, sizedSource } from "@/lib/media";
 
 /**
  * cover: fills the display. contain: portrait screens (phones) float over a
@@ -9,12 +9,15 @@ import { imageSource } from "@/lib/media";
  */
 export type Fit = "cover" | "contain" | "scroll";
 
+// From this width on a tall capture is a website's page, not a phone's screen.
+const PAGE = 1360;
+
 export function useFits(count: number) {
   const [fits, setFits] = useState<Fit[]>(() => Array.from({ length: count }, () => "cover"));
   const detect = useCallback((i: number, w: number, h: number, video: boolean) => {
     if (!w || !h) return;
     const ratio = h / w;
-    const fit: Fit = !video && w >= 1360 && ratio > 0.8 ? "scroll" : ratio > 0.8 ? "contain" : "cover";
+    const fit: Fit = !video && w >= PAGE && ratio > 0.8 ? "scroll" : ratio > 0.8 ? "contain" : "cover";
     setFits((prev) => (prev[i] === fit ? prev : prev.map((f, k) => (k === i ? fit : f))));
   }, []);
   return [fits, detect] as const;
@@ -23,6 +26,16 @@ export function useFits(count: number) {
 /** One optimized URL per screen, shared by every copy of it on the page. */
 export const screenSource = (src: string) =>
   isVideo(src) ? src : imageSource(src, 960, 600);
+
+/** A capture on a screen; a phone gets it no wider than PAGE, all useFits has to see. */
+export function ScreenImage({ src, ...img }: { src: string } & Omit<ComponentProps<"img">, "src">) {
+  return (
+    <picture>
+      {isCloudinary(src) && <source media={PHONE} srcSet={sizedSource(src, PAGE)} />}
+      <img src={screenSource(src)} {...img} />
+    </picture>
+  );
+}
 
 const frame = (lazy?: boolean) => (
   <img

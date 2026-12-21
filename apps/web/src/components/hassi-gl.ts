@@ -28,7 +28,7 @@ export type HassiPose = {
   flow: number;
   /** Body scale x and y (the jelly), lean (radians), glitch 0..1. */
   fig: [number, number, number, number];
-  /** Head offset x and y, tilt (radians), curl 0..1. */
+  /** Head offset x and y, tilt (radians), curl 0..1; on to 2 it draws in into a round ball. */
   head: [number, number, number, number];
   /** Where the eyes look: x right, y up, about -1..1. */
   gaze: [number, number];
@@ -43,7 +43,8 @@ export type HassiPose = {
   fx: [number, number, number, number];
   /**
    * Sparkle; anger (a turned-over eye then falls to the nose, a frown, and
-   * the whole figure flushes red); and two to spare: 0..1.
+   * the whole figure flushes red); cross-eyed, looking at its own nose: 0..1.
+   * And one eye squeezed shut, the other not: -1 the left one, +1 the right.
    */
   fx2: [number, number, number, number];
   /** Blush, screen light, excitement, visibility. */
@@ -248,10 +249,11 @@ float eye(vec2 u, float s, vec4 e) {
     float ds = max((0.5 - abs(fract(f) - 0.5)) * rk - 0.008 * sz, r - 0.16 * sz);
     d = mix(d, ds, uEyeFx.y);
   }
-  if (uEyeFx.z > 0.001) {
+  float pinch = max(uEyeFx.z, clamp(uEyeFx2.w * s, 0.0, 1.0));
+  if (pinch > 0.001) {
     vec2 tip = vec2(-0.06 * s, 0.0) * sz;
     float dc = min(sdSegment(u, tip, vec2(0.07 * s, 0.08) * sz), sdSegment(u, tip, vec2(0.07 * s, -0.08) * sz)) - 0.026 * sz;
-    d = mix(d, dc, uEyeFx.z);
+    d = mix(d, dc, pinch);
   }
   if (uEyeFx2.x > 0.001) {
     float tw = 1.0 + 0.07 * sin(uTime * 7.0 + s);
@@ -275,7 +277,8 @@ float mitten(vec2 p, vec4 h, float s) {
 void main() {
   vec2 p = (gl_FragCoord.xy / uRes * 2.0 - 1.0) * uSpan;
   float px = 2.0 * uSpan / uRes.y;
-  float curl = uHead.w;
+  float curl = min(uHead.w, 1.0);
+  float ball = clamp(uHead.w - 1.0, 0.0, 1.0);
   float glitch = uFig.w;
   if (glitch > 0.0) {
     float band = floor(p.y * 9.0 + floor(uTime * 24.0) * 3.0);
@@ -288,8 +291,11 @@ void main() {
   mat2 lean = rot(uFig.z);
   vec2 fig = vec2(uFig.x, uFig.y * mix(1.0, 0.8, curl));
   vec2 pb = (rot(-uFig.z) * (p - feet)) / fig + feet;
-  float shoulders = sdEllipse(pb - vec2(0.0, mix(-0.56, -0.6, curl)), mix(vec2(0.46, 0.4), vec2(0.54, 0.38), curl));
-  float base = sdRoundBox(pb - vec2(0.0, -0.84), vec2(0.5, 0.14), 0.14);
+  float shoulders = sdEllipse(
+    pb - vec2(0.0, mix(-0.56, -0.6, curl)),
+    mix(mix(vec2(0.46, 0.4), vec2(0.54, 0.38), curl), vec2(0.3, 0.26), ball)
+  );
+  float base = sdRoundBox(pb - vec2(0.0, mix(-0.84, -0.76, ball)), mix(vec2(0.5, 0.14), vec2(0.2, 0.14), ball), 0.14);
   float body = smin(shoulders, base, 0.22);
 
   // The head sits on the shoulders, in front of them, and sinks into them
@@ -298,7 +304,9 @@ void main() {
   hc = mix(hc, feet + lean * vec2(0.0, 0.5), curl);
   float hs = mix(1.0, 0.82, curl);
   vec2 hp = (rot(-uHead.z - uFig.z) * (p - hc)) / hs;
-  float head = sdHead(hp) * hs;
+  float hsd = sdHead(hp);
+  if (ball > 0.0) hsd = mix(hsd, length(hp) - 0.6, ball);
+  float head = hsd * hs;
 
   // The hands float in front of everything, carried along by the body's lean
   // and squash.
@@ -327,7 +335,7 @@ void main() {
   vec3 L = normalize(vec3(-0.5, 0.66, 0.76));
   vec3 cool = vec3(0.66, 0.8, 1.0);
   vec2 hq = hp + vec2(0.0, 0.04);
-  vec2 nq = hq / max(length(hq) - sdHead(hp), 0.05);
+  vec2 nq = hq / max(length(hq) - hsd, 0.05);
 
   // The shoulders: a soft dome in the head's shadow.
   vec3 cb = vec3(0.0);
@@ -351,10 +359,12 @@ void main() {
     vec3 c = flow(hp * 0.6 + uGaze * vec2(0.12, 0.08), tt, 0.04);
     vec3 nH = normalize(vec3(nq * 0.9, sqrt(max(0.0, 1.0 - dot(nq, nq) * 0.82))));
     vec3 N = normalize(mix(nH, vec3(0.0, 0.0, 1.0), curl * 0.3));
-    c *= 0.84 + 0.24 * max(dot(N, L), 0.0);
+    // The light stays where it is as the head turns.
+    vec3 Lh = vec3(rot(-uHead.z - uFig.z) * L.xy, L.z);
+    c *= 0.84 + 0.24 * max(dot(N, Lh), 0.0);
     c *= 1.0 - 0.06 * smoothstep(0.1, -1.0, nq.y);
     c = mix(c, vec3(1.0), pow(1.0 - N.z, 2.4) * 0.3);
-    c += exp(-dot2((nq - vec2(-0.4, 0.52)) / vec2(0.34, 0.2))) * 0.14;
+    c += exp(-dot2((rot(uHead.z + uFig.z) * nq - vec2(-0.4, 0.52)) / vec2(0.34, 0.2))) * 0.14;
     vec2 cell = fract(hp / 0.043) - 0.5;
     float dotR = 0.34 * smoothstep(0.0, 0.95, dot(nq, normalize(vec2(-0.6, 0.8))));
     float dots = 1.0 - smoothstep(dotR - 0.1, dotR, length(cell));
@@ -371,7 +381,7 @@ void main() {
     for (int i = 0; i < 2; i++) {
       float s = i == 0 ? -1.0 : 1.0;
       vec4 e = i == 0 ? uEyeL : uEyeR;
-      vec2 ec = vec2(0.249 * s + uGaze.x * 0.1 - abs(uGaze.x) * 0.02 * s, -0.075 + uGaze.y * 0.075);
+      vec2 ec = vec2(0.249 * s * (1.0 - 0.27 * uEyeFx2.z) + uGaze.x * 0.1 - abs(uGaze.x) * 0.02 * s, -0.075 + uGaze.y * 0.075);
       float fore = 1.0 - 0.22 * max(0.0, uGaze.x * s);
       vec2 u = hp - ec;
       u.x /= fore;
@@ -421,16 +431,21 @@ void main() {
 
 export type HassiGL = {
   resize(width: number, height: number): void;
-  render(pose: HassiPose): void;
+  /** Draws it; false while the GPU is still building what that takes. */
+  render(pose: HassiPose): boolean;
   /** 1 for the full flow of colours, 0 for a lighter one on phones that struggle. */
   detail(level: number): void;
-  /** True once the browser has taken the context away. */
+  /** Whether it cannot be drawn: the browser has taken the GPU away, for now or for good. */
   lost(): boolean;
   dispose(): void;
 };
 
-/** Hassi's renderer on a canvas, or null where WebGL2 is not to be had. */
-export function createHassi(canvas: HTMLCanvasElement, span = 1.5): HassiGL | null {
+/**
+ * Hassi's renderer on a canvas, or null where WebGL2 is not to be had. A phone
+ * may take the GPU away from a page left in the background; `onTurn` tells when
+ * it has, and when it has given it back and Hassi can be drawn again.
+ */
+export function createHassi(canvas: HTMLCanvasElement, span = 1.5, onTurn?: () => void): HassiGL | null {
   let gl: WebGL2RenderingContext | null = null;
   try {
     gl = canvas.getContext("webgl2", {
@@ -447,45 +462,42 @@ export function createHassi(canvas: HTMLCanvasElement, span = 1.5): HassiGL | nu
   if (!gl) return null;
   const g = gl;
 
-  const shader = (type: number, source: string) => {
-    const s = g.createShader(type);
-    if (!s) return null;
-    g.shaderSource(s, source);
-    g.compileShader(s);
-    if (!g.getShaderParameter(s, g.COMPILE_STATUS)) {
-      console.warn("Hassi:", g.getShaderInfoLog(s));
-      g.deleteShader(s);
-      return null;
-    }
-    return s;
+  // What it has on the GPU, made again if that is taken away and given back.
+  // Set going, and asked about only once the GPU has built it (see ready()
+  // below): a phone takes its time, and waiting for it would freeze the page.
+  const build = () => {
+    const shader = (type: number, source: string) => {
+      const s = g.createShader(type);
+      if (!s) return null;
+      g.shaderSource(s, source);
+      g.compileShader(s);
+      return s;
+    };
+    const vs = shader(g.VERTEX_SHADER, VERT);
+    const fs = shader(g.FRAGMENT_SHADER, FRAG);
+    const program = g.createProgram();
+    if (!vs || !fs || !program) return null;
+    g.attachShader(program, vs);
+    g.attachShader(program, fs);
+    g.bindAttribLocation(program, 0, "aPos");
+    g.linkProgram(program);
+    const parallel = g.getExtension("KHR_parallel_shader_compile");
+
+    const vao = g.createVertexArray();
+    const buffer = g.createBuffer();
+    g.bindVertexArray(vao);
+    g.bindBuffer(g.ARRAY_BUFFER, buffer);
+    g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW);
+    g.enableVertexAttribArray(0);
+    g.vertexAttribPointer(0, 2, g.FLOAT, false, 0, 0);
+    g.bindVertexArray(null);
+    return { vs, fs, program, parallel, vao, buffer };
   };
-  const vs = shader(g.VERTEX_SHADER, VERT);
-  const fs = shader(g.FRAGMENT_SHADER, FRAG);
-  const program = g.createProgram();
-  if (!vs || !fs || !program) return null;
-  g.attachShader(program, vs);
-  g.attachShader(program, fs);
-  g.linkProgram(program);
-  g.deleteShader(vs);
-  g.deleteShader(fs);
-  if (!g.getProgramParameter(program, g.LINK_STATUS)) {
-    console.warn("Hassi:", g.getProgramInfoLog(program));
-    g.deleteProgram(program);
-    return null;
-  }
+  let made = build();
+  if (!made) return null;
 
-  const vao = g.createVertexArray();
-  const buffer = g.createBuffer();
-  g.bindVertexArray(vao);
-  g.bindBuffer(g.ARRAY_BUFFER, buffer);
-  g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW);
-  const at = g.getAttribLocation(program, "aPos");
-  g.enableVertexAttribArray(at);
-  g.vertexAttribPointer(at, 2, g.FLOAT, false, 0, 0);
-  g.bindVertexArray(null);
-
-  const u = (name: string) => g.getUniformLocation(program, name);
-  const loc = {
+  const u = (name: string) => (made ? g.getUniformLocation(made.program, name) : null);
+  const locate = () => ({
     res: u("uRes"),
     span: u("uSpan"),
     time: u("uTime"),
@@ -501,16 +513,48 @@ export function createHassi(canvas: HTMLCanvasElement, span = 1.5): HassiGL | nu
     mood: u("uMood"),
     armL: u("uArmL"),
     armR: u("uArmR"),
-  };
-
+  });
+  let loc: ReturnType<typeof locate> | null = null;
+  let failed = false;
   let gone = false;
   let dead = false;
   let detail = 1;
-  const lostIt = (e: Event) => {
+  /** Whether the program is there to draw with; never waits for it. */
+  const ready = () => {
+    if (loc) return true;
+    if (failed || dead || !made || g.isContextLost()) return false;
+    const { program, parallel, vs, fs } = made;
+    if (parallel && !g.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR)) return false;
+    if (!g.getProgramParameter(program, g.LINK_STATUS)) {
+      failed = true;
+      console.warn("Hassi:", g.getShaderInfoLog(fs) || g.getShaderInfoLog(vs) || g.getProgramInfoLog(program));
+      return false;
+    }
+    loc = locate();
+    g.deleteShader(vs);
+    g.deleteShader(fs);
+    return true;
+  };
+
+  const takenAway = (e: Event) => {
+    // Only a page that says so is given its GPU back.
     e.preventDefault();
     gone = true;
+    loc = null;
+    onTurn?.();
   };
-  canvas.addEventListener("webglcontextlost", lostIt);
+  const givenBack = () => {
+    made = build();
+    failed = !made;
+    const tell = () => {
+      if (dead || g.isContextLost()) return;
+      if (ready() || failed) onTurn?.();
+      else window.setTimeout(tell, 60);
+    };
+    tell();
+  };
+  canvas.addEventListener("webglcontextlost", takenAway);
+  canvas.addEventListener("webglcontextrestored", givenBack);
 
   return {
     resize(width, height) {
@@ -520,12 +564,12 @@ export function createHassi(canvas: HTMLCanvasElement, span = 1.5): HassiGL | nu
       }
     },
     render(f) {
-      if (dead || gone || g.isContextLost()) return;
+      if (dead || gone || g.isContextLost() || !ready() || !loc || !made) return false;
       g.viewport(0, 0, canvas.width, canvas.height);
       g.clearColor(0, 0, 0, 0);
       g.clear(g.COLOR_BUFFER_BIT);
-      g.useProgram(program);
-      g.bindVertexArray(vao);
+      g.useProgram(made.program);
+      g.bindVertexArray(made.vao);
       g.uniform2f(loc.res, canvas.width, canvas.height);
       g.uniform1f(loc.span, span);
       g.uniform1f(loc.time, f.time);
@@ -543,20 +587,28 @@ export function createHassi(canvas: HTMLCanvasElement, span = 1.5): HassiGL | nu
       g.uniform4fv(loc.armR, f.armR);
       g.drawArrays(g.TRIANGLES, 0, 3);
       g.bindVertexArray(null);
+      return true;
     },
     detail(level) {
       detail = level;
     },
-    lost: () => gone || g.isContextLost(),
+    lost: () => {
+      // Given back, it is out until it can be drawn.
+      if (gone && ready()) gone = false;
+      return gone || failed || g.isContextLost();
+    },
     // The context itself is left alone: React may mount this canvas again
     // straight away, and a context that was lost on purpose stays lost.
     dispose() {
       dead = true;
-      canvas.removeEventListener("webglcontextlost", lostIt);
-      if (g.isContextLost()) return;
-      g.deleteBuffer(buffer);
-      g.deleteVertexArray(vao);
-      g.deleteProgram(program);
+      canvas.removeEventListener("webglcontextlost", takenAway);
+      canvas.removeEventListener("webglcontextrestored", givenBack);
+      if (!made || g.isContextLost()) return;
+      g.deleteBuffer(made.buffer);
+      g.deleteVertexArray(made.vao);
+      g.deleteProgram(made.program);
+      g.deleteShader(made.vs);
+      g.deleteShader(made.fs);
     },
   };
 }

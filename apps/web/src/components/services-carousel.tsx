@@ -80,19 +80,24 @@ void main() {
   gl_FragColor = vec4(min(col, vec3(1.0)), 1.0);
 }`;
 
-function CardCovers({ covers, active }: { covers: string[]; active: boolean }) {
+function CardCovers({ covers, active, first }: { covers: string[]; active: boolean; first: boolean }) {
   const [shown, setShown] = useState(0);
+  // The covers after the first are loaded one ahead of their turn.
+  const [given, setGiven] = useState(1);
   useEffect(() => {
     if (!active || covers.length < 2) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const timer = window.setInterval(() => setShown((n) => (n + 1) % covers.length), 3200);
     return () => window.clearInterval(timer);
   }, [active, covers.length]);
+  useEffect(() => {
+    if (active) setGiven((n) => Math.max(n, shown + 2));
+  }, [active, shown]);
   return (
     <>
       {covers.map((src, i) => (
         <span key={src + i} className={"arch-cover" + (i === shown ? " is-shown" : "")}>
-          <Media src={src} sizes="(max-width: 767px) 60vw, 26vw" />
+          {i < given && <Media src={src} sizes="(max-width: 767px) 60vw, 26vw" priority={first && i === 0} />}
         </span>
       ))}
     </>
@@ -178,14 +183,16 @@ export function ServicesCarousel({ slides, locale }: { slides: ServiceSlide[]; l
       setVar(el, "--enter", enter.toFixed(4));
       if (lifts.current === "script")
         setVar(el, "--lift", (!reduced && rect.top > 0 && rect.top <= vh ? rect.top : 0).toFixed(1) + "px");
-      setVar(el, "--p", p.toFixed(4));
       if (!slideNodes.current[0]?.isConnected)
         slideNodes.current = Array.from(el.querySelectorAll<HTMLElement>("[data-slide]"));
+      // Set on each slide's own parts, never on the section (that would restyle
+      // all of it), and a title further than one away is out of sight: held at
+      // one, it is not worked out again until its turn.
       slideNodes.current.forEach((node) => {
         const k = Number(node.dataset.slide);
-        setVar(node, "--q", (p - k).toFixed(4));
-        setVar(node, "--v", clamp(1 - Math.abs(p - k)).toFixed(4));
-        setVar(node, "--r", (k === 0 ? 1 : clamp(p - (k - 1))).toFixed(4));
+        setVar(node, "--q", clamp(p - k, -1, 1).toFixed(3));
+        setVar(node, "--v", clamp(1 - Math.abs(p - k)).toFixed(3));
+        setVar(node, "--r", (k === 0 ? 1 : clamp(p - (k - 1))).toFixed(3));
       });
       const index = clamp(Math.round(p), 0, n - 1);
       if (index !== current.current) {
@@ -321,7 +328,7 @@ export function ServicesCarousel({ slides, locale }: { slides: ServiceSlide[]; l
           >
             {slides.map((s, i) => (
               <span key={s.id} className="svc-arch-item" data-slide={i} aria-hidden={i !== active}>
-                <CardCovers covers={s.covers} active={i === active} />
+                <CardCovers covers={s.covers} active={i === active} first={i === 0} />
               </span>
             ))}
             {/* The title again, in white, seen through the arch: where the name

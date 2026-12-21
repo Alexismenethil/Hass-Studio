@@ -1,8 +1,24 @@
 "use client";
 import Image from "next/image";
 import { useEffect, useRef } from "react";
-import { isVideo } from "@/lib/content";
-import { loaderFor, videoProps } from "@/lib/media";
+import { isCloudinary, isVideo, videoPoster, videoSmall, videoSource } from "@/lib/content";
+import { loaderFor, PHONE } from "@/lib/media";
+
+/**
+ * What a <video> of any upload may play, best first: the phone's rendition, the
+ * full one and, while Cloudinary is still preparing those, the original file
+ * (the browser moves on by itself from one that does not load).
+ */
+export function VideoSources({ src }: { src: string }) {
+  if (!isCloudinary(src)) return <source src={src} />;
+  return (
+    <>
+      <source media={PHONE} src={videoSmall(src)} type="video/mp4" />
+      <source src={videoSource(src)} type="video/mp4" />
+      <source src={src} />
+    </>
+  );
+}
 
 /** An uploaded image or an MP4/WebM loop that only plays while visible. */
 export function Media({
@@ -37,16 +53,19 @@ export function Media({
   if (!src) return <span className={"media media-empty " + className} />;
   return moving ? (
     <video
+      key={src}
       ref={video}
       className={"media " + className}
-      {...videoProps(src)}
+      poster={videoPoster(src) || undefined}
       muted
       loop
       playsInline
       preload="metadata"
       aria-label={alt || undefined}
       aria-hidden={alt ? undefined : true}
-    />
+    >
+      <VideoSources src={src} />
+    </video>
   ) : (
     <Image
       className={"media " + className}

@@ -1,6 +1,7 @@
 "use client";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { tiesToScroll } from "@/lib/scene";
 
 /** The studio's sun: twelve fine rays. */
 export function Sun({ className = "" }: { className?: string }) {
@@ -70,6 +71,13 @@ function startDive(source: HTMLElement): Dive {
   const live = source.querySelectorAll("video");
   room.querySelectorAll("video").forEach((copy, i) => {
     const video = live[i];
+    if (video?.poster && (video.readyState < 2 || !video.currentTime)) {
+      // It had not started: what it was showing is its poster.
+      const poster = new Image();
+      poster.src = video.poster;
+      copy.replaceWith(poster);
+      return;
+    }
     if (!video || video.readyState < 2) return;
     const still = document.createElement("canvas");
     still.width = video.videoWidth;
@@ -82,6 +90,15 @@ function startDive(source: HTMLElement): Dive {
   for (const name of ["--drift", "--power", "--lid", "--mx", "--my"]) {
     const value = styles.getPropertyValue(name);
     if (value) room.style.setProperty(name, value);
+  }
+  // A room the browser opens by itself with the scroll (scenes.css) has no such
+  // values: its copy starts as it stands now, and finishes opening on the way.
+  const lid = tiesToScroll() && source.querySelector(".showcase-tilt .laptop-lid");
+  if (lid) {
+    const m = new DOMMatrix(getComputedStyle(lid).transform);
+    const dark = source.querySelector(".showcase-tilt .screen-power");
+    room.style.setProperty("--lid", (1 - Math.abs(Math.atan2(m.m23, m.m22) * 180) / Math.PI / 87).toFixed(4));
+    if (dark) room.style.setProperty("--power", (1 - Number(getComputedStyle(dark).opacity)).toFixed(4));
   }
   const set = (values: Record<string, number>) =>
     Object.entries(values).forEach(([name, value]) => room.style.setProperty(name, value.toFixed(1) + "px"));
@@ -102,6 +119,7 @@ function startDive(source: HTMLElement): Dive {
     layer.classList.add("is-deep");
     room.classList.add("is-deep");
     if (tilt) tilt.style.transform = "";
+    if (lid) ["--lid", "--power"].forEach((name) => room.style.setProperty(name, "1"));
     set({ "--x": 0, "--y": 0, "--w": window.innerWidth, "--h": window.innerHeight, "--r": 0 });
     set({ "--dx": target.x, "--dy": target.y, "--dw": target.w });
   });

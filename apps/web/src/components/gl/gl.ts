@@ -90,6 +90,7 @@ export function createRenderer(canvas: HTMLCanvasElement, fragment: string) {
   };
 
   const textures: Texture[] = [];
+  let gone = false;
   const texture = (src: string, onReady?: () => void): Texture => {
     const handle = gl.createTexture()!;
     gl.bindTexture(gl.TEXTURE_2D, handle);
@@ -104,6 +105,8 @@ export function createRenderer(canvas: HTMLCanvasElement, fragment: string) {
     const tex: Texture = { handle, width: 1, height: 1, ready: false };
     textures.push(tex);
     const upload = (source: TexImageSource, w: number, h: number) => {
+      // Arrived late, it would be painted on a texture of whoever has the canvas now.
+      if (gone) return;
       try {
         gl.bindTexture(gl.TEXTURE_2D, handle);
         gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
@@ -173,6 +176,7 @@ export function createRenderer(canvas: HTMLCanvasElement, fragment: string) {
     draw: () => gl.drawArrays(gl.TRIANGLES, 0, 6),
     // Free GPU memory but keep the context: the same canvas can be mounted again.
     destroy: () => {
+      gone = true;
       textures.forEach((tex) => {
         tex.video?.pause();
         tex.video?.removeAttribute("src");

@@ -30,13 +30,17 @@ export function setVar(el: HTMLElement, name: string, value: string) {
   el.style.setProperty(name, value);
 }
 
+/** Whether the browser can tie an animation to the scroll by itself, without script. */
+export const tiesToScroll = () => CSS.supports("animation-timeline: view()");
+
 /**
  * Runs `onFrame` on every animation frame while the section is near the viewport.
  * Progress follows native scroll with a short, frame-rate independent catch-up.
  *
  * A scene that only follows the scroll (`idle`) rests once nothing has moved
  * for a few frames, and scrolling or resizing wakes it, so a page that is
- * being read costs nothing.
+ * being read costs nothing. `off` says that this browser needs no script for
+ * it at all: its CSS does the whole scene.
  */
 export function useScene(
   ref: RefObject<HTMLElement | null>,
@@ -45,7 +49,8 @@ export function useScene(
     catchUp = 14,
     margin = "15% 0px",
     idle = false,
-  }: { catchUp?: number; margin?: string; idle?: boolean | (() => boolean) } = {},
+    off,
+  }: { catchUp?: number; margin?: string; idle?: boolean | (() => boolean); off?: () => boolean } = {},
 ) {
   const callback = useRef(onFrame);
   const canRest = useRef(idle);
@@ -55,7 +60,7 @@ export function useScene(
   });
   useEffect(() => {
     const el = ref.current;
-    if (!el) return;
+    if (!el || off?.()) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     let p = -1;
     let frame = 0;
@@ -117,5 +122,5 @@ export function useScene(
       window.removeEventListener("scroll", wake);
       window.removeEventListener("resize", wake);
     };
-  }, [ref, catchUp, margin]);
+  }, [ref, catchUp, margin, off]);
 }
