@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import initial from "@/lib/initial-data.json";
-import { settingsSchema, categorySchema, workSchema } from "@/lib/content";
+import { settingsSchema, categorySchema, workSchema } from "@/lib/schema";
 import { AdminApp } from "@/components/admin/admin-app";
 export default async function Preview({
   params,

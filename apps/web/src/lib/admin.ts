@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { safeUrl, mediaUrl } from "./content";
+import { safeUrl, mediaUrl } from "./schema";
 export const clientSchema = z.object({
   id: z.uuid(),
   name: z.string().min(1).max(120),

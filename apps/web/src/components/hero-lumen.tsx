@@ -1,12 +1,22 @@
 "use client";
 import { useRouter } from "next/navigation";
+import { flushSync } from "react-dom";
 import { Fragment, useEffect, useRef, useState, type CSSProperties, type FormEvent, type RefObject } from "react";
 import { Arrow, ChatIcon } from "./icon";
 import { Mascot, SAYINGS, type MascotHandle } from "./mascot";
-import { createLumen, type Frame, type Tile } from "./lumen/renderer";
-import { copy, lines, type Locale } from "@/lib/content";
+import { createLumen, tileSize, type Frame, type Tile } from "./lumen/renderer";
+import { cloudinaryUrl, copy, isCloudinary, lines, type Locale } from "@/lib/content";
+import { imageSource } from "@/lib/media";
+import { after, cancelFrame, nextFrame, restsSlowly } from "@/lib/pace";
 
+/** A picture of the work for the bubble, as uploaded; it is cut to its place here. */
 export type LumenTile = Tile;
+
+/** A picture cut to the size of its place on the bubble's sheet, top kept. */
+const tileSource = (src: string, tall: boolean, k: number) => {
+  const { w, h } = tileSize(tall, k);
+  return isCloudinary(src) ? cloudinaryUrl(src, `c_fill,g_north,w_${w},h_${h},q_auto:good,f_auto`) : imageSource(src, w, h);
+};
 
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
 const smooth = (a: number, b: number, x: number) => {
@@ -146,28 +156,41 @@ function IdeaLine({ locale, pet }: { locale: Locale; pet: RefObject<MascotHandle
     let idea = 0;
     let char = 0;
     let deleting = false;
-    let timer = 0;
+    // Each letter comes in the shared frame (lib/pace), written at once: on a
+    // phone the line is then typed in the bubble's own frames. Erasing keeps
+    // its speed by taking as many letters as the time since the last one allows.
+    const write = (line: string) => flushSync(() => setHint(line));
+    let stop = () => {};
+    let at = 0;
+    let owed = 0;
     const tick = () => {
       const full = say(idea);
+      const now = performance.now();
       if (!deleting) {
         char = Math.min(full.length, char + 1);
-        setHint(full.slice(0, char) + "▍");
+        write(full.slice(0, char) + "▍");
         if (char === full.length) {
           deleting = true;
-          timer = window.setTimeout(tick, 2200);
+          at = now + 2200;
+          owed = 0;
+          stop = after(2200, tick);
           return;
         }
-        timer = window.setTimeout(tick, 42 + Math.random() * 50);
+        stop = after(42 + Math.random() * 50, tick);
       } else {
-        char = Math.max(start, char - 1);
-        setHint(full.slice(0, char) + "▍");
+        owed += Math.max(0, now - at) / 22;
+        const n = Math.max(1, Math.floor(owed));
+        owed = Math.max(0, owed - n);
+        char = Math.max(start, char - n);
+        at = now;
+        write(full.slice(0, char) + "▍");
         if (char === start) {
           deleting = false;
           idea = (idea + 1) % IDEAS[locale].length;
-          timer = window.setTimeout(tick, 380);
+          stop = after(380, tick);
           return;
         }
-        timer = window.setTimeout(tick, 22);
+        stop = after(22, tick);
       }
     };
     // It types only while the line is on screen.
@@ -176,14 +199,14 @@ function IdeaLine({ locale, pet }: { locale: Locale; pet: RefObject<MascotHandle
     const seen = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting === running) return;
       running = entry.isIntersecting;
-      window.clearTimeout(timer);
-      if (running) timer = window.setTimeout(tick, first ? 2400 : 500);
+      stop();
+      if (running) stop = after(first ? 2400 : 500, tick);
       first = false;
     });
     if (form.current) seen.observe(form.current);
     return () => {
       seen.disconnect();
-      window.clearTimeout(timer);
+      stop();
     };
   }, [lead, locale]);
 
@@ -317,7 +340,9 @@ export function HeroLumen({ tiles, title, locale }: { tiles: LumenTile[]; title:
     };
     if (calm) letters.forEach((letter) => setOn(letter, true));
 
-    const lumen = createLumen(cv);
+    // A phone-sized screen gets the lighter sheet (see lumen/renderer).
+    const sheet = !fine && Math.min(screen.width, screen.height) < 600 ? 0.75 : 1;
+    const lumen = createLumen(cv, sheet);
     if (!lumen) {
       el.classList.add("no-gl", "is-in");
       letters.forEach((letter) => setOn(letter, true));
@@ -419,7 +444,7 @@ export function HeroLumen({ tiles, title, locale }: { tiles: LumenTile[]; title:
       });
     };
     const late = window.setTimeout(open, 2600);
-    lumen.setTiles(tiles).then(() => {
+    lumen.setTiles(tiles.map((tile) => ({ ...tile, src: tileSource(tile.src, tile.tall, sheet) }))).then(() => {
       if (disposed) return;
       el.classList.add("is-ready");
       open();
@@ -565,6 +590,11 @@ export function HeroLumen({ tiles, title, locale }: { tiles: LumenTile[]; title:
     // The frame budget, judged over windows of a second and a half once the
     // opening has settled in.
     const budget = { from: 0, frames: 0, late: 0 };
+    // Whether the frame being drawn was asked for at the resting pace (thirty a
+    // second on a phone, see lib/pace), and the pace of the one before it.
+    let paced = false;
+    let pacedWas = false;
+    let scrollAt = 0;
     // The sideways turn: a resting speed, the pointer's steer, a thrown spin.
     let turn = 0;
     let speed = 0.06;
@@ -573,7 +603,8 @@ export function HeroLumen({ tiles, title, locale }: { tiles: LumenTile[]; title:
     const draw = (now: number) => {
       frame = 0;
       if (disposed) return;
-      const dt = Math.min(0.05, (now - last) / 1000);
+      const raw = (now - last) / 1000;
+      const dt = Math.min(0.05, raw);
       last = now;
       if (!calm) clock += dt;
 
@@ -777,11 +808,14 @@ export function HeroLumen({ tiles, title, locale }: { tiles: LumenTile[]; title:
       }
 
       // A device that cannot keep up steps down. Frames that come late (under
-      // about 40 a second) are counted once the opening has settled in.
+      // about 40 a second, or under 22 at the resting pace) are counted once the
+      // opening has settled in; the first frame after a change of pace is not.
       if (!calm && introAt >= 0 && now - introAt > 900 && level < STEPS.length - 1) {
         if (!budget.from) budget.from = now;
-        budget.frames++;
-        if (dt > 0.025) budget.late++;
+        if (paced === pacedWas) {
+          budget.frames++;
+          if (raw > (paced ? 0.045 : 0.025)) budget.late++;
+        }
         if (now - budget.from > 1500) {
           if (budget.frames >= 12 && budget.late / budget.frames > 0.3) {
             level++;
@@ -796,24 +830,51 @@ export function HeroLumen({ tiles, title, locale }: { tiles: LumenTile[]; title:
 
       const still = calm && introAt >= 0 && Math.abs(progress - dive) < 0.001;
       // Straight on to the next frame: dt is then the true time between frames.
-      if (visible && !document.hidden && !still) frame = requestAnimationFrame(draw);
+      // It is wanted at once while anything quick goes on (the opening, a
+      // scroll, a drag or a throw, a ring, a glitch, Hassi coming or going);
+      // otherwise a phone waits for its resting pace.
+      if (visible && !document.hidden && !still) {
+        const quick =
+          (introAt >= 0 && now - introAt < 4200) ||
+          now - scrollAt < 180 ||
+          Math.abs(progress - dive) > 0.0005 ||
+          drag.id >= 0 ||
+          Math.abs(spin) > 0.004 ||
+          pointer.active ||
+          now < glitch.until + 80 ||
+          (rippleAge >= 0 && rippleAge < 2.6) ||
+          Math.abs(petTarget - petW) > 0.003;
+        pacedWas = paced;
+        paced = !quick && restsSlowly();
+        frame = 1;
+        nextFrame(draw, quick);
+      }
     };
     const schedule = () => {
-      if (!frame && !disposed) {
+      if (disposed) return;
+      if (!frame) {
         last = performance.now();
         budget.from = 0;
         budget.frames = 0;
         budget.late = 0;
-        frame = requestAnimationFrame(draw);
       }
+      pacedWas = paced;
+      paced = false;
+      frame = 1;
+      nextFrame(draw, true);
     };
-    const scrolled = () => schedule();
+    // An opening scrolled out of sight is not drawn: it is woken when it comes
+    // back into view.
+    const scrolled = () => {
+      scrollAt = performance.now();
+      if (visible) schedule();
+    };
     window.addEventListener("scroll", scrolled, { passive: true });
     schedule();
 
     return () => {
       disposed = true;
-      cancelAnimationFrame(frame);
+      cancelFrame(draw);
       window.clearTimeout(late);
       sizes.disconnect();
       seen.disconnect();
@@ -850,7 +911,11 @@ export function HeroLumen({ tiles, title, locale }: { tiles: LumenTile[]; title:
         </div>
         <a className="lumen-go" href="#work" aria-label={t.selectedWork}>
           <i>
-            <Arrow className="arrow-down" />
+            {/* The bob moves this box, not the drawing: an SVG cannot be moved by
+                the compositor, and would ask the page for a frame each time. */}
+            <b>
+              <Arrow className="arrow-down" />
+            </b>
           </i>
         </a>
       </div>

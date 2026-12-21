@@ -1,11 +1,15 @@
 "use client";
 import Link from "next/link";
 import Image from "next/image";
-import { usePathname, useSearchParams } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Arrow, ChatIcon } from "./icon";
 import { copy, type Locale, type Settings } from "@/lib/content";
 import { loaderFor } from "@/lib/media";
+const onHistory = (change: () => void) => {
+  window.addEventListener("popstate", change);
+  return () => window.removeEventListener("popstate", change);
+};
 export function SiteNav({
   locale,
   settings,
@@ -13,7 +17,8 @@ export function SiteNav({
   locale: Locale;
   settings: Settings;
 }) {
-  const search = useSearchParams();
+  // The query is read in the browser, so the pages can be served ready-made.
+  const search = useSyncExternalStore(onHistory, () => location.search, () => "");
   const path = usePathname(),
     t = copy[locale],
     header = useRef<HTMLElement>(null),
@@ -114,7 +119,7 @@ export function SiteNav({
         <div className="header-right">
           <Link
             className="language-switch header-lang"
-            href={path.replace(/^\/(en|es)/, "/" + other) + (search.size ? "?" + search.toString() : "")}
+            href={path.replace(/^\/(en|es)/, "/" + other) + search}
             aria-label={other === "es" ? "Cambiar a español" : "Switch to English"}
           >
             <span className={locale === "en" ? "current" : ""}>EN</span>
@@ -151,7 +156,7 @@ export function SiteNav({
           </Link>
           <Link
             className="language-switch"
-            href={path.replace(/^\/(en|es)/, "/" + other) + (search.size ? "?" + search.toString() : "")}
+            href={path.replace(/^\/(en|es)/, "/" + other) + search}
             aria-label={other === "es" ? "Cambiar a español" : "Switch to English"}
           >
             <span className={locale === "en" ? "current" : ""}>EN</span>

@@ -1,4 +1,3 @@
-import { headers } from "next/headers";
 import { siteUrl } from "@/lib/server/site-url";
 import type { Metadata } from "next";
 import localFont from "next/font/local";
@@ -46,25 +45,26 @@ export const metadata: Metadata = {
   description: "Design and development by Alexis Huamani Rivera.",
   metadataBase: new URL(siteUrl),
 };
-export default async function RootLayout({
+export default function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const locale = (await headers()).get("x-hass-locale") === "es" ? "es" : "en";
   return (
     <html
-      lang={locale}
+      lang="en"
       data-scroll-behavior="smooth"
       className={[sans, serif, mono, pixel].map((font) => font.variable).join(" ")}
       suppressHydrationWarning
     >
       <head>
-        {/* Runs before paint: enables reveal states and skips the intro after the first visit. */}
+        {/* Runs before paint: enables reveal states, names the page's language (the
+            HTML is the same ready-made file for everyone) and skips the intro after
+            the first visit. */}
         <script
           dangerouslySetInnerHTML={{
             __html:
-              "document.documentElement.classList.add('js');try{if(sessionStorage.getItem('hass-intro'))document.documentElement.dataset.intro='seen'}catch(e){}",
+              "var d=document.documentElement;d.classList.add('js');if(/^\\/(es|admin)(\\/|$)/.test(location.pathname))d.lang='es';try{if(sessionStorage.getItem('hass-intro'))d.dataset.intro='seen'}catch(e){}",
           }}
         />
       </head>

@@ -1,7 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import initial from "../initial-data.json";
-import { settingsSchema, categorySchema, workSchema } from "../content";
+import { settingsSchema, categorySchema, workSchema } from "../schema";
 import { configured, publicClient } from "./supabase";
 export const getContent = cache(async () => {
   if (!configured())

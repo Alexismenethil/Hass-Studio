@@ -3,9 +3,7 @@ import { pageMetadata } from "@/lib/server/metadata";
 import { getContent } from "@/lib/server/content";
 import { shapesOf } from "@/lib/server/shape";
 import {
-  cloudinaryUrl,
   copy,
-  isCloudinary,
   isVideo,
   pad,
   text,
@@ -14,7 +12,6 @@ import {
   type Locale,
   type Work,
 } from "@/lib/content";
-import { imageSource } from "@/lib/media";
 import { Arrow } from "@/components/icon";
 import { Media } from "@/components/media";
 import { Words } from "@/components/text";
@@ -24,11 +21,6 @@ import { WorkChapters, type Chapter } from "@/components/work-chapters";
 const stillsOf = (w: Work) =>
   Array.from(new Set([w.cover, ...w.gallery].filter((m) => m && !isVideo(m))));
 
-/** A picture cut to the size of its place on the bubble's sheet, top kept. */
-const tileSource = (src: string, tall: boolean) => {
-  const [w, h] = tall ? [204, 446] : [512, 320];
-  return isCloudinary(src) ? cloudinaryUrl(src, `c_fill,g_north,w_${w},h_${h},q_auto:good,f_auto`) : imageSource(src, w, h);
-};
 
 /** The journey: a bubble papered with the work, the work itself, the person behind it. */
 export default async function Home({ params }: { params: Promise<{ lang: Locale }> }) {
@@ -55,8 +47,8 @@ export default async function Home({ params }: { params: Promise<{ lang: Locale 
     return out;
   };
   const tiles: LumenTile[] = [
-    ...deal((m) => shapes.get(m) !== "tall", 20).map((src) => ({ src: tileSource(src, false), tall: false })),
-    ...deal((m) => shapes.get(m) === "tall", 10).map((src) => ({ src: tileSource(src, true), tall: true })),
+    ...deal((m) => shapes.get(m) !== "tall", 20).map((src) => ({ src, tall: false })),
+    ...deal((m) => shapes.get(m) === "tall", 10).map((src) => ({ src, tall: true })),
   ];
 
   // Beside the laptop: a phone for its phone screens, or a tablet for a game

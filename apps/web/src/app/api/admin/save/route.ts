@@ -9,7 +9,7 @@ import {
   milestoneSchema,
   updateSchema,
 } from "@/lib/admin";
-import { settingsSchema, categorySchema, workSchema } from "@/lib/content";
+import { settingsSchema, categorySchema, workSchema } from "@/lib/schema";
 const tables = {
   works: "portfolio_entries",
   categories: "categories",

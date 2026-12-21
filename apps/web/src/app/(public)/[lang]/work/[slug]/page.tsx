@@ -12,6 +12,11 @@ import { Chars } from "@/components/text";
 
 type Params = Promise<{ lang: Locale; slug: string }>;
 
+export async function generateStaticParams() {
+  const { works } = await getContent();
+  return works.map((w) => ({ slug: w.slug }));
+}
+
 export async function generateMetadata({ params }: { params: Params }) {
   const { lang, slug } = await params;
   const { works } = await getContent();

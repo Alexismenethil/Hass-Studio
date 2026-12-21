@@ -24,7 +24,7 @@ export function useFits(count: number) {
 export const screenSource = (src: string) =>
   isVideo(src) ? src : imageSource(src, 960, 600);
 
-const frame = () => (
+const frame = (lazy?: boolean) => (
   <img
     className="laptop-frame"
     src="/images/laptop-frontal.webp"
@@ -32,6 +32,7 @@ const frame = () => (
     width={1586}
     height={992}
     draggable={false}
+    loading={lazy ? "lazy" : undefined}
     decoding="async"
   />
 );
@@ -45,13 +46,24 @@ export function Laptop({ children, className = "" }: { children: ReactNode; clas
   );
 }
 
-/** The photographed laptop cut at its hinge, so the lid can open in 3D (driven by --lid, --power, --flash). */
-export function OpeningLaptop({ children, className = "" }: { children: ReactNode; className?: string }) {
+/**
+ * The photographed laptop cut at its hinge, so the lid can open in 3D (driven by
+ * --lid, --power, --flash). `lazy` when it stands below the opening.
+ */
+export function OpeningLaptop({
+  children,
+  className = "",
+  lazy,
+}: {
+  children: ReactNode;
+  className?: string;
+  lazy?: boolean;
+}) {
   return (
     <div className={"laptop laptop-main " + className}>
       <div className="laptop-lid">
         <div className="laptop-lid-front">
-          {frame()}
+          {frame(lazy)}
           <div className="laptop-screen">
             {children}
             <span className="screen-power" aria-hidden="true" />
@@ -59,7 +71,7 @@ export function OpeningLaptop({ children, className = "" }: { children: ReactNod
         </div>
         <span className="laptop-lid-back" aria-hidden="true" />
       </div>
-      <div className="laptop-base">{frame()}</div>
+      <div className="laptop-base">{frame(lazy)}</div>
     </div>
   );
 }

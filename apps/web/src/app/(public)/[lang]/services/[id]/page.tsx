@@ -9,6 +9,11 @@ import { WorkShowcase } from "@/components/work-showcase";
 
 type Params = Promise<{ lang: Locale; id: string }>;
 
+export async function generateStaticParams() {
+  const { categories } = await getContent();
+  return categories.map((c) => ({ id: c.id }));
+}
+
 export async function generateMetadata({ params }: { params: Params }) {
   const { lang, id } = await params;
   const { categories } = await getContent();

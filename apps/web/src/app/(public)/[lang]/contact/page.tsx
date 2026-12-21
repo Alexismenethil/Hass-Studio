@@ -22,7 +22,10 @@ export default async function Contact({ params }: { params: Promise<{ lang: Loca
     <main id="main" className="contact-main">
       <section className="contact" data-header="light">
         <div className="contact-bg" aria-hidden="true">
-          <img className="media" src={auraSource(s.contactImage || s.studioImage || s.heroImage)} alt="" />
+          {/* Low priority: only a blurred light. It also keeps React from
+              preloading it, which every page's "Let's talk" prefetch would
+              otherwise download for visitors who never come here. */}
+          <img className="media" src={auraSource(s.contactImage || s.studioImage || s.heroImage)} alt="" fetchPriority="low" />
         </div>
         <div className="contact-flow">
           <h1 className="sr-only">{text(s.contactTitle, lang)}</h1>

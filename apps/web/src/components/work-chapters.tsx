@@ -61,6 +61,24 @@ export function WorkChapters({
     const el = root.current;
     if (!el) return;
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const small = window.matchMedia("(max-width: 767px)").matches;
+    // A chapter's video waits until the chapter is a screen away: then its first
+    // frame (a lighter one on a phone) and its first bytes are fetched, so the
+    // opening downloads only what it shows.
+    const near = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          near.unobserve(entry.target);
+          const video = entry.target.querySelector<HTMLVideoElement>("video");
+          if (!video) continue;
+          const poster = small ? video.dataset.posterSmall : video.dataset.poster;
+          if (poster) video.poster = poster;
+          video.preload = "metadata";
+        }
+      },
+      { rootMargin: "100% 0px" },
+    );
     const watch = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
@@ -72,8 +90,14 @@ export function WorkChapters({
       },
       { threshold: 0.35 },
     );
-    el.querySelectorAll(".ch").forEach((chapter) => watch.observe(chapter));
-    return () => watch.disconnect();
+    el.querySelectorAll(".ch").forEach((chapter) => {
+      near.observe(chapter);
+      watch.observe(chapter);
+    });
+    return () => {
+      near.disconnect();
+      watch.disconnect();
+    };
   }, []);
 
   return (
@@ -105,7 +129,7 @@ export function WorkChapters({
             <div className="ch-inner" data-dive-source>
               <div className="ch-aura" aria-hidden="true">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={auraSource(item.aura)} alt="" decoding="async" />
+                <img src={auraSource(item.aura)} alt="" loading="lazy" decoding="async" />
               </div>
               <h3 className="ch-title" aria-label={item.title}>
                 {words.map((word, w) => (
@@ -129,7 +153,7 @@ export function WorkChapters({
               <div className="ch-stage">
                 <div className="ch-rig">
                   <div className="ch-device" data-dive-device>
-                    <OpeningLaptop>
+                    <OpeningLaptop lazy>
                       <div
                         className="screen"
                         style={{ "--o": 1, "--y": 0 } as CSSProperties}
@@ -141,8 +165,13 @@ export function WorkChapters({
                             muted
                             loop
                             playsInline
-                            preload="metadata"
-                            poster={videoPoster(item.screen) || undefined}
+                            preload="none"
+                            data-poster={videoPoster(item.screen) || undefined}
+                            data-poster-small={
+                              isCloudinary(item.screen)
+                                ? cloudinaryUrl(item.screen, "c_limit,f_auto,q_auto,so_0,w_960", "jpg")
+                                : undefined
+                            }
                           >
                             {isCloudinary(item.screen) && (
                               <source
@@ -166,6 +195,7 @@ export function WorkChapters({
                           <img
                             src={sizedSource(item.screen, 1400)}
                             alt=""
+                            loading="lazy"
                             decoding="async"
                           />
                         )}
@@ -179,6 +209,7 @@ export function WorkChapters({
                         <img
                           src={sizedSource(item.phone, item.phoneWide ? 760 : 440)}
                           alt=""
+                          loading="lazy"
                           decoding="async"
                         />
                       </span>

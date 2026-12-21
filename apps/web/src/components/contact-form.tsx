@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Arrow, SendIcon } from "./icon";
 import { Sun } from "./cinema";
-import { contactSchema, copy, whatsappLink, type Locale } from "@/lib/content";
+import { contactProblems, copy, whatsappLink, type Locale } from "@/lib/content";
 
 type State = "idle" | "sending" | "sent" | "error";
 /** What the form is going through, for whoever is watching it (Hassi). */
@@ -63,9 +63,9 @@ export function ContactForm({
 
   async function submit() {
     const message = { ...values, phone: "", locale, startedAt: startedAt.current };
-    const checked = contactSchema.safeParse(message);
-    if (!checked.success) {
-      setMissing(checked.error.issues.map((issue) => String(issue.path[0])));
+    const problems = contactProblems(message);
+    if (problems.length) {
+      setMissing(problems);
       onMood?.("missing");
       return;
     }

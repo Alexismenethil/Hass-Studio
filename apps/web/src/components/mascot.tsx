@@ -2,6 +2,7 @@
 import { useEffect, useImperativeHandle, useRef, type Ref } from "react";
 import type { Locale } from "@/lib/content";
 import { createHassi, type HassiPose } from "./hassi-gl";
+import { after, cancelFrame, nextFrame, restsSlowly } from "@/lib/pace";
 
 /*
  * Hassi, the studio's mascot: a little figure of flowing prism light with
@@ -903,7 +904,10 @@ function alive(
       sway.v += (hand ? 1 : -1) * 0.24;
       nod.v -= 0.28;
       glow = 1;
-      lapBody?.animate?.([{ translate: "0 0" }, { translate: "0 1.4px" }, { translate: "0 0" }], { duration: 120 });
+      // The laptop gives a pixel and a half. A phone leaves that out: too small
+      // to see there, and each one would cost the page a frame of its own.
+      if (!restsSlowly())
+        lapBody?.animate?.([{ translate: "0 0" }, { translate: "0 1.4px" }, { translate: "0 0" }], { duration: 120 });
       if (glyph !== "" && t - lastBit > 70) {
         lastBit = t;
         const b = document.createElement("span");
@@ -929,11 +933,12 @@ function alive(
       job?.cancel();
       const hold = opts.hold ?? 2400;
       let over = false;
-      let timer = 0;
+      // Each key comes in the shared frame (lib/pace), with the face's own.
+      let stop = () => {};
       const end = (whole: boolean) => {
         if (over) return;
         over = true;
-        window.clearTimeout(timer);
+        stop();
         bubble.classList.remove("is-writing");
         if (!whole) spin(false);
         if (job === me) job = null;
@@ -978,9 +983,9 @@ function alive(
           bubbleText.textContent = typed;
           press(s.ch.trim() ? s.ch : "");
         }
-        timer = window.setTimeout(tick, s.ms);
+        stop = after(s.ms, tick);
       };
-      timer = window.setTimeout(tick, begin);
+      stop = after(begin, tick);
     });
 
   // Curling up into a ball.
@@ -1741,12 +1746,11 @@ function alive(
   let zAt = 0;
   let startleAt = 0;
   let nearFor = 0;
-  // Lively: something is moving; otherwise a phone draws every other frame.
   // Something quick going on (held, thrown, jumping, turning over): drawn
   // every frame. Otherwise a phone draws it thirty times a second, which is
-  // plenty for a face, a breath or a gesture, and halves its cost.
+  // plenty for a face, a breath or a gesture, and halves its cost (see
+  // lib/pace: the opening's bubble is drawn in the same frames).
   let brisk = true;
-  let drawn = 0;
   const curlV = { x: 0 };
   const screen = { x: 0 };
   const reach = { x: 0 };
@@ -1770,11 +1774,6 @@ function alive(
   const step = (t: number) => {
     raf = 0;
     if (disposed) return;
-    if (coarse && !brisk && !calm && t - drawn < 30) {
-      raf = requestAnimationFrame(step);
-      return;
-    }
-    drawn = t;
     const dt = Math.min(0.05, Math.max(0.001, (t - last) / 1000));
     last = t;
     const s = (t - born) / 1000;
@@ -2068,12 +2067,16 @@ function alive(
       if (due < Infinity) window.setTimeout(run, Math.max(16, due - now() + 8));
       return;
     }
-    if (seen && !paused && !document.hidden) raf = requestAnimationFrame(step);
+    if (seen && !paused && !document.hidden) {
+      raf = 1;
+      nextFrame(step, brisk);
+    }
   };
   function run() {
     if (!raf && !disposed && seen && !paused && !document.hidden) {
       last = now();
-      raf = requestAnimationFrame(step);
+      raf = 1;
+      nextFrame(step, true);
     }
   }
   const io = new IntersectionObserver(([entry]) => {
@@ -2150,7 +2153,7 @@ function alive(
       if (on === paused) return;
       paused = on;
       if (on) {
-        cancelAnimationFrame(raf);
+        cancelFrame(step);
         raf = 0;
       } else run();
     },
@@ -2181,7 +2184,7 @@ function alive(
     },
     dispose: () => {
       disposed = true;
-      cancelAnimationFrame(raf);
+      cancelFrame(step);
       job?.cancel();
       window.clearInterval(spinTimer);
       window.clearTimeout(reactTimer);

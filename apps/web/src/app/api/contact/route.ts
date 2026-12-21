@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { Resend } from "resend";
 import { z } from "zod";
 import { assertSameOrigin } from "@/lib/admin";
-import { contactSchema, type ContactMessage } from "@/lib/content";
+import { contactSchema, type ContactMessage } from "@/lib/schema";
 import { getContent } from "@/lib/server/content";
 
 // Best effort per server instance: a few messages per visitor every ten minutes.

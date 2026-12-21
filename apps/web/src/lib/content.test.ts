@@ -1,16 +1,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { workSchema, settingsSchema, safeUrl, mediaUrl, contactSchema } from "./schema";
 import {
-  workSchema,
-  settingsSchema,
-  safeUrl,
-  mediaUrl,
+  contactProblems,
   isVideo,
   slugify,
   workCover,
   workMedia,
   cloudinaryEager,
-  contactSchema,
   stillOf,
   videoPoster,
   videoSource,
@@ -190,4 +187,36 @@ test("contact messages are validated before anything is sent", () => {
   assert.equal(contactSchema.safeParse({ ...message, message: "hola" }).success, false);
   assert.equal(contactSchema.safeParse({ ...message, phone: "<script>" }).success, false);
   assert.equal(whatsappLink("+51 917785052", "Hola"), "https://wa.me/51917785052?text=Hola");
+});
+test("the contact form's own check agrees with the server's schema", () => {
+  const base = {
+    name: "Ana Torres",
+    email: "ana@byhass.com",
+    phone: "",
+    service: "Web",
+    message: "Quiero una tienda en línea para mi café.",
+    locale: "es" as const,
+    website: "",
+    startedAt: Date.now(),
+  };
+  const long = (n: number) => "x".repeat(n);
+  const cases = [
+    {},
+    { name: "" }, { name: " A " }, { name: "Al" }, { name: "  Al  " }, { name: long(80) }, { name: long(81) },
+    { email: "" }, { email: "a@b.co" }, { email: "o'neil+x@mail.example.org" }, { email: "a@b" },
+    { email: "a@b.c" }, { email: ".a@b.co" }, { email: "a..b@c.co" }, { email: "a@-b.co" },
+    { email: "a b@c.co" }, { email: " ana@byhass.com" }, { email: long(150) + "@byhass.com" },
+    { phone: "+51 999 (888)-77" }, { phone: "abc" }, { phone: long(31) }, { phone: "  +51  " },
+    { service: long(80) }, { service: long(81) },
+    { message: "short" }, { message: "   ten chars!   " }, { message: long(3000) }, { message: long(3001) },
+    { website: long(200) }, { website: long(201) },
+    { startedAt: Number.NaN },
+    { name: "", email: "nope", message: "" },
+  ];
+  for (const change of cases) {
+    const message = { ...base, ...change };
+    const parsed = contactSchema.safeParse(message);
+    const server = parsed.success ? [] : [...new Set(parsed.error.issues.map((i) => String(i.path[0])))];
+    assert.deepEqual(contactProblems(message), server, JSON.stringify(change));
+  }
 });

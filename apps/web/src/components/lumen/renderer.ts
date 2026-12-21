@@ -34,12 +34,20 @@ export type Frame = {
 /*
  * The atlas: every picture of the work on one 2048 px sheet, so the whole
  * opening is one texture and one draw. Website screens sit in the first five
- * rows; phone screens share the last strip.
+ * rows; phone screens share the last strip. A phone gets the same sheet at
+ * three quarters of the size: its bubble shows each picture smaller than
+ * that anyway (the shader picks the mip level by size on screen), and the
+ * sheet costs it about half the download, memory and upload.
  */
-const SHEET = 2048;
-const WEB = { w: 512, h: 320, cols: 4, rows: 5, top: 0 };
-const TALL = { w: 204, h: 446, cols: 10, rows: 1, top: 1600 };
-const BLEED = 4;
+const sheetOf = (k: number) => ({
+  sheet: Math.round(2048 * k),
+  web: { ...tileSize(false, k), cols: 4, rows: 5, top: 0 },
+  tall: { ...tileSize(true, k), cols: 10, rows: 1, top: Math.round(1600 * k) },
+  bleed: Math.max(2, Math.round(4 * k)),
+});
+/** The size of a picture's place on a sheet of scale `k`: fetch it at that size. */
+export const tileSize = (tall: boolean, k = 1) =>
+  tall ? { w: Math.floor(204 * k), h: Math.floor(446 * k) } : { w: Math.floor(512 * k), h: Math.floor(320 * k) };
 
 type Picture = { image: CanvasImageSource; width: number; height: number; close?: () => void };
 
@@ -89,7 +97,8 @@ function drawCover(ctx: CanvasRenderingContext2D, pic: Picture, x: number, y: nu
   ctx.drawImage(pic.image, sx, sy, sw, sh, x, y, w, h);
 }
 
-export function createLumen(canvas: HTMLCanvasElement) {
+export function createLumen(canvas: HTMLCanvasElement, scale = 1) {
+  const { sheet: SHEET, web: WEB, tall: TALL, bleed: BLEED } = sheetOf(scale);
   const gl = canvas.getContext("webgl2", {
     alpha: false,
     antialias: false,

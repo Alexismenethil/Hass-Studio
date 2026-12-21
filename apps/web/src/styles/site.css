@@ -1124,9 +1124,13 @@ button:hover .chat-dot:nth-of-type(3) {
     background-color 0.4s,
     color 0.4s;
 }
-.lumen-go svg {
-  width: 15px;
+.lumen-go b {
+  display: block;
   animation: go-bob 2.6s var(--ease-io) infinite;
+}
+.lumen-go svg {
+  display: block;
+  width: 15px;
 }
 .lumen-go:hover i {
   background: var(--ink);
@@ -1272,8 +1276,13 @@ button:hover .chat-dot:nth-of-type(3) {
   view-timeline-inset: 0;
 }
 /* Each chapter is a room lit by its own project: the cover, blurred to light,
-   tints the pearl, so every room has the colour of the work it holds. */
+   tints the pearl, so every room has the colour of the work it holds.
+   A room away from the screen is skipped by the browser (its style, layout,
+   paint, layers and animations), so a phone works only on the one or two in
+   view. Its size comes from the chapter and it already clips its contents,
+   so skipping it changes nothing that can be seen. */
 .ch-inner {
+  content-visibility: auto;
   position: absolute;
   inset: 0;
   display: flex;
@@ -2722,7 +2731,7 @@ html[data-arrival="dive"] .stage-glow {
   .lw,
   .lumen-idea,
   .lumen-go,
-  .lumen-go svg,
+  .lumen-go b,
   .pearl::before,
   .ch-device,
   .ch .laptop-lid,
