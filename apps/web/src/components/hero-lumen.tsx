@@ -125,6 +125,7 @@ function IdeaLine({ locale, pet }: { locale: Locale; pet: RefObject<MascotHandle
   const [hint, setHint] = useState("");
   const [focus, setFocus] = useState(false);
   const away = useRef(0);
+  const form = useRef<HTMLFormElement>(null);
   const lead = locale === "es" ? "Quiero " : "I want ";
   useEffect(() => () => window.clearTimeout(away.current), []);
 
@@ -167,8 +168,21 @@ function IdeaLine({ locale, pet }: { locale: Locale; pet: RefObject<MascotHandle
         timer = window.setTimeout(tick, 22);
       }
     };
-    timer = window.setTimeout(tick, 2400);
-    return () => window.clearTimeout(timer);
+    // It types only while the line is on screen.
+    let running = false;
+    let first = true;
+    const seen = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting === running) return;
+      running = entry.isIntersecting;
+      window.clearTimeout(timer);
+      if (running) timer = window.setTimeout(tick, first ? 2400 : 500);
+      first = false;
+    });
+    if (form.current) seen.observe(form.current);
+    return () => {
+      seen.disconnect();
+      window.clearTimeout(timer);
+    };
   }, [lead, locale]);
 
   const submit = (e: FormEvent) => {
@@ -191,7 +205,7 @@ function IdeaLine({ locale, pet }: { locale: Locale; pet: RefObject<MascotHandle
   };
 
   return (
-    <form className={"idea" + (focus ? " is-focus" : "")} onSubmit={submit}>
+    <form ref={form} className={"idea" + (focus ? " is-focus" : "")} onSubmit={submit}>
       <span className="idea-mark" aria-hidden="true">
         <svg viewBox="0 0 24 24" width="16" height="16">
           <path
@@ -210,6 +224,7 @@ function IdeaLine({ locale, pet }: { locale: Locale; pet: RefObject<MascotHandle
         onChange={(e) => {
           setValue(e.target.value);
           pet.current?.key();
+          pet.current?.react(e.target.value);
         }}
         onFocus={() => {
           setFocus(true);
@@ -301,8 +316,22 @@ export function HeroLumen({ tiles, title, locale }: { tiles: LumenTile[]; title:
     let disposed = false;
     let W = 1;
     let H = 1;
-    let quality = 1;
     const portrait = () => W / H < 0.9;
+
+    // What the bubble may cost. A device that keeps missing frames steps down,
+    // never back up: fewer pixels, then one look instead of three (the prism
+    // goes), then fewer pixels again. A modest phone starts on one look.
+    const STEPS: { scale: number; looks: 1 | 3 }[] = [
+      { scale: 1, looks: 3 },
+      { scale: 0.8, looks: 3 },
+      { scale: 0.8, looks: 1 },
+      { scale: 0.64, looks: 1 },
+    ];
+    const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    const memory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8;
+    const modest = !fine && !ios && ((navigator.hardwareConcurrency || 8) <= 4 || memory <= 4);
+    let level = modest ? 2 : 0;
+    lumen.looks(STEPS[level].looks);
 
     // Hassi's place: beside the title's last line on a wide screen, above the
     // title on a phone, as big as the room there allows.
@@ -335,7 +364,7 @@ export function HeroLumen({ tiles, title, locale }: { tiles: LumenTile[]; title:
       const rect = cv.getBoundingClientRect();
       W = Math.max(1, rect.width);
       H = Math.max(1, rect.height);
-      const dpr = Math.min(window.devicePixelRatio || 1, fine ? 1.75 : 1.5) * quality;
+      const dpr = Math.min(window.devicePixelRatio || 1, fine ? 1.75 : 1.5) * STEPS[level].scale;
       lumen.resize(Math.round(W * dpr), Math.round(H * dpr));
       placeHome();
     };
@@ -405,6 +434,7 @@ export function HeroLumen({ tiles, title, locale }: { tiles: LumenTile[]; title:
 
     // Hassi: how much of it is there, and where it is on the canvas.
     let petW = 0;
+    let petVisible = true;
     let petShown = false;
     let flown = false;
     const petPx = { x: 0, y: 0 };
@@ -415,7 +445,7 @@ export function HeroLumen({ tiles, title, locale }: { tiles: LumenTile[]; title:
     // sends a ring through it, and Hassi turns to look.
     const pointer = { x: 0, y: 0, nx: 0, active: false };
     const parallax = { x: 0, y: 0 };
-    const holo = { x: 0, y: 0 };
+    const holo = { x: 0, y: 0, sx: "", sy: "" };
     const drag = { id: -1, x: 0, last: 0, push: 0 };
     const tap = { id: -1, x: 0, y: 0, at: 0 };
     const ripple = { x: 0, y: 0, at: -1e9 };
@@ -504,7 +534,9 @@ export function HeroLumen({ tiles, title, locale }: { tiles: LumenTile[]; title:
     let last = performance.now();
     let clock = 0;
     let dive = 0;
-    let slow = 0;
+    // The frame budget, judged over windows of a second and a half once the
+    // opening has settled in.
+    const budget = { from: 0, frames: 0, late: 0 };
     // The sideways turn: a resting speed, the pointer's steer, a thrown spin.
     let turn = 0;
     let speed = 0.06;
@@ -571,7 +603,7 @@ export function HeroLumen({ tiles, title, locale }: { tiles: LumenTile[]; title:
         window.setTimeout(() => {
           if (disposed) return;
           p.wave(1500);
-          if (!greeted) p.say(words.hello, 2600);
+          if (!greeted) p.greet(2600);
         }, 650);
       }
       // Flying in, it watches where the reader is going.
@@ -593,7 +625,12 @@ export function HeroLumen({ tiles, title, locale }: { tiles: LumenTile[]; title:
       box.style.transform =
         "translate3d(" + petPx.x.toFixed(1) + "px," + petPx.y.toFixed(1) + "px,0) translate(-50%,-50%) scale(" +
         petW.toFixed(3) + ")";
-      box.style.visibility = petW > 0.02 ? "visible" : "hidden";
+      const petOn = petW > 0.02;
+      if (petOn !== petVisible) {
+        petVisible = petOn;
+        box.style.visibility = petOn ? "visible" : "hidden";
+        p?.pause(!petOn);
+      }
 
       // The glitch, on its own clock and once the line has been decoded.
       let glitchLevel = 0;
@@ -626,8 +663,11 @@ export function HeroLumen({ tiles, title, locale }: { tiles: LumenTile[]; title:
         const hy = pointer.active ? Math.max(-1, Math.min(1, pointer.y)) : Math.sin(clock * 0.27 + 1) * 0.3;
         holo.x += (hx - holo.x) * Math.min(1, dt * 3);
         holo.y += (hy - holo.y) * Math.min(1, dt * 3);
-        line.style.setProperty("--hx", holo.x.toFixed(3));
-        line.style.setProperty("--hy", holo.y.toFixed(3));
+        // Written only when it moves by a visible step: each write restyles the line.
+        const hxs = holo.x.toFixed(2);
+        const hys = holo.y.toFixed(2);
+        if (hxs !== holo.sx) line.style.setProperty("--hx", (holo.sx = hxs));
+        if (hys !== holo.sy) line.style.setProperty("--hy", (holo.sy = hys));
       }
 
       const baseCurve = tall ? 1.1 : 1.32;
@@ -668,21 +708,34 @@ export function HeroLumen({ tiles, title, locale }: { tiles: LumenTile[]; title:
         });
       }
 
-      // A phone that cannot keep up gets fewer pixels, twice at most.
-      if (dt > 0.028) slow++;
-      else slow = Math.max(0, slow - 1);
-      if (slow > 45 && quality > 0.6) {
-        quality *= 0.8;
-        slow = 0;
-        size();
+      // A device that cannot keep up steps down. Frames that come late (under
+      // about 40 a second) are counted once the opening has settled in.
+      if (!calm && introAt >= 0 && now - introAt > 900 && level < STEPS.length - 1) {
+        if (!budget.from) budget.from = now;
+        budget.frames++;
+        if (dt > 0.025) budget.late++;
+        if (now - budget.from > 1500) {
+          if (budget.frames >= 12 && budget.late / budget.frames > 0.3) {
+            level++;
+            lumen.looks(STEPS[level].looks);
+            size();
+          }
+          budget.from = now;
+          budget.frames = 0;
+          budget.late = 0;
+        }
       }
 
       const still = calm && introAt >= 0 && Math.abs(progress - dive) < 0.001;
-      if (visible && !document.hidden && !still) schedule();
+      // Straight on to the next frame: dt is then the true time between frames.
+      if (visible && !document.hidden && !still) frame = requestAnimationFrame(draw);
     };
     const schedule = () => {
       if (!frame && !disposed) {
         last = performance.now();
+        budget.from = 0;
+        budget.frames = 0;
+        budget.late = 0;
         frame = requestAnimationFrame(draw);
       }
     };

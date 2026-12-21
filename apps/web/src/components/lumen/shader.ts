@@ -19,7 +19,9 @@
  *
  * The scene is evaluated three times, once per colour channel, at slightly
  * different places: that is the chromatic aberration, and inside the lens the
- * three places are further apart, which is what makes it read as glass.
+ * three places are further apart, which is what makes it read as glass. A
+ * device that cannot keep up gets one look (uLooks): the prism goes, the rest
+ * stays.
  */
 
 export const MAX_TILES = 40;
@@ -57,6 +59,7 @@ uniform float uDive;
 uniform float uLight;
 uniform float uClear;    // the clearing around the title, as an ellipse radius
 uniform vec2 uClearShape;
+uniform float uLooks;    // 3: one look per colour channel; 1: a single look
 
 const vec3 PEARL = vec3(0.961, 0.961, 0.949);
 const vec3 BLANK = vec3(0.992, 0.992, 0.988);
@@ -284,9 +287,12 @@ void main() {
   vec2 sg = mix(p, lg, inLens);
   vec2 sb = mix(p - ab, lb, inLens);
 
-  // Always three looks: the scene takes screen derivatives, which a branch here
-  // would break along its edge.
-  vec3 col = vec3(scene(sr).r, scene(sg).g, scene(sb).b);
+  // The scene takes screen derivatives, so the choice of looks is made on a
+  // uniform, the same for every pixel; a branch on anything else would break
+  // them along its edge.
+  vec3 col;
+  if (uLooks > 1.5) col = vec3(scene(sr).r, scene(sg).g, scene(sb).b);
+  else col = scene(sg);
 
   if (R > 0.0) {
     // A little milk in the glass, more in the middle, so whatever sits in it

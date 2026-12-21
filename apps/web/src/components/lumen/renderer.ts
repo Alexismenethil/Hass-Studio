@@ -39,30 +39,52 @@ const WEB = { w: 512, h: 320, cols: 4, rows: 5, top: 0 };
 const TALL = { w: 204, h: 446, cols: 10, rows: 1, top: 1600 };
 const BLEED = 4;
 
-function load(src: string): Promise<HTMLImageElement | null> {
+type Picture = { image: CanvasImageSource; width: number; height: number; close?: () => void };
+
+/**
+ * A picture, decoded before it is drawn. Fetched and decoded as a bitmap it is
+ * decoded away from the main thread, so thirty of them do not freeze the page
+ * while the opening is about to play; an <img> is the fallback.
+ */
+async function load(src: string): Promise<Picture | null> {
+  if (typeof createImageBitmap === "function") {
+    try {
+      const res = await fetch(src, { mode: "cors", credentials: "omit", headers: { Accept: "image/webp,image/*,*/*;q=0.8" } });
+      if (res.ok) {
+        const bitmap = await createImageBitmap(await res.blob());
+        return { image: bitmap, width: bitmap.width, height: bitmap.height, close: () => bitmap.close() };
+      }
+    } catch {
+      /* The <img> below tries once more. */
+    }
+  }
   return new Promise((resolve) => {
     const img = new Image();
     img.crossOrigin = "anonymous";
     img.decoding = "async";
-    img.onload = () => resolve(img);
+    img.onload = () =>
+      img
+        .decode()
+        .catch(() => {})
+        .then(() => resolve({ image: img, width: img.naturalWidth, height: img.naturalHeight }));
     img.onerror = () => resolve(null);
     img.src = src;
   });
 }
 
-/** Draws an image into a slot as "object-fit: cover", keeping its top. */
-function drawCover(ctx: CanvasRenderingContext2D, img: HTMLImageElement, x: number, y: number, w: number, h: number) {
-  const ir = img.naturalWidth / img.naturalHeight;
+/** Draws a picture into a slot as "object-fit: cover", keeping its top. */
+function drawCover(ctx: CanvasRenderingContext2D, pic: Picture, x: number, y: number, w: number, h: number) {
+  const ir = pic.width / pic.height;
   const sr = w / h;
-  let sw = img.naturalWidth;
-  let sh = img.naturalHeight;
+  let sw = pic.width;
+  let sh = pic.height;
   let sx = 0;
   const sy = 0;
   if (ir > sr) {
     sw = sh * sr;
-    sx = (img.naturalWidth - sw) / 2;
+    sx = (pic.width - sw) / 2;
   } else sh = sw / sr;
-  ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
+  ctx.drawImage(pic.image, sx, sy, sw, sh, x, y, w, h);
 }
 
 export function createLumen(canvas: HTMLCanvasElement) {
@@ -135,6 +157,7 @@ export function createLumen(canvas: HTMLCanvasElement) {
     light: at("uLight"),
     clear: at("uClear"),
     clearShape: at("uClearShape"),
+    looks: at("uLooks"),
   };
 
   const texture = gl.createTexture();
@@ -153,6 +176,7 @@ export function createLumen(canvas: HTMLCanvasElement) {
   gl.uniform4fv(u.rect, rects);
   gl.uniform1i(u.webCount, 1);
   gl.uniform1i(u.tallCount, 0);
+  gl.uniform1f(u.looks, 3);
 
   let lost = false;
   // Set once disposed: pictures that arrive after that are dropped, not drawn
@@ -171,12 +195,19 @@ export function createLumen(canvas: HTMLCanvasElement) {
       Promise.all(web.map((t) => load(t.src))),
       Promise.all(tall.map((t) => load(t.src))),
     ]);
-    if (lost || dead) return 0;
+    const release = () => [...webImages, ...tallImages].forEach((pic) => pic?.close?.());
+    if (lost || dead) {
+      release();
+      return 0;
+    }
     const sheet = document.createElement("canvas");
     sheet.width = SHEET;
     sheet.height = SHEET;
     const ctx = sheet.getContext("2d");
-    if (!ctx) return 0;
+    if (!ctx) {
+      release();
+      return 0;
+    }
     ctx.fillStyle = "#eaeae6";
     ctx.fillRect(0, 0, SHEET, SHEET);
     const list: number[] = [];
@@ -198,6 +229,7 @@ export function createLumen(canvas: HTMLCanvasElement) {
       drawCover(ctx, img, x, y, TALL.w, TALL.h);
       list.push((x + BLEED) / SHEET, (y + BLEED) / SHEET, (TALL.w - BLEED * 2) / SHEET, (TALL.h - BLEED * 2) / SHEET);
     });
+    release();
     if (!webCount) return 0;
     gl.bindTexture(gl.TEXTURE_2D, texture);
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
@@ -251,6 +283,11 @@ export function createLumen(canvas: HTMLCanvasElement) {
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 
+  /** Three looks for the prism, or one where the device cannot afford it. */
+  const looks = (n: 1 | 3) => {
+    if (!lost && !dead) gl.uniform1f(u.looks, n);
+  };
+
   const dispose = () => {
     dead = true;
     gl.deleteTexture(texture);
@@ -263,5 +300,5 @@ export function createLumen(canvas: HTMLCanvasElement) {
     // (React mounts twice in development), and the browser frees it with the canvas.
   };
 
-  return { setTiles, resize, render, dispose };
+  return { setTiles, resize, render, looks, dispose };
 }

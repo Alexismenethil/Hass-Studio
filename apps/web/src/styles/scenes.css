@@ -234,6 +234,11 @@
   animation: spin-light 9s linear infinite;
   pointer-events: none;
 }
+@media (pointer: coarse) {
+  .svc-arch-ring {
+    animation: none;
+  }
+}
 .svc-arch {
   position: absolute;
   inset: 0;
@@ -463,16 +468,17 @@
   inset: -12%;
   z-index: -1;
   border-radius: 50%;
-  background: conic-gradient(from var(--spin), #ffb08a, #ff8ac4, #b593ff, #85b2ff, #86e8d0, #ffe08a, #ffb08a);
-  animation: spin-light 5s linear infinite;
-  transform: translateY(102%);
-  transition: transform 0.75s var(--ease);
+  background: conic-gradient(#ffb08a, #ff8ac4, #b593ff, #85b2ff, #86e8d0, #ffe08a, #ffb08a);
+  animation: spin 5s linear infinite paused;
+  translate: 0 102%;
+  transition: translate 0.75s var(--ease);
 }
 .svc-orb:hover {
   color: var(--ink);
 }
 .svc-orb:hover::before {
-  transform: none;
+  translate: none;
+  animation-play-state: running;
 }
 
 
@@ -741,18 +747,28 @@
   letter-spacing: 0.03em;
 }
 .showcase-top .is-live i {
+  position: relative;
   width: 6px;
   height: 6px;
   border-radius: 50%;
   background: #2fc76b;
+}
+.showcase-top .is-live i::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: rgba(47, 199, 107, 0.5);
   animation: live 2s ease-out infinite;
 }
 @keyframes live {
-  0% {
-    box-shadow: 0 0 0 0 rgba(47, 199, 107, 0.5);
+  from {
+    scale: 1;
+    opacity: 1;
   }
-  100% {
-    box-shadow: 0 0 0 9px rgba(47, 199, 107, 0);
+  to {
+    scale: 4;
+    opacity: 0;
   }
 }
 .showcase-ticks {
@@ -1412,10 +1428,10 @@
   inset: 0;
   z-index: -1;
   border-radius: 50%;
-  background: conic-gradient(from var(--spin), #ffb08a, #ff8ac4, #b593ff, #85b2ff, #86e8d0, #ffe08a, #ffb08a);
+  background: conic-gradient(#ffb08a, #ff8ac4, #b593ff, #85b2ff, #86e8d0, #ffe08a, #ffb08a);
   opacity: 0;
   scale: 0.6;
-  animation: spin-light 6s linear infinite;
+  animation: spin 6s linear infinite paused;
   transition:
     opacity 0.5s,
     scale 0.6s var(--ease);
@@ -1423,6 +1439,7 @@
 .way:hover .way-icon::before {
   opacity: 1;
   scale: 1;
+  animation-play-state: running;
 }
 .way-icon .social-icon {
   width: 21px;
@@ -1508,6 +1525,11 @@
   opacity: 0.55;
   animation: spin-light 12s linear infinite;
   pointer-events: none;
+}
+@media (pointer: coarse) {
+  .contact-sheet::before {
+    animation: none;
+  }
 }
 .contact-card {
   display: grid;

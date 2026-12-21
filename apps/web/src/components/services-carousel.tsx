@@ -6,7 +6,7 @@ import { Media } from "./media";
 import { createRenderer, type Texture } from "./gl/gl";
 import { auraSource } from "@/lib/media";
 import { copy, pad, type Locale } from "@/lib/content";
-import { clamp, easeInOut, easeOut, useScene } from "@/lib/scene";
+import { clamp, easeInOut, easeOut, setVar, useScene } from "@/lib/scene";
 
 export type ServiceSlide = {
   id: string;
@@ -159,63 +159,68 @@ export function ServicesCarousel({ slides, locale }: { slides: ServiceSlide[]; l
         : "none";
   }, []);
 
-  useScene(root, ({ p: raw, rect, vw, vh, time, reduced }) => {
-    const el = root.current;
-    if (!el) return;
-    const position = raw * (n - 1);
-    let p = position;
-    if (reduced) p = Math.round(position);
-    else if (n > 1) {
-      const i = Math.min(Math.floor(position), n - 2);
-      const f = position - i;
-      p = i + f - (0.62 * Math.sin(2 * Math.PI * f)) / (2 * Math.PI);
-    }
-    // The room's light comes through the pearl as soon as the section reaches the screen.
-    const enter = reduced ? 1 : easeOut(clamp((vh - rect.top) / (vh * 0.72)));
-    el.style.setProperty("--enter", enter.toFixed(4));
-    if (lifts.current === "script")
-      el.style.setProperty(
-        "--lift",
-        (!reduced && rect.top > 0 && rect.top <= vh ? rect.top : 0).toFixed(1) + "px",
-      );
-    el.style.setProperty("--p", p.toFixed(4));
-    el.querySelectorAll<HTMLElement>("[data-slide]").forEach((node) => {
-      const k = Number(node.dataset.slide);
-      node.style.setProperty("--q", (p - k).toFixed(4));
-      node.style.setProperty("--v", clamp(1 - Math.abs(p - k)).toFixed(4));
-      node.style.setProperty("--r", (k === 0 ? 1 : clamp(p - (k - 1))).toFixed(4));
-    });
-    const index = clamp(Math.round(p), 0, n - 1);
-    if (index !== current.current) {
-      current.current = index;
-      setActive(index);
-    }
-    const r = renderer.current;
-    if (!r || reduced) return;
-    const from = Math.min(Math.floor(p), n - 1);
-    const to = Math.min(from + 1, n - 1);
-    const a = textures.current[from];
-    const b = textures.current[to];
-    if (!a || !b) return;
-    textures.current.forEach((tex, k) => {
-      if (!tex.video) return;
-      if (k === from || k === to) {
-        if (tex.video.paused) tex.video.play().catch(() => {});
-        r.refresh(tex);
-      } else if (!tex.video.paused) tex.video.pause();
-    });
-    const [cw, ch] = r.resize(vw < 768 ? 1.2 : 1.5);
-    const gl = r.gl;
-    gl.uniform2f(r.uniform("uRes"), cw, ch);
-    gl.uniform2f(r.uniform("uImgA"), a.width, a.height);
-    gl.uniform2f(r.uniform("uImgB"), b.width, b.height);
-    gl.uniform1f(r.uniform("uP"), easeInOut(p - from));
-    gl.uniform1f(r.uniform("uIntro"), enter);
-    gl.uniform1f(r.uniform("uTime"), time);
-    r.bind(0, a, "uA");
-    r.bind(1, b, "uB");
-    r.draw();
-  });
+  const slideNodes = useRef<HTMLElement[]>([]);
+  useScene(
+    root,
+    ({ p: raw, rect, vw, vh, time, reduced }) => {
+      const el = root.current;
+      if (!el) return;
+      const position = raw * (n - 1);
+      let p = position;
+      if (reduced) p = Math.round(position);
+      else if (n > 1) {
+        const i = Math.min(Math.floor(position), n - 2);
+        const f = position - i;
+        p = i + f - (0.62 * Math.sin(2 * Math.PI * f)) / (2 * Math.PI);
+      }
+      // The room's light comes through the pearl as soon as the section reaches the screen.
+      const enter = reduced ? 1 : easeOut(clamp((vh - rect.top) / (vh * 0.72)));
+      setVar(el, "--enter", enter.toFixed(4));
+      if (lifts.current === "script")
+        setVar(el, "--lift", (!reduced && rect.top > 0 && rect.top <= vh ? rect.top : 0).toFixed(1) + "px");
+      setVar(el, "--p", p.toFixed(4));
+      if (!slideNodes.current[0]?.isConnected)
+        slideNodes.current = Array.from(el.querySelectorAll<HTMLElement>("[data-slide]"));
+      slideNodes.current.forEach((node) => {
+        const k = Number(node.dataset.slide);
+        setVar(node, "--q", (p - k).toFixed(4));
+        setVar(node, "--v", clamp(1 - Math.abs(p - k)).toFixed(4));
+        setVar(node, "--r", (k === 0 ? 1 : clamp(p - (k - 1))).toFixed(4));
+      });
+      const index = clamp(Math.round(p), 0, n - 1);
+      if (index !== current.current) {
+        current.current = index;
+        setActive(index);
+      }
+      const r = renderer.current;
+      if (!r || reduced) return;
+      const from = Math.min(Math.floor(p), n - 1);
+      const to = Math.min(from + 1, n - 1);
+      const a = textures.current[from];
+      const b = textures.current[to];
+      if (!a || !b) return;
+      textures.current.forEach((tex, k) => {
+        if (!tex.video) return;
+        if (k === from || k === to) {
+          if (tex.video.paused) tex.video.play().catch(() => {});
+          r.refresh(tex);
+        } else if (!tex.video.paused) tex.video.pause();
+      });
+      const [cw, ch] = r.resize(vw < 768 ? 1.2 : 1.5);
+      const gl = r.gl;
+      gl.uniform2f(r.uniform("uRes"), cw, ch);
+      gl.uniform2f(r.uniform("uImgA"), a.width, a.height);
+      gl.uniform2f(r.uniform("uImgB"), b.width, b.height);
+      gl.uniform1f(r.uniform("uP"), easeInOut(p - from));
+      gl.uniform1f(r.uniform("uIntro"), enter);
+      gl.uniform1f(r.uniform("uTime"), time);
+      r.bind(0, a, "uA");
+      r.bind(1, b, "uB");
+      r.draw();
+    },
+    // Without the shader (phones) nothing here moves by itself.
+    { idle: () => !renderer.current },
+  );
 
   if (!n) return null;
   const slide = slides[active] ?? slides[0];

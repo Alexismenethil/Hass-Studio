@@ -6,7 +6,7 @@ import { Chars } from "./text";
 import { OpeningLaptop, screenSource, useFits } from "./laptop";
 import { copy, isVideo, pad, stillOf, type Locale } from "@/lib/content";
 import { videoProps } from "@/lib/media";
-import { clamp, easeInOut, easeOut, span, useScene } from "@/lib/scene";
+import { clamp, easeInOut, easeOut, setVar, span, useScene } from "@/lib/scene";
 
 export type ShowcaseWork = {
   id: string;
@@ -86,17 +86,21 @@ function ShowcaseItem({
     });
   }, [active, inView]);
 
-  useScene(root, ({ rect, vh, reduced }) => {
-    const el = root.current;
-    if (!el) return;
-    const arrive = reduced ? 1 : easeOut(clamp((vh * 0.95 - rect.top) / (vh * 0.62)));
-    const power = reduced ? 1 : span(arrive, 0.66, 0.96);
-    el.style.setProperty("--e", arrive.toFixed(4));
-    el.style.setProperty("--lid", (reduced ? 1 : easeInOut(span(arrive, 0.2, 0.82))).toFixed(4));
-    el.style.setProperty("--power", power.toFixed(4));
-    el.style.setProperty("--flash", (power * (1 - power) * 4).toFixed(4));
-    el.style.setProperty("--drift", clamp((vh - rect.top) / (vh + rect.height)).toFixed(4));
-  });
+  useScene(
+    root,
+    ({ rect, vh, reduced }) => {
+      const el = root.current;
+      if (!el) return;
+      const arrive = reduced ? 1 : easeOut(clamp((vh * 0.95 - rect.top) / (vh * 0.62)));
+      const power = reduced ? 1 : span(arrive, 0.66, 0.96);
+      setVar(el, "--e", arrive.toFixed(4));
+      setVar(el, "--lid", (reduced ? 1 : easeInOut(span(arrive, 0.2, 0.82))).toFixed(4));
+      setVar(el, "--power", power.toFixed(4));
+      setVar(el, "--flash", (power * (1 - power) * 4).toFixed(4));
+      setVar(el, "--drift", clamp((vh - rect.top) / (vh + rect.height)).toFixed(4));
+    },
+    { idle: true },
+  );
 
   const tilt = (x: number, y: number) => {
     const el = room.current;

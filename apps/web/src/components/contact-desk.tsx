@@ -65,6 +65,8 @@ export function ContactDesk({
           p.feel("happy", 1400);
           p.burst("sparks", 4);
         }, 1100);
+      } else if (field === "message") {
+        p.react(value);
       } else if (field === "service" && value) {
         p.say(words.service, 1800);
         p.feel("love", 1500);

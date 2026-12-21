@@ -251,6 +251,12 @@
   margin: -11px 0 0 -11px;
   animation: pet-pop 1.15s cubic-bezier(0.2, 0.8, 0.3, 1) both;
 }
+.pet-bit.is-note {
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+  animation-duration: 1.6s;
+}
 .pet-bit svg {
   display: block;
   width: 100%;
@@ -365,6 +371,31 @@
   scale: 1;
   translate: 0 0;
 }
+/* While it works by itself: a little spinner turning beside the words, and a
+   shimmer running through them. */
+.pet-spin {
+  display: none;
+  width: 1em;
+  margin-right: 5px;
+  color: #e8734f;
+  font-weight: 700;
+  text-align: center;
+}
+.pet-say.is-working .pet-spin {
+  display: inline-block;
+}
+.pet-say.is-working .pet-say-t {
+  background: linear-gradient(90deg, var(--ink) 0 38%, #b593ff 50%, var(--ink) 62% 100%) 100% 0 / 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: pet-shimmer 1.7s linear infinite;
+}
+@keyframes pet-shimmer {
+  to {
+    background-position: 0 0;
+  }
+}
 .pet-caret {
   display: none;
   width: 2px;
@@ -442,7 +473,8 @@
 @media (prefers-reduced-motion: reduce) {
   .pet-css-head,
   .pet-css-body,
-  .pet-caret {
+  .pet-caret,
+  .pet-say.is-working .pet-say-t {
     animation: none !important;
   }
   .pet-lap,
