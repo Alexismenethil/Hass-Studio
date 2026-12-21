@@ -28,7 +28,7 @@ values (
   true,
   false,
   'website',
-  0
+  5
 )
 on conflict (slug) do update set
   url = excluded.url,
@@ -57,7 +57,7 @@ values (
   true,
   false,
   'mobile',
-  3
+  1
 )
 on conflict (slug) do update set
   url = excluded.url,
@@ -86,7 +86,7 @@ values (
   true,
   false,
   'website',
-  5
+  0
 )
 on conflict (slug) do update set
   url = excluded.url,
@@ -115,7 +115,7 @@ values (
   true,
   false,
   'mobile',
-  1
+  4
 )
 on conflict (slug) do update set
   title = excluded.title,
@@ -195,7 +195,7 @@ values (
   true,
   false,
   'dashboard',
-  4
+  3
 )
 on conflict (slug) do update set
   title = excluded.title,

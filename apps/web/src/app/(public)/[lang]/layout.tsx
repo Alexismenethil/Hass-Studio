@@ -1,7 +1,8 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getContent } from "@/lib/server/content";
-import { stillOf, text, type Locale } from "@/lib/content";
+import { text, type Locale } from "@/lib/content";
+import { shareImage } from "@/lib/server/metadata";
 import { SiteNav } from "@/components/site-nav";
 import { Footer } from "@/components/footer";
 import { Motion } from "@/components/motion";
@@ -25,9 +26,9 @@ export async function generateMetadata({
     openGraph: {
       title: text(settings.seoTitle, lang),
       description: text(settings.seoDescription, lang),
-      images: [stillOf(settings.heroImage)].filter(Boolean),
+      images: [shareImage(lang)],
     },
-    twitter: { card: "summary_large_image", images: [stillOf(settings.heroImage)].filter(Boolean) },
+    twitter: { card: "summary_large_image", images: [shareImage(lang)] },
   };
 }
 export default async function Layout({

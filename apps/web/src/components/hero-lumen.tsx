@@ -126,6 +126,8 @@ function IdeaLine({ locale, pet }: { locale: Locale; pet: RefObject<MascotHandle
   const [focus, setFocus] = useState(false);
   const away = useRef(0);
   const form = useRef<HTMLFormElement>(null);
+  // Where the page was when writing began: a phone's keyboard may push it up.
+  const startY = useRef(0);
   const lead = locale === "es" ? "Quiero " : "I want ";
   useEffect(() => () => window.clearTimeout(away.current), []);
 
@@ -228,6 +230,9 @@ function IdeaLine({ locale, pet }: { locale: Locale; pet: RefObject<MascotHandle
         }}
         onFocus={() => {
           setFocus(true);
+          startY.current = window.scrollY;
+          // While it is written in, the opening holds still (see HeroLumen).
+          form.current?.closest(".lumen")?.classList.add("is-writing");
           window.clearTimeout(away.current);
           pet.current?.laptop(true);
           pet.current?.rest("listen");
@@ -235,6 +240,14 @@ function IdeaLine({ locale, pet }: { locale: Locale; pet: RefObject<MascotHandle
         }}
         onBlur={() => {
           setFocus(false);
+          form.current?.closest(".lumen")?.classList.remove("is-writing");
+          // Put back what the keyboard moved, but not a scroll of the reader's own.
+          const moved = window.scrollY - startY.current;
+          if (moved > 16 && moved < 420)
+            window.scrollTo({
+              top: startY.current,
+              behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+            });
           pet.current?.rest("idle");
           away.current = window.setTimeout(() => pet.current?.laptop(false), 1400);
         }}
@@ -333,10 +346,22 @@ export function HeroLumen({ tiles, title, locale }: { tiles: LumenTile[]; title:
     let level = modest ? 2 : 0;
     lumen.looks(STEPS[level].looks);
 
-    // Hassi's place: beside the title's last line on a wide screen, above the
-    // title on a phone, as big as the room there allows.
-    const home = { x: 1, y: -0.2, r: 0.2 };
+    // Hassi's place: its own spot in the middle of the copy (see .lumen-spot),
+    // or, on a screen too short for that, beside the title's last line.
+    const spot = el.querySelector<HTMLElement>(".lumen-spot");
+    const home = { x: 1, y: -0.2, r: 0.2, spot: false };
     const placeHome = () => {
+      const sb = spot?.getBoundingClientRect();
+      home.spot = !!sb && sb.height > 40;
+      if (sb && home.spot) {
+        const cb = cv.getBoundingClientRect();
+        const r = sb.height / 2;
+        home.x = ((sb.left + sb.width / 2 - cb.left - W / 2) / H) * 2;
+        home.y = (-(sb.top + sb.height / 2 - cb.top - H / 2) / H) * 2;
+        home.r = (r / H) * 2;
+        box.style.setProperty("--ps", (r * 2).toFixed(1) + "px");
+        return;
+      }
       if (!heading) return;
       const tb = heading.getBoundingClientRect();
       const cb = cv.getBoundingClientRect();
@@ -437,6 +462,8 @@ export function HeroLumen({ tiles, title, locale }: { tiles: LumenTile[]; title:
     let petVisible = true;
     let petShown = false;
     let flown = false;
+    let deep = false;
+    let backAt = 0;
     const petPx = { x: 0, y: 0 };
     const lean = { x: 0, y: 0 };
 
@@ -534,6 +561,7 @@ export function HeroLumen({ tiles, title, locale }: { tiles: LumenTile[]; title:
     let last = performance.now();
     let clock = 0;
     let dive = 0;
+    let held = -1;
     // The frame budget, judged over windows of a second and a half once the
     // opening has settled in.
     const budget = { from: 0, frames: 0, late: 0 };
@@ -553,7 +581,12 @@ export function HeroLumen({ tiles, title, locale }: { tiles: LumenTile[]; title:
       const rect = el.getBoundingClientRect();
       const travel = Math.max(1, el.offsetHeight - window.innerHeight);
       // With reduced motion the bubble stays still and the page simply scrolls on.
-      const progress = calm ? 0 : clamp01(-rect.top / travel);
+      // While an idea is being written it holds where it was: a phone's
+      // keyboard pushes the page up, and that is not the reader flying in.
+      const into = calm ? 0 : clamp01(-rect.top / travel);
+      if (!el.classList.contains("is-writing")) held = -1;
+      else if (held < 0) held = into;
+      const progress = held >= 0 ? held : into;
       dive += (progress - dive) * (calm ? 1 : Math.min(1, dt * 9));
       // The title stays with the reader the whole way in; the light comes up in
       // the second half, and the words pass the camera at the very end (CSS).
@@ -590,7 +623,10 @@ export function HeroLumen({ tiles, title, locale }: { tiles: LumenTile[]; title:
       if (p && !petShown && petW > 0.4) {
         petShown = true;
         p.kick(3.2);
-        p.look(tall ? -0.3 : -1, tall ? 1 : 0.1);
+        // In its own place it greets the reader face to face; beside the
+        // title it looks at the words.
+        if (home.spot) p.look(0, 0.1);
+        else p.look(tall ? -0.3 : -1, tall ? 1 : 0.1);
         p.feel("wow", 450, ["happy", 1200]);
         let greeted = false;
         try {
@@ -604,15 +640,46 @@ export function HeroLumen({ tiles, title, locale }: { tiles: LumenTile[]; title:
           if (disposed) return;
           p.wave(1500);
           if (!greeted) p.greet(2600);
+          // Then a glance down at the line to write in: your turn.
+          if (home.spot)
+            window.setTimeout(() => {
+              if (!disposed && petW > 0.5 && !el.classList.contains("is-writing")) p.look(0, 1);
+            }, greeted ? 1900 : 3200);
         }, 650);
+        // A while later, with nothing written yet, it asks for the idea: once
+        // it is free, never over something the visitor is doing with it.
+        let tries = 0;
+        const nudge = () => {
+          const idea = el.querySelector<HTMLInputElement>("#idea");
+          if (disposed || el.classList.contains("is-writing") || idea?.value) return;
+          if (petW < 0.5 || dive > 0.02 || !p.free()) {
+            if (++tries < 14) window.setTimeout(nudge, 1500);
+            return;
+          }
+          p.look(0, 1);
+          p.feel("happy", 1300);
+          p.say(words.nudge, 3200);
+        };
+        window.setTimeout(nudge, 21000);
       }
-      // Flying in, it watches where the reader is going.
+      // Flying in, it watches where the reader is going; back from deep in
+      // the bubble, it waves hello again.
       if (p && petShown && !calm) {
         if (!flown && dive > 0.012) {
           flown = true;
           p.feel("wow", 700);
           p.look(0, 1);
-        } else if (flown && dive < 0.004) flown = false;
+        } else if (flown && dive < 0.004) {
+          flown = false;
+          if (deep && now > backAt) {
+            backAt = now + 20000;
+            p.wave(1400);
+            p.feel("happy", 1300);
+            p.say(words.back, 1700);
+          }
+          deep = false;
+        }
+        if (dive > 0.6) deep = true;
       }
       const leanTo = (v: number, from: number) =>
         pointer.active ? Math.max(-0.07, Math.min(0.07, (v - from) * 0.05)) : 0;
@@ -691,6 +758,7 @@ export function HeroLumen({ tiles, title, locale }: { tiles: LumenTile[]; title:
         lensSquash: [1, 1],
         glitch: glitchLevel,
         ripple: rippleAge >= 0 && rippleAge < 2.6 ? [ripple.x, ripple.y, rippleAge, 1] : [0, 0, 0, 0],
+        spot: [px, py, home.r * petW],
       };
       lumen.render(f);
 
@@ -775,6 +843,7 @@ export function HeroLumen({ tiles, title, locale }: { tiles: LumenTile[]; title:
           <div className="lumen-idea">
             <IdeaLine locale={locale} pet={pet} />
           </div>
+          <div className="lumen-spot" aria-hidden="true" />
         </div>
         <div ref={petBox} className="lumen-pet">
           <Mascot ref={pet} locale={locale} bob={false} side="center" notes={SAYINGS[locale].notes} />

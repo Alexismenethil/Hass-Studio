@@ -27,6 +27,8 @@ export type Frame = {
   glitch: number;
   /** Where the paper was touched (scene units), seconds since, and strength. */
   ripple: [number, number, number, number];
+  /** Hassi's place, to clear the paper around it: centre and radius in scene units. */
+  spot: [number, number, number];
 };
 
 /*
@@ -158,6 +160,7 @@ export function createLumen(canvas: HTMLCanvasElement) {
     clear: at("uClear"),
     clearShape: at("uClearShape"),
     looks: at("uLooks"),
+    spot: at("uSpot"),
   };
 
   const texture = gl.createTexture();
@@ -280,6 +283,7 @@ export function createLumen(canvas: HTMLCanvasElement) {
     gl.uniform2f(u.lensSquash, f.lensSquash[0], f.lensSquash[1]);
     gl.uniform1f(u.glitch, f.glitch);
     gl.uniform4f(u.ripple, f.ripple[0], f.ripple[1], f.ripple[2], f.ripple[3]);
+    gl.uniform3f(u.spot, f.spot[0], f.spot[1], f.spot[2]);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 

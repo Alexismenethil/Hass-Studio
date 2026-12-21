@@ -1188,6 +1188,11 @@ button:hover .chat-dot:nth-of-type(3) {
     animation-timeline: --lumen;
     animation-range: contain 0% contain 9%;
   }
+  /* While an idea is written the line stays, whatever a phone's keyboard does
+     to the page. */
+  .lumen.is-writing :is(.lumen-idea, .lumen-go) {
+    animation: none;
+  }
 }
 
 /* ————— Home · the work, in chapters ————— */

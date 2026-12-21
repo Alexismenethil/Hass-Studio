@@ -51,9 +51,12 @@ export type Mood =
   | "shy"
   | "spark"
   | "curious"
-  | "hum";
+  | "hum"
+  | "pet"
+  | "angry"
+  | "pout";
 
-type Fx = "hearts" | "sparks" | "stars" | "notes";
+type Fx = "hearts" | "sparks" | "stars" | "notes" | "anger";
 
 export type MascotHandle = {
   /** Looks that way: x right, y down, about -1..1. */
@@ -84,6 +87,8 @@ export type MascotHandle = {
   greet(ms?: number): void;
   /** Rests while it is hidden (the opening hides it as the reader flies in). */
   pause(on: boolean): void;
+  /** Nothing on its mind just now: nobody handling it, not talking, not cross, not busy with something of its own. */
+  free(): boolean;
 };
 
 export const SAYINGS = {
@@ -98,6 +103,7 @@ export const SAYINGS = {
     done: "¡Listo!",
     poke: ["¡Jiji!", "¡Cosquillas!", "¡Boop!", "¡Otra vez!", "¡Hola, hola!", "¡Ay, qué rico!"],
     dizzy: "Me mareo…",
+    whirl: ["Todo da vueltas…", "¡Uff, qué mareo!", "Veo estrellitas…"],
     fly: "¡Wiii!",
     wake: "¡Uy! Me dormí",
     love: "¡Qué lindo!",
@@ -111,6 +117,46 @@ export const SAYINGS = {
     sending: "Enviando…",
     sent: (name: string) => "¡Recibido" + (name ? ", " + name : "") + "! Te respondo pronto",
     error: "Uy, algo falló",
+    pet: ["¡Mimitos!", "Aww…", "Mmm, qué rico", "¡Más, más!"],
+    flip: "¡Tadá!",
+    shake: ["¡Terremoto!", "¡Me mareo!", "¡Wooo!"],
+    turn: "¡Todo gira!",
+    slide: "¡Me resbalo!",
+    copied: "¡Copiado!",
+    offline: "Uy, se fue el internet…",
+    online: "¡Volvió el internet!",
+    sneeze: "¡Achís!",
+    sorry: "Perdón…",
+    awake: "¡Estoy despierto!",
+    late: "¿Desvelándote? Soy Hassi",
+    hi: ["¡Hola!", "¡Hola, hola!", "¡Holaaa!", "¡Qué bueno verte!", "¿Todo bien por ahí?"],
+    laugh: ["¡Jajaja!", "¡Jijiji!", "¡Jaja, qué risa!"],
+    /** What it types on its laptop for the visitor. */
+    typed: ["¿Qué creamos hoy?", "Anotando ideas bonitas…", "Hoy toca algo increíble", "Un poema en CSS…", "Holaaa :)"],
+    jokes: [
+      "Soñé que era un píxel… ¡chiquitito!",
+      "Mi color favorito: ¡todos!",
+      "Hoy desperté en modo oscuro",
+      "Funciono con café y píxeles",
+      "Hecho a mano… pero digital",
+    ],
+    /** What it may say as it does things by itself. */
+    acts: {
+      hop: ["¡Hop!", "¡Boing!"],
+      hum: ["♪ La, la, la", "♪ Tarará…"],
+      stretch: ["Aaah…", "¡Qué rico estirarse!"],
+      peek: ["¿Qué hay por aquí?", "¿Hola…?"],
+      shine: ["¡Brillo!", "¡Estoy radiante!"],
+      inspect: ["Mmm… ¿y esta manito?", "Qué manito tan linda"],
+      think: ["Mmm… ¿y si…?", "Tengo una idea…"],
+      dance: ["♪ ¡A bailar!", "¡Pasito a pasito!"],
+    },
+    nudge: "¿Me cuentas tu idea? Escríbela abajo",
+    angry: ["¡Oye!", "¡Más despacio!", "¡Ay, con cuidado!", "¡Así no!"],
+    enough: "¡Ya basta!",
+    huff: "Hmph…",
+    over: "Bueno… ya se me pasó",
+    forgive: "Bueno… te perdono",
     /** What it works on by itself, a spinner turning beside the words. */
     notes: [
       "Diseñando",
@@ -136,6 +182,7 @@ export const SAYINGS = {
     done: "Done!",
     poke: ["Hehe!", "That tickles!", "Boop!", "Again!", "Hello, hello!", "Ooh, nice!"],
     dizzy: "So dizzy…",
+    whirl: ["Everything's spinning…", "Whoa, so dizzy!", "I'm seeing stars…"],
     fly: "Wheee!",
     wake: "Oops, I dozed off",
     love: "Aww!",
@@ -149,6 +196,44 @@ export const SAYINGS = {
     sending: "Sending…",
     sent: (name: string) => "Got it" + (name ? ", " + name : "") + "! Talk soon",
     error: "Oops, something failed",
+    pet: ["Cuddles!", "Aww…", "Mmm, that's nice", "More, more!"],
+    flip: "Ta-da!",
+    shake: ["Earthquake!", "So dizzy!", "Whoa!"],
+    turn: "Everything's spinning!",
+    slide: "I'm sliding!",
+    copied: "Copied!",
+    offline: "Oops, the internet's gone…",
+    online: "The internet's back!",
+    sneeze: "Achoo!",
+    sorry: "Excuse me…",
+    awake: "I'm awake!",
+    late: "Up late? I'm Hassi",
+    hi: ["Hi!", "Hello, hello!", "Helloooo!", "So good to see you!", "All good out there?"],
+    laugh: ["Hahaha!", "Hehehe!", "Haha, so funny!"],
+    typed: ["What shall we make today?", "Jotting down lovely ideas…", "Something amazing today", "A poem in CSS…", "Hellooo :)"],
+    jokes: [
+      "I dreamt I was a pixel… tiny!",
+      "Favourite colour? All of them!",
+      "Woke up in dark mode today",
+      "I run on coffee and pixels",
+      "Handmade… but digital",
+    ],
+    acts: {
+      hop: ["Hop!", "Boing!"],
+      hum: ["♪ La, la, la", "♪ Hmm-hmm…"],
+      stretch: ["Aaah…", "A good stretch!"],
+      peek: ["What's over here?", "Hello…?"],
+      shine: ["Sparkle!", "Feeling shiny!"],
+      inspect: ["Hmm… this little hand?", "What a cute little hand"],
+      think: ["Hmm… what if…?", "I've got an idea…"],
+      dance: ["♪ Let's dance!", "Step by step!"],
+    },
+    nudge: "Tell me your idea? Type it below",
+    angry: ["Hey!", "Easy there!", "Careful!", "Not like that!"],
+    enough: "That's enough!",
+    huff: "Hmph…",
+    over: "Okay… I'm over it",
+    forgive: "Okay… I forgive you",
     notes: [
       "Designing",
       "Polishing pixels",
@@ -222,8 +307,14 @@ const FACES: Record<Mood, Face> = {
   spark: { l: ROUND, r: ROUND, fx2: [1, 0, 0, 0], blush: 0.4, excite: 0.9 },
   curious: { l: [1, 0, 1.08, 0.55], r: [1, 0, 1, 0.75], tilt: 0.1 },
   hum: { l: SMILE, r: SMILE, blush: 0.35, excite: 0.2 },
+  pet: { l: SMILE, r: SMILE, blush: 1, tilt: 0.12, excite: 0.25 },
+  // Cross: the eyes turned over and falling to the nose, a frown.
+  angry: { l: [0.78, 0, 1.02, -1], r: [0.78, 0, 1.02, -1], fx2: [0, 1, 0, 0], blush: 0.55, excite: 0.7 },
+  pout: { l: [0.8, 0, 0.96, -0.7], r: [0.8, 0, 0.96, -0.7], fx2: [0, 0.45, 0, 0], blush: 0.35, tilt: -0.1, excite: -0.1 },
 };
 const NONE: V4 = [0, 0, 0, 0];
+/** Feelings a passing glitch does not interrupt. */
+const STRONG: Mood[] = ["angry", "pout", "pet", "love", "dizzy", "sad", "shy", "giggle"];
 
 const ICONS: Record<Fx, string> = {
   hearts:
@@ -231,6 +322,8 @@ const ICONS: Record<Fx, string> = {
   sparks: "M12 1.5c.7 6 4.5 9.8 10.5 10.5-6 .7-9.8 4.5-10.5 10.5-.7-6-4.5-9.8-10.5-10.5 6-.7 9.8-4.5 10.5-10.5Z",
   stars: "M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8Z",
   notes: "M9 18.6a3.1 3.1 0 1 1-2.1-2.9V5.4L19.6 3v12.6a3.1 3.1 0 1 1-2.1-2.9V7.6L9 9.3Z",
+  anger:
+    "M10 2.5Q10.6 9.4 2.5 10v-2.4Q7.6 7.4 7.6 2.5ZM14 2.5q-.6 6.9 7.5 7.5v-2.4q-5.1-.2-5.1-5.1ZM10 21.5Q10.6 14.6 2.5 14v2.4q5.1.2 5.1 5.1ZM14 21.5q-.6-6.9 7.5-7.5v2.4q-5.1.2-5.1 5.1Z",
 };
 const TINTS = ["#ff6fa6", "#b593ff", "#7fa8ff", "#ff9f7a", "#4fd3b6", "#ffbf3f"];
 /** The spinner that turns while it works, back and forth. */
@@ -268,18 +361,45 @@ function strokes(text: string, typo: boolean): Stroke[] {
 /** What its hands are doing: hidden, on the keys, or a gesture. */
 type Hands = "none" | "type" | "wave" | "cheer" | "stretch" | "think" | "shy" | "inspect";
 /** What it does by itself now and then, and how often, relatively. */
-type Act = "hop" | "hum" | "stretch" | "peek" | "wink" | "shine" | "inspect" | "think" | "work";
+type Act =
+  | "hop"
+  | "hum"
+  | "stretch"
+  | "peek"
+  | "wink"
+  | "shine"
+  | "inspect"
+  | "think"
+  | "work"
+  | "dance"
+  | "sneeze"
+  | "flip"
+  | "doze"
+  | "hello"
+  | "laugh"
+  | "type"
+  | "joke";
 const ACTS: [Act, number][] = [
-  ["hop", 2],
-  ["hum", 1.8],
-  ["stretch", 1.3],
-  ["peek", 1.4],
-  ["wink", 1],
-  ["shine", 1],
-  ["inspect", 1.1],
-  ["think", 0.9],
-  ["work", 2.2],
+  ["hop", 1.5],
+  ["hum", 1.3],
+  ["stretch", 1],
+  ["peek", 1.1],
+  ["wink", 0.9],
+  ["shine", 0.9],
+  ["inspect", 0.8],
+  ["think", 0.8],
+  ["work", 2],
+  ["dance", 1.3],
+  ["sneeze", 0.8],
+  ["flip", 0.9],
+  ["doze", 0.6],
+  ["hello", 1.6],
+  ["laugh", 1.3],
+  ["type", 1.8],
+  ["joke", 1.2],
 ];
+/** Its laptop's acts, for where it has one of its own to use. */
+const DESK: Act[] = ["work", "type"];
 
 type Controller = MascotHandle & {
   hover(on: boolean): void;
@@ -309,6 +429,7 @@ function alive(
   o: { locale: Locale; bob: boolean; calm: boolean; notes: () => string[] | undefined },
 ): Controller {
   const move = el.querySelector<HTMLElement>(".pet-move")!;
+  const shade = el.querySelector<HTMLElement>(".pet-shadow");
   const canvas = el.querySelector<HTMLCanvasElement>(".pet-gl")!;
   const fx = el.querySelector<HTMLElement>(".pet-fx")!;
   const bubble = el.querySelector<HTMLElement>(".pet-say")!;
@@ -390,7 +511,11 @@ function alive(
       el.dataset.mood = m;
     }
   };
+  /** In the middle of a strong feeling, which a passing reaction leaves alone. */
+  const strong = () => !!temp && now() < temp.until && STRONG.includes(temp.mood);
   const feel = (m: Mood, ms = 900, then?: [Mood, number]) => {
+    // A glitch passing through leaves a strong feeling as it was.
+    if (m === "pixel" && temp && now() < temp.until && STRONG.includes(temp.mood)) return;
     temp = { mood: m, until: now() + ms, then };
     show(now());
     run();
@@ -442,7 +567,7 @@ function alive(
       s.style.setProperty("--r", ((Math.random() - 0.5) * 80).toFixed(0) + "deg");
       s.style.setProperty("--s", (0.7 + Math.random() * 0.6).toFixed(2));
       s.style.animationDelay = i * 40 + "ms";
-      s.style.color = TINTS[(Math.random() * TINTS.length) | 0];
+      s.style.color = kind === "anger" ? "#ff4f5e" : TINTS[(Math.random() * TINTS.length) | 0];
       s.innerHTML = '<svg viewBox="0 0 24 24"><path fill="currentColor" d="' + ICONS[kind] + '"/></svg>';
       s.addEventListener("animationend", () => s.remove(), { once: true });
       fx.appendChild(s);
@@ -482,11 +607,39 @@ function alive(
     if (!calm) jelly.v += amount;
     run();
   };
-  const jump = () => {
+  const jump = (high = 0.3) => {
     if (calm) return;
-    hop.v = -Math.sqrt(2 * G * box * 0.3);
+    hop.v = -Math.sqrt(2 * G * box * high);
     jelly.v -= 2.8;
     run();
+  };
+  // A somersault: a high jump, turning over once in the air.
+  const flipping = { at: -1, ms: 0, dir: 1 };
+  const flip = () => {
+    if (calm || lap.on || flipping.at >= 0) return false;
+    const v = Math.sqrt(2 * G * box * 0.55);
+    hop.v = -v;
+    jelly.v -= 2.4;
+    flipping.at = now();
+    flipping.ms = ((2 * v) / G) * 1000;
+    flipping.dir = Math.random() < 0.5 ? -1 : 1;
+    // Its words would turn over with it: they wait for the landing.
+    if (sayUntil) {
+      sayUntil = 0;
+      bubble.classList.remove("is-on");
+    }
+    run();
+    return true;
+  };
+  // A buzz in the hand, on a phone that can, for what is done to it directly.
+  const buzz = (pattern: number | number[]) => {
+    const n = navigator as Navigator & { userActivation?: { hasBeenActive: boolean } };
+    if (!coarse || calm || !n.userActivation?.hasBeenActive || typeof n.vibrate !== "function") return;
+    try {
+      n.vibrate(pattern);
+    } catch {
+      /* Not allowed here: it simply does not buzz. */
+    }
   };
 
   // Where it looks (x right, y down), and the head that follows the eyes.
@@ -516,11 +669,162 @@ function alive(
     ptr.t = t;
     ptr.mouse = e.pointerType === "mouse" || e.pointerType === "pen";
     ptr.fresh = true;
+    if (ptr.mouse && grip.id < 0 && !calm && seen) sweep(e.clientX, e.clientY, t);
     active();
     run();
   };
   window.addEventListener("pointermove", watch, { passive: true });
   window.addEventListener("pointerdown", watch, { passive: true });
+
+  // On a phone, where there is no cursor to follow, it watches the finger
+  // even while it scrolls the page, and feels the phone itself: tipped, its
+  // eyes and body go the way it leans; shaken, it gets dizzy; turned on its
+  // side, it is surprised. (Where the phone asks permission for its motion,
+  // as an iPhone does, it is simply left out.)
+  let touchAt = 0;
+  const touch = (e: TouchEvent) => {
+    const f = e.touches[0];
+    const t = now();
+    if (!f || t - touchAt < 50) return;
+    touchAt = t;
+    ptr.speed = 0;
+    ptr.x = f.clientX;
+    ptr.y = f.clientY;
+    ptr.t = t;
+    ptr.mouse = false;
+    ptr.fresh = true;
+    active();
+    run();
+  };
+  const grav = { x: 0, y: 0, z: 0, ok: false };
+  let jolts: number[] = [];
+  let joltSign = 0;
+  let shakenAt = 0;
+  let lastShake = -1e9;
+  const motion = (e: DeviceMotionEvent) => {
+    if (calm || !seen || paused || document.hidden) return;
+    const a = e.acceleration;
+    let x = a?.x ?? null;
+    let y = a?.y ?? null;
+    let z = a?.z ?? 0;
+    if (x === null || y === null) {
+      // Only with gravity in it: gravity, followed slowly, is taken off.
+      const g = e.accelerationIncludingGravity;
+      if (!g || g.x === null || g.y === null) return;
+      const gz = g.z ?? 0;
+      if (!grav.ok) Object.assign(grav, { x: g.x, y: g.y, z: gz, ok: true });
+      grav.x += (g.x - grav.x) * 0.1;
+      grav.y += (g.y - grav.y) * 0.1;
+      grav.z += (gz - grav.z) * 0.1;
+      x = g.x - grav.x;
+      y = g.y - grav.y;
+      z = gz - grav.z;
+    }
+    if (Math.hypot(x, y, z) < 13) return;
+    // A shake is a jolt one way and back, a few times over.
+    const sign = Math.sign(Math.abs(x) > Math.abs(y) ? x : y);
+    if (sign === joltSign) return;
+    joltSign = sign;
+    const t = now();
+    jolts = jolts.filter((j) => t - j < 900);
+    jolts.push(t);
+    if (jolts.length < 4 || t < shakenAt) return;
+    jolts = [];
+    const again = t - lastShake < 20000;
+    lastShake = t;
+    shakenAt = t + 4500;
+    off.vx += (Math.random() < 0.5 ? -1 : 1) * 700;
+    if (again) {
+      cross(words.enough);
+      return;
+    }
+    busy();
+    feel("dizzy", 2300, ["giggle", 900]);
+    burst("stars", 6);
+    kick(3.2);
+    say(words.shake[(Math.random() * words.shake.length) | 0], 1800);
+    buzz([24, 50, 24]);
+  };
+  // How the phone is usually held follows slowly, so only a tip shows.
+  const held = { x: 0, y: 0, ok: false };
+  const tip = { x: 0 };
+  let tipTo = 0;
+  let tipAt = 0;
+  let slidAt = 0;
+  const tilt = (e: DeviceOrientationEvent) => {
+    if (e.beta === null || e.gamma === null || calm || !seen || paused || document.hidden) return;
+    const t = now();
+    if (t - tipAt < 60) return;
+    tipAt = t;
+    const angle = (window.screen.orientation?.angle ?? 0) % 360;
+    const gx = angle === 90 ? e.beta : angle === 180 ? -e.gamma : angle === 270 ? -e.beta : e.gamma;
+    const gy = angle === 90 ? -e.gamma : angle === 180 ? -e.beta : angle === 270 ? e.gamma : e.beta;
+    if (!held.ok) {
+      Object.assign(held, { x: gx, y: gy, ok: true });
+      return;
+    }
+    held.x += (gx - held.x) * 0.035;
+    held.y += (gy - held.y) * 0.035;
+    const dx = gx - held.x;
+    const dy = gy - held.y;
+    tipTo = Math.abs(dx) < 4 ? 0 : clamp(dx / 70, -0.16, 0.16);
+    // A finger, the visitor's typing or a hand on it come first; what it is
+    // doing by itself does not.
+    if ((Math.abs(dx) < 5 && Math.abs(dy) < 6) || t - ptr.t < 2500 || grip.id >= 0 || (lap.on && !acting)) return;
+    look(clamp(dx / 22, -1, 1), clamp(dy / 30, -0.8, 0.8));
+    active();
+    if (Math.abs(dx) > 26 && t > slidAt && !strong()) {
+      slidAt = t + 20000;
+      busy();
+      feel("wow", 520, ["oops", 700]);
+      say(words.slide, 1300);
+    }
+    run();
+  };
+  const turned = () => {
+    held.ok = false;
+    if (calm || !seen || paused) return;
+    window.setTimeout(() => {
+      if (disposed) return;
+      busy();
+      feel("dizzy", 1200, ["wow", 500]);
+      kick(2.6);
+      say(words.turn, 1500);
+    }, 350);
+  };
+  if (coarse) {
+    window.addEventListener("touchstart", touch, { passive: true });
+    window.addEventListener("touchmove", touch, { passive: true });
+    window.addEventListener("devicemotion", motion);
+    window.addEventListener("deviceorientation", tilt);
+    window.screen.orientation?.addEventListener("change", turned);
+  }
+
+  // Something copied, the connection lost and found again: it notices.
+  const copied = () => {
+    if (!seen || paused) return;
+    feel("wink", 900, ["happy", 700]);
+    burst("sparks", 3);
+    kick(1.6);
+    say(words.copied, 1300);
+  };
+  const offline = () => {
+    if (!seen || paused) return;
+    busy();
+    feel("sad", 3200);
+    say(words.offline, 3000);
+  };
+  const online = () => {
+    if (!seen || paused) return;
+    busy();
+    feel("happy", 1300);
+    burst("sparks", 4);
+    kick(2.4);
+    say(words.online, 1900);
+  };
+  document.addEventListener("copy", copied);
+  window.addEventListener("offline", offline);
+  window.addEventListener("online", online);
 
   // Hands: hidden, on the keys while the laptop is open, or a gesture.
   let handTemp: Hands = "none";
@@ -687,14 +991,36 @@ function alive(
     run();
   };
 
-  // Pokes: a few quick ones make it dizzy.
+  // Dizzy: spiral eyes and stars, then a giggle. Made dizzier while it is.
+  const dizzyNow = () => !!temp && temp.mood === "dizzy" && now() < temp.until;
+  const whirl = (line: string) => {
+    if (dizzyNow()) {
+      temp!.until = Math.max(temp!.until, now() + 1200);
+      kick(2.4);
+      burst("stars", 2);
+      return;
+    }
+    feel("dizzy", 2400, ["giggle", 900]);
+    burst("stars", 7);
+    kick(3);
+    say(line, 2000);
+    buzz([18, 40, 18]);
+  };
+
+  // Pokes: a few quick ones make it dizzy; two alone, a somersault.
   let clicks: number[] = [];
+  let flipTimer = 0;
   const poke = () => {
     const t = now();
     busy();
-    if (temp && temp.mood === "dizzy" && t < temp.until) {
-      kick(2.4);
-      burst("stars", 3);
+    window.clearTimeout(flipTimer);
+    if (dizzyNow()) {
+      whirl(words.dizzy);
+      return;
+    }
+    if (t < crossUntil) {
+      kick(2);
+      burst("anger", 1);
       return;
     }
     clicks = clicks.filter((c) => t - c < 1500);
@@ -702,11 +1028,17 @@ function alive(
     kick(3.4);
     if (clicks.length >= 4) {
       clicks = [];
-      feel("dizzy", 2400, ["giggle", 900]);
-      burst("stars", 7);
-      say(words.dizzy, 2000);
+      whirl(words.dizzy);
       return;
     }
+    // Two quick ones and no more: a somersault, once no third has come.
+    if (clicks.length === 2 && t - clicks[0] < 340)
+      flipTimer = window.setTimeout(() => {
+        if (disposed || clicks.length !== 2 || !flip()) return;
+        feel("wow", 380, ["happy", 900]);
+        buzz(12);
+      }, 300);
+    buzz(8);
     feel("poke", 320, ["giggle", 1100]);
     burst(Math.random() < 0.5 ? "hearts" : "sparks", 3 + ((Math.random() * 3) | 0));
     if (Math.random() < 0.6) say(words.poke[(Math.random() * words.poke.length) | 0]);
@@ -722,13 +1054,226 @@ function alive(
       hoverAt = now();
       loved = false;
       kick(1.4);
-    }
+    } else if (petting && grip.id < 0) petEnd(true);
     show(now());
     run();
   };
 
-  // Picking it up and throwing it.
+  // Petted (a finger held still on it, or gentle strokes over its head): it
+  // melts, purrs and fills with hearts. Cross, it forgives.
+  let petting = false;
+  let holdTimer = 0;
+  let purrTimer = 0;
+  const petStart = () => {
+    if (petting || disposed) return;
+    petting = true;
+    const sulking = now() < crossUntil;
+    forgive();
+    busy();
+    feel("pet", 60000);
+    if (sulking) say(words.forgive, 1900);
+    else say(words.pet[(Math.random() * words.pet.length) | 0], 1700);
+    burst("hearts", 3);
+    kick(-1.6);
+    buzz([6, 70, 6]);
+    let beat = 0;
+    purrTimer = window.setInterval(() => {
+      if (disposed) return;
+      beat++;
+      sway.v += beat % 2 ? 1.1 : -1.1;
+      kick(beat % 2 ? -0.7 : 0.5);
+      if (beat % 2) burst("hearts", 1);
+      if (beat % 4 === 0) buzz([5, 60, 5]);
+      lastDirect = now();
+      run();
+    }, 520);
+  };
+  const petEnd = (sweet: boolean) => {
+    window.clearTimeout(holdTimer);
+    holdTimer = 0;
+    if (!petting) return;
+    petting = false;
+    window.clearInterval(purrTimer);
+    purrTimer = 0;
+    window.clearTimeout(strokeTimer);
+    stroke.amount = 0;
+    feel("happy", 1000, ["giggle", 600]);
+    kick(2.2);
+    if (sweet && Math.random() < 0.5) say(words.poke[3], 1200);
+  };
+  // A stroke: the pointer moving gently over its head (the mouse just passing,
+  // or a finger pressed on it). Too fast, or off its head, it is not one.
+  const stroke = { x: 0, y: 0, t: 0, amount: 0, ax: 0, ay: 0, path: 0 };
+  let strokeTimer = 0;
+  // Rubbing goes to and fro, or round: its path is long for how far it has got.
+  const rubbing = (x: number, y: number) => stroke.path > Math.hypot(x - stroke.ax, y - stroke.ay) * 1.6;
+  const stroking = (e: PointerEvent) => {
+    const t = now();
+    const dt = stroke.t ? Math.min(0.1, (t - stroke.t) / 1000) : 0;
+    const step = Math.hypot(e.clientX - stroke.x, e.clientY - stroke.y);
+    const v = dt > 0 ? step / Math.max(0.008, dt) : 0;
+    stroke.x = e.clientX;
+    stroke.y = e.clientY;
+    stroke.t = t;
+    measure(t);
+    const onHead =
+      e.clientX > rect.x + rect.w * 0.12 &&
+      e.clientX < rect.x + rect.w * 0.88 &&
+      e.clientY > rect.y - rect.h * 0.05 &&
+      e.clientY < rect.y + rect.h * 0.6;
+    const mouse = e.pointerType === "mouse";
+    if (!onHead || v > (mouse ? 620 : 750)) {
+      stroke.amount = Math.max(0, stroke.amount - 0.25);
+      if (!stroke.amount) Object.assign(stroke, { ax: e.clientX, ay: e.clientY, path: 0 });
+      return false;
+    }
+    if (v < 20) return true;
+    stroke.path += step;
+    stroke.amount = Math.min(1.5, stroke.amount + dt);
+    if (!petting && rubbing(e.clientX, e.clientY) && stroke.amount > (mouse ? 0.55 : 0.4)) petStart();
+    if (petting) {
+      window.clearTimeout(strokeTimer);
+      strokeTimer = window.setTimeout(() => {
+        stroke.amount = 0;
+        if (petting && grip.id < 0) petEnd(true);
+      }, 800);
+    }
+    return true;
+  };
+
+  // Cross, when it is handled roughly: a frown and an anger mark, a huff with
+  // its back turned, and then it gets over it. Petted meanwhile, it forgives.
+  let crossUntil = 0;
+  let crossedAt = -1e9;
+  let crossTimers: number[] = [];
+  const forgive = () => {
+    crossTimers.forEach((id) => window.clearTimeout(id));
+    crossTimers = [];
+    crossUntil = 0;
+  };
+  const cross = (line?: string) => {
+    const t = now();
+    if (t < crossUntil) return;
+    forgive();
+    petEnd(false);
+    busy();
+    crossUntil = t + 4300;
+    const again = t - crossedAt < 15000;
+    crossedAt = t;
+    feel("angry", 2200, ["pout", 1800]);
+    say(line ?? (again ? words.enough : words.angry[(Math.random() * words.angry.length) | 0]), 1600);
+    burst("anger", 2);
+    kick(2.8);
+    buzz([40, 30, 40]);
+    const side = Math.random() < 0.5 ? -1 : 1;
+    const at = (ms: number, fn: () => void) => crossTimers.push(window.setTimeout(() => !disposed && fn(), ms));
+    // A tremble of rage.
+    for (let i = 0; i < 6; i++)
+      at(i * 70, () => {
+        sway.v += i % 2 ? -1.7 : 1.7;
+        run();
+      });
+    at(300, () => burst("anger", 1));
+    // It turns away in a huff…
+    at(2200, () => {
+      look(side * 0.95, -0.1);
+      if (Math.random() < 0.7) say(words.huff, 1300);
+    });
+    // …and gets over it, unless it is still being shaken.
+    at(4000, () => {
+      if (grip.id >= 0 && grip.moved && now() - roughAt < 700) {
+        crossUntil = 0;
+        cross(words.enough);
+        return;
+      }
+      look(0, 0.05);
+      feel("happy", 1100);
+      kick(1.6);
+      say(words.over, 1700);
+    });
+  };
+
+  // Picking it up and throwing it; shaken hard or thrown hard, it gets cross.
   const grip = { id: -1, x0: 0, y0: 0, ox: 0, oy: 0, lx: 0, ly: 0, lt: 0, vx: 0, vy: 0, moved: false, was: false };
+  // Shaken about while held: quick swings back and forth, on either axis. A
+  // swing turns once it has come back a little from its furthest point.
+  type Swing = { dir: number; from: number; at: number; peak: number; peakAt: number };
+  const swings: [Swing, Swing] = [
+    { dir: 0, from: 0, at: 0, peak: 0, peakAt: 0 },
+    { dir: 0, from: 0, at: 0, peak: 0, peakAt: 0 },
+  ];
+  let turns: number[] = [];
+  let rough = 0;
+  let roughAt = -1e9;
+  // Where the hand has been lately, every sample the browser kept (it folds
+  // quick moves into one event a frame): how fast it was going when it let go.
+  const trail: { x: number; y: number; t: number }[] = [];
+  const follow = (e: PointerEvent) => {
+    const list = e.getCoalescedEvents?.() ?? [];
+    for (const c of list.length ? list : [e]) trail.push({ x: c.clientX, y: c.clientY, t: c.timeStamp || now() });
+    while (trail.length > 2 && trail[trail.length - 1].t - trail[0].t > 120) trail.shift();
+  };
+  const release = () => {
+    const end = trail[trail.length - 1];
+    const from = end && trail.find((p) => end.t - p.t <= 90);
+    if (!end || !from || end.t - from.t < 12) return { vx: grip.vx, vy: grip.vy, at: grip.lt };
+    const s = 1000 / (end.t - from.t);
+    return { vx: (end.x - from.x) * s, vy: (end.y - from.y) * s, at: end.t };
+  };
+  const swingFrom = (a: Swing, pos: number, t: number) => Object.assign(a, { dir: 0, from: pos, at: t, peak: pos, peakAt: t });
+  /**
+   * Follows one axis; true when a swing has just turned that was at least
+   * `long` px long, made in under `quick` ms, at `fast` px/s or more on average.
+   */
+  const swing = (a: Swing, pos: number, t: number, long = 26, quick = 320, fast = 0) => {
+    if (!a.dir) {
+      if (Math.abs(pos - a.from) > 6) Object.assign(a, { dir: Math.sign(pos - a.from), peak: pos, peakAt: t });
+      return false;
+    }
+    if ((pos - a.peak) * a.dir > 0) {
+      a.peak = pos;
+      a.peakAt = t;
+      return false;
+    }
+    if (Math.abs(pos - a.peak) < 9) return false;
+    const len = Math.abs(a.peak - a.from);
+    const ms = a.peakAt - a.at;
+    const turned = len > long && ms < quick && (len / Math.max(1, ms)) * 1000 > fast;
+    Object.assign(a, { dir: -a.dir, from: a.peak, at: a.peakAt, peak: pos, peakAt: t });
+    return turned;
+  };
+  // The cursor swept quickly back and forth across it, or round and round it,
+  // with no click at all: it gets dizzy.
+  const sweeps: [Swing, Swing] = [
+    { dir: 0, from: 0, at: 0, peak: 0, peakAt: 0 },
+    { dir: 0, from: 0, at: 0, peak: 0, peakAt: 0 },
+  ];
+  // Turns of each axis, apart: a side-to-side shake turns on one, a circle on both.
+  let sweepTurns: [number[], number[]] = [[], []];
+  const sweep = (x: number, y: number, t: number) => {
+    measure(t);
+    const px = rect.w * 0.3;
+    const py = rect.h * 0.3;
+    const overX = (a: number, b: number) => Math.min(a, b) < rect.x + rect.w + px && Math.max(a, b) > rect.x - px;
+    const overY = (a: number, b: number) => Math.min(a, b) < rect.y + rect.h + py && Math.max(a, b) > rect.y - py;
+    // The swing that may be ending, before swing() moves on from it.
+    const [sx, sy] = sweeps;
+    const x0 = sx.from;
+    const x1 = sx.peak;
+    const y0 = sy.from;
+    const y1 = sy.peak;
+    // Only quick, wide swings count, and a good few of them: about three
+    // times back and forth, or three times round, in under three seconds.
+    if (swing(sx, x, t, 90, 450, 1000) && overX(x0, x1) && overY(y, y)) sweepTurns[0].push(t);
+    if (swing(sy, y, t, 90, 450, 1000) && overY(y0, y1) && overX(x, x)) sweepTurns[1].push(t);
+    if (!sweepTurns[0].length && !sweepTurns[1].length) return;
+    sweepTurns = [sweepTurns[0].filter((r) => t - r < 2800), sweepTurns[1].filter((r) => t - r < 2800)];
+    if (Math.max(sweepTurns[0].length, sweepTurns[1].length) >= 6 && t >= crossUntil && flipping.at < 0) {
+      sweepTurns = [[], []];
+      busy();
+      whirl(words.whirl[(Math.random() * words.whirl.length) | 0]);
+    }
+  };
   const rubber = (d: number) => d / (1 + Math.abs(d) / 300);
   const grab = (e: PointerEvent) => {
     if (e.button > 0) return;
@@ -736,12 +1281,21 @@ function alive(
     grip.id = e.pointerId;
     grip.x0 = grip.lx = e.clientX;
     grip.y0 = grip.ly = e.clientY;
-    grip.lt = now();
+    grip.lt = e.timeStamp || now();
     grip.ox = off.x;
     grip.oy = off.y;
     grip.vx = grip.vy = 0;
     grip.moved = false;
     grip.was = false;
+    // A stroke is measured from where the finger came down.
+    Object.assign(stroke, { x: e.clientX, y: e.clientY, t: now(), amount: 0, ax: e.clientX, ay: e.clientY, path: 0 });
+    turns = [];
+    rough = 0;
+    trail.length = 0;
+    window.clearTimeout(holdTimer);
+    holdTimer = window.setTimeout(() => {
+      if (grip.id === e.pointerId && !grip.moved && Math.hypot(stroke.x - grip.x0, stroke.y - grip.y0) < 14) petStart();
+    }, 460);
     try {
       el.setPointerCapture(e.pointerId);
     } catch {
@@ -749,16 +1303,38 @@ function alive(
     }
   };
   const drag = (e: PointerEvent) => {
-    if (grip.id !== e.pointerId) return;
+    if (grip.id !== e.pointerId) {
+      // The mouse just passing gently over its head strokes it.
+      if (e.pointerType === "mouse" && hovered) stroking(e);
+      return;
+    }
     const dx = e.clientX - grip.x0;
     const dy = e.clientY - grip.y0;
-    if (!grip.moved && Math.hypot(dx, dy) > 7) {
+    if (!grip.moved) {
+      // Rubbed gently over its head it is a stroke; pulled away, even slowly,
+      // it is picked up, from here.
+      const net = Math.hypot(dx, dy);
+      const soft = stroking(e);
+      if (net <= 7 || (soft && (net < rect.w * 0.35 || rubbing(e.clientX, e.clientY)))) return;
+      window.clearTimeout(holdTimer);
+      petEnd(false);
       grip.moved = true;
-      feel("wow", 60000);
+      grip.x0 = grip.lx = e.clientX;
+      grip.y0 = grip.ly = e.clientY;
+      grip.lt = e.timeStamp || now();
+      grip.ox = off.x;
+      grip.oy = off.y;
+      swingFrom(swings[0], e.clientX, grip.lt);
+      swingFrom(swings[1], e.clientY, grip.lt);
+      follow(e);
+      if (now() >= crossUntil) feel("wow", 60000);
       kick(1.8);
+      return;
     }
-    if (!grip.moved || calm) return;
-    const t = now();
+    if (calm) return;
+    follow(e);
+    // Timed by the event: a busy page may handle a quick hand late.
+    const t = e.timeStamp || now();
     const dt = Math.max(8, t - grip.lt) / 1000;
     grip.vx = grip.vx * 0.4 + ((e.clientX - grip.lx) / dt) * 0.6;
     grip.vy = grip.vy * 0.4 + ((e.clientY - grip.ly) / dt) * 0.6;
@@ -767,18 +1343,47 @@ function alive(
     grip.lt = t;
     off.x = grip.ox + rubber(dx);
     off.y = grip.oy + rubber(dy);
+    // Rough: quick swings back and forth or round about, or kept going fast.
+    const speed = Math.hypot(grip.vx, grip.vy);
+    rough = rough * Math.exp(-dt / 0.7) + Math.max(0, speed - 700) * dt;
+    if (speed > 800) roughAt = t;
+    if (swing(swings[0], e.clientX, t, 30, 620, 400)) turns.push((roughAt = t));
+    if (swing(swings[1], e.clientY, t, 30, 620, 400)) turns.push((roughAt = t));
+    turns = turns.filter((r) => t - r < 2200);
+    if (turns.length >= 3 || rough > 450) {
+      turns = [];
+      rough = 0;
+      cross();
+    }
     run();
   };
   const drop = (e: PointerEvent, cancel = false) => {
     if (grip.id !== e.pointerId) return;
     grip.id = -1;
+    if (petting) {
+      // A pet, not a poke: the click that follows is not counted.
+      grip.was = true;
+      petEnd(!cancel);
+      return;
+    }
+    window.clearTimeout(holdTimer);
     if (!grip.moved) return;
     grip.was = !cancel;
     grip.moved = false;
-    off.vx = clamp(grip.vx * 0.5, -3000, 3000);
-    off.vy = clamp(grip.vy * 0.5, -3000, 3000);
-    feel("wow", 380, ["giggle", 1000]);
+    // Held still before letting go, it is set down rather than thrown.
+    // (Timed by the events themselves: a busy page may handle them late.)
+    const v = release();
+    const keep = Math.exp(-Math.max(0, (e.timeStamp || now()) - v.at - 40) / 80);
+    const fling = Math.hypot(v.vx, v.vy) * keep;
+    off.vx = clamp(v.vx * keep * 0.5, -3000, 3000);
+    off.vy = clamp(v.vy * keep * 0.5, -3000, 3000);
     kick(-2.6);
+    if (now() < crossUntil) return;
+    if (fling > 2500 && !cancel) {
+      cross();
+      return;
+    }
+    feel("wow", 380, ["giggle", 1000]);
     if (Math.hypot(off.x, off.y) > 60) say(words.fly, 1300);
   };
 
@@ -807,6 +1412,7 @@ function alive(
   const greet = (ms = 2600) => {
     const h = new Date().getHours();
     let line = words.greet[h >= 5 && h < 12 ? 0 : h >= 12 && h < 19 ? 1 : 2];
+    if (h < 5) line = words.late;
     try {
       const met = Number(localStorage.getItem("hass-hassi-met") || 0);
       if (met && Date.now() - met > 20 * 60 * 1000) line = words.again;
@@ -817,10 +1423,22 @@ function alive(
     say(line, ms);
   };
 
+  // A "z" floating up.
+  const snore = () => {
+    if (calm) return;
+    const z = document.createElement("span");
+    z.className = "pet-z";
+    z.textContent = "z";
+    z.addEventListener("animationend", () => z.remove(), { once: true });
+    fx.appendChild(z);
+  };
+
   // What it does by itself, now and then, while nobody is busy with it.
   let acting: Act | null = null;
-  let lastAct: Act | null = null;
-  let actAt = now() + 6000 + Math.random() * 3000;
+  // The last few, so it does something different each time.
+  const recent: Act[] = [];
+  let firstAct = true;
+  let actAt = now() + 3500 + Math.random() * 1500;
   let actTimers: number[] = [];
   let humming = false;
   let reachTo = 0;
@@ -830,13 +1448,13 @@ function alive(
   const actDone = (ms: number) =>
     soon(ms, () => {
       acting = null;
-      actAt = now() + 5000 + Math.random() * 4500;
+      actAt = now() + 2400 + Math.random() * 3000;
     });
   function stopAct() {
     if (!acting) return;
     actTimers.forEach((id) => window.clearTimeout(id));
     actTimers = [];
-    if (acting === "work") {
+    if (DESK.includes(acting)) {
       job?.cancel();
       if (bubble.classList.contains("is-working")) {
         spin(false);
@@ -849,13 +1467,12 @@ function alive(
     acting = null;
     humming = false;
     reachTo = 0;
-    actAt = now() + 9000 + Math.random() * 5000;
+    actAt = now() + 6000 + Math.random() * 3500;
   }
   const startAct = () => {
     const notes = o.notes();
-    const pool = ACTS.filter(
-      ([a]) => a !== lastAct && (a !== "work" || (!!notes?.length && !lap.want)),
-    );
+    const desk = !!notes?.length && !lap.want;
+    const pool = ACTS.filter(([a]) => !recent.includes(a) && (desk || !DESK.includes(a)));
     let r = Math.random() * pool.reduce((sum, [, w]) => sum + w, 0);
     let act = pool[0][0];
     for (const [a, w] of pool) {
@@ -865,11 +1482,19 @@ function alive(
         break;
       }
     }
+    // The first thing it does, where it has its laptop: it types the visitor a line.
+    if (firstAct && desk) act = "type";
+    firstAct = false;
     acting = act;
-    lastAct = act;
+    recent.push(act);
+    if (recent.length > 4) recent.shift();
+    const line = (list: readonly string[], chance = 1) => {
+      if (Math.random() < chance) say(list[(Math.random() * list.length) | 0], 1600);
+    };
     if (act === "hop") {
       // A crouch, a jump, and a landing that squashes it; sometimes two.
       const jumps = Math.random() < 0.35 ? 2 : 1;
+      line(words.acts.hop, 0.5);
       for (let j = 0; j < jumps; j++) {
         soon(j * 640, () => {
           kick(2.2);
@@ -881,6 +1506,7 @@ function alive(
     } else if (act === "hum") {
       humming = true;
       feel("hum", 3400);
+      line(words.acts.hum, 0.7);
       for (let i = 0; i < 5; i++) soon(250 + i * 650, () => burst("notes", 1));
       soon(3400, () => {
         humming = false;
@@ -889,6 +1515,7 @@ function alive(
     } else if (act === "stretch") {
       reachTo = 1;
       gesture("stretch", 1500);
+      soon(500, () => line(words.acts.stretch, 0.6));
       feel("sleepy", 1500, ["happy", 700]);
       soon(1450, () => {
         reachTo = 0;
@@ -899,6 +1526,7 @@ function alive(
       const side = Math.random() < 0.5 ? -1 : 1;
       feel("curious", 2500, ["happy", 700]);
       look(side, -0.15);
+      soon(700, () => line(words.acts.peek, 0.55));
       soon(900, () => look(-side, 0));
       soon(1850, () => look(0, 0));
       actDone(3300);
@@ -909,6 +1537,7 @@ function alive(
       actDone(1700);
     } else if (act === "shine") {
       feel("spark", 1500, ["happy", 600]);
+      line(words.acts.shine, 0.6);
       soon(80, () => {
         burst("sparks", 5);
         sway.v += 1.3;
@@ -923,21 +1552,147 @@ function alive(
     } else if (act === "inspect") {
       gesture("inspect", 2200);
       feel("curious", 2200, ["happy", 600]);
+      soon(600, () => line(words.acts.inspect, 0.5));
       soon(200, () => look(0.3, 0.85));
       soon(2150, () => look(0, 0));
       actDone(2900);
     } else if (act === "think") {
       gesture("think", 2300);
       feel("think", 2300, ["happy", 600]);
+      soon(300, () => line(words.acts.think, 0.7));
       look(0.55, -0.6);
       soon(2250, () => look(0, 0));
       actDone(3000);
+    } else if (act === "dance") {
+      // A little dance to its own tune: side to side, two hops and a cheer.
+      humming = true;
+      feel("hum", 3000, ["happy", 700]);
+      burst("notes", 2);
+      line(words.acts.dance, 0.7);
+      for (let i = 0; i < 6; i++)
+        soon(i * 430, () => {
+          sway.v += i % 2 ? -2.4 : 2.4;
+          kick(i % 2 ? 0.8 : -0.8);
+          if (i % 2) burst("notes", 1);
+        });
+      soon(1300, () => jump(0.22));
+      soon(2160, () => jump(0.22));
+      soon(2700, () => {
+        humming = false;
+        cheer(900);
+        burst("sparks", 3);
+      });
+      actDone(3500);
+    } else if (act === "sneeze") {
+      // Something tickles: two breaths in, a sneeze that glitches it, and an apology.
+      feel("oops", 1000);
+      look(0, -0.45);
+      soon(200, () => kick(-1.3));
+      soon(560, () => kick(-1.8));
+      soon(980, () => {
+        kick(4.4);
+        nod.v -= 3;
+        feel("pixel", 260, ["shy", 1200]);
+        burst("sparks", 6);
+        say(words.sneeze, 1100);
+        look(0, 0.35);
+      });
+      soon(2300, () => {
+        if (Math.random() < 0.6) say(words.sorry, 1300);
+        look(0, 0);
+      });
+      actDone(3000);
+    } else if (act === "flip") {
+      // A somersault, just because.
+      kick(-1.4);
+      soon(220, () => {
+        if (flip()) feel("wow", 300, ["happy", 900]);
+      });
+      actDone(1700);
+    } else if (act === "doze") {
+      // It nods off standing up, and wakes with a start.
+      feel("sleepy", 2700);
+      look(0, 0.3);
+      soon(350, () => {
+        nod.v -= 1.2;
+      });
+      soon(1100, () => {
+        nod.v -= 1.8;
+        snore();
+      });
+      soon(1850, () => {
+        nod.v -= 2.6;
+        snore();
+      });
+      soon(2700, () => {
+        feel("wow", 450, ["oops", 900]);
+        kick(3.2);
+        nod.v += 2;
+        say(words.awake, 1400);
+        look(0, 0);
+      });
+      actDone(3700);
+    } else if (act === "hello") {
+      // Hello to whoever is there, with a wave.
+      look(0, 0.05);
+      wave(1500);
+      feel("happy", 1500);
+      kick(1.8);
+      line(words.hi);
+      actDone(2200);
+    } else if (act === "laugh") {
+      // A fit of giggles, bouncing with it.
+      look(0, 0.05);
+      feel("giggle", 1900, ["happy", 600]);
+      line(words.laugh);
+      burst("sparks", 2);
+      for (let i = 0; i < 3; i++) soon(i * 380, () => jump(0.11));
+      actDone(2300);
+    } else if (act === "joke") {
+      // A little joke, and it laughs at it itself.
+      look(0, 0.05);
+      feel("listen", 2600);
+      say(words.jokes[(Math.random() * words.jokes.length) | 0], 2700);
+      soon(2800, () => {
+        feel("giggle", 1600, ["happy", 600]);
+        line(words.laugh);
+        burst("sparks", 3);
+        jump(0.12);
+        soon(380, () => jump(0.1));
+      });
+      actDone(4700);
+    } else if (act === "type") {
+      // Its laptop out, to type the visitor a line.
+      const text = words.typed[(Math.random() * words.typed.length) | 0];
+      laptop(true);
+      soon(820, () => {
+        void writeLine(text, { hold: 2300, typo: Math.random() < 0.4 }).then((whole) => {
+          if (acting !== "type") return;
+          if (!whole) {
+            laptop(false);
+            actDone(600);
+            return;
+          }
+          look(0, 0.05);
+          feel("happy", 1300);
+          burst(Math.random() < 0.5 ? "hearts" : "sparks", 3);
+          soon(1300, () => {
+            if (!job) laptop(false);
+          });
+          actDone(1900);
+        });
+      });
     } else {
       const line = notes![(Math.random() * notes!.length) | 0];
       laptop(true);
       soon(820, () => {
         void writeLine(line + "…", { hold: 60000, typo: Math.random() < 0.5, working: true }).then((whole) => {
-          if (!whole || acting !== "work") return;
+          if (acting !== "work") return;
+          if (!whole) {
+            laptop(false);
+            actDone(600);
+            return;
+          }
           soon(1500 + Math.random() * 1000, () => {
             say(words.done, 1500);
             cheer(1100);
@@ -987,13 +1742,16 @@ function alive(
   let startleAt = 0;
   let nearFor = 0;
   // Lively: something is moving; otherwise a phone draws every other frame.
-  let lively = true;
+  // Something quick going on (held, thrown, jumping, turning over): drawn
+  // every frame. Otherwise a phone draws it thirty times a second, which is
+  // plenty for a face, a breath or a gesture, and halves its cost.
+  let brisk = true;
   let drawn = 0;
   const curlV = { x: 0 };
   const screen = { x: 0 };
   const reach = { x: 0 };
   const humK = { x: 0 };
-  let shown = { move: "", lift: "", curl: "" };
+  let shown = { move: "", shadow: "", shade: "" };
   const pose: HassiPose = {
     time: 0,
     flow: 0,
@@ -1012,7 +1770,7 @@ function alive(
   const step = (t: number) => {
     raf = 0;
     if (disposed) return;
-    if (coarse && !lively && !calm && t - drawn < 30) {
+    if (coarse && !brisk && !calm && t - drawn < 30) {
       raf = requestAnimationFrame(step);
       return;
     }
@@ -1032,8 +1790,9 @@ function alive(
       look((ptr.x - cx) / reachPx, (ptr.y - cy) / reachPx);
       const d = Math.hypot(ptr.x - cx, ptr.y - cy);
       if (ptr.mouse && !calm && !hovered && grip.id < 0) {
-        if (ptr.speed > 2600 && d < rect.w * 1.3 && t > startleAt && !temp && !acting) {
+        if (ptr.speed > 2600 && d < rect.w * 1.3 && t > startleAt && !strong() && (!job || !!acting)) {
           startleAt = t + 8000;
+          busy();
           feel("wow", 420, ["oops", 650]);
           kick(2.8);
           if (Math.random() < 0.55) say(words.startle[(Math.random() * words.startle.length) | 0], 1000);
@@ -1079,16 +1838,18 @@ function alive(
       !job &&
       grip.id < 0 &&
       curlTo === 0 &&
-      t - lastDirect > 6000 &&
+      !sayUntil &&
+      flipping.at < 0 &&
+      t - lastDirect > 4000 &&
       t - lastActive < 60000
     ) {
       startAct();
     }
-    if (!sleeping && !acting && !hovered && rest === "idle" && !temp && !lap.want && !job && t - lastActive > 40000) {
+    if (!sleeping && !acting && !hovered && rest === "idle" && !temp && !lap.want && !job && t - lastActive > 50000) {
       sleeping = true;
       laptop(false);
     }
-    if (hovered && !loved && t - hoverAt > 2800) {
+    if (hovered && !loved && !petting && t - hoverAt > 2800) {
       loved = true;
       feel("love", 1800);
       burst("hearts", 5);
@@ -1096,11 +1857,7 @@ function alive(
     }
     if (sleeping && t > zAt && !calm) {
       zAt = t + 1400;
-      const z = document.createElement("span");
-      z.className = "pet-z";
-      z.textContent = "z";
-      z.addEventListener("animationend", () => z.remove(), { once: true });
-      fx.appendChild(z);
+      snore();
     }
     if (sayUntil && t > sayUntil) {
       sayUntil = 0;
@@ -1224,9 +1981,10 @@ function alive(
     const beat = Math.sin(s * 4.4);
     const sx = (1 + jelly.x) * (1 - 0.006 * breath) * (1 + speed * ax - speed * 0.55 * (1 - ax)) * (1 - 0.07 * reach.x);
     const sy = (1 - jelly.x * 0.85) * (1 + 0.014 * breath) * (1 + speed * (1 - ax) - speed * 0.55 * ax) * (1 + 0.1 * reach.x);
+    tip.x += (tipTo - tip.x) * (calm ? 1 : ease(3, dt));
     const lean = calm
       ? 0
-      : sway.x * 0.1 + clamp(vx / 2400, -0.22, 0.22) + Math.sin(s * 0.5) * 0.012 + beat * 0.07 * humK.x;
+      : sway.x * 0.1 + clamp(vx / 2400, -0.22, 0.22) + Math.sin(s * 0.5) * 0.012 + beat * 0.07 * humK.x + tip.x;
 
     // The head: it follows the eyes, nods, lags behind the jelly, and has moods of its own.
     let hx = turn.x * 0.05;
@@ -1268,26 +2026,41 @@ function alive(
     // styles are only written when they change.
     const bx = bob && !calm ? Math.sin(s * 0.9) * 2.5 : 0;
     const by = bob && !calm ? Math.sin(s * 1.7) * 5 : 0;
+    let roll = 0;
+    if (flipping.at >= 0) {
+      const k = (t - flipping.at) / flipping.ms;
+      if (k >= 1) {
+        flipping.at = -1;
+        feel("happy", 1000, ["giggle", 500]);
+        burst("stars", 4);
+        if (!sayUntil) say(words.flip, 1200);
+      } else roll = flipping.dir * 360 * (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
+    }
     const transform =
-      "translate3d(" + (off.x + bx).toFixed(1) + "px," + (off.y + by + hop.y).toFixed(1) + "px,0)";
-    const lift = (by / 5 + (hop.y / (box * 0.3)) * 1.2).toFixed(2);
-    const curled = curlV.x.toFixed(3);
+      "translate3d(" +
+      (off.x + bx).toFixed(1) +
+      "px," +
+      (off.y + by + hop.y).toFixed(1) +
+      "px,0)" +
+      (roll ? " rotate(" + roll.toFixed(1) + "deg)" : "");
+    // The shadow shrinks and fades as it rises, and spreads as it curls up.
+    // Set on the shadow alone, on its own layer: a variable on the figure
+    // would have its whole subtree work out its style again every frame.
+    const lift = by / 5 + (hop.y / (box * 0.3)) * 1.2;
+    const shadow = "scale(" + (1 + lift * 0.12 + curlV.x * 0.1).toFixed(3) + ")";
+    const shadeTo = (0.85 + lift * 0.15).toFixed(2);
     if (transform !== shown.move) move.style.transform = transform;
-    if (lift !== shown.lift) el.style.setProperty("--lift", lift);
-    if (curled !== shown.curl) el.style.setProperty("--curl", curled);
-    shown = { move: transform, lift, curl: curled };
+    if (shade && shadow !== shown.shadow) shade.style.transform = shadow;
+    if (shade && shadeTo !== shown.shade) shade.style.opacity = shadeTo;
+    shown = { move: transform, shadow, shade: shadeTo };
 
-    lively =
-      t - lastDirect < 2500 ||
-      !!acting ||
-      !!temp ||
-      hovered ||
+    brisk =
       grip.id >= 0 ||
+      flipping.at >= 0 ||
       hop.v !== 0 ||
-      Math.abs(jelly.v) + Math.abs(off.vx) + Math.abs(off.vy) > 0.05 ||
-      handSize[0].x + handSize[1].x > 0.01 ||
-      Math.abs(curlTo - curlV.x) > 0.01 ||
-      typing;
+      hop.y < -0.5 ||
+      Math.abs(off.vx) + Math.abs(off.vy) > 30 ||
+      Math.abs(off.x) + Math.abs(off.y) > 1.5;
 
     if (calm) {
       // Still: draw again only when something is due to change.
@@ -1391,6 +2164,21 @@ function alive(
       grip.was = false;
       return was;
     },
+    free: () => {
+      const t = now();
+      return (
+        !acting &&
+        !job &&
+        !sayUntil &&
+        !petting &&
+        !hovered &&
+        !sleeping &&
+        grip.id < 0 &&
+        t >= crossUntil &&
+        !(temp && t < temp.until) &&
+        t - lastDirect > 5000
+      );
+    },
     dispose: () => {
       disposed = true;
       cancelAnimationFrame(raf);
@@ -1405,6 +2193,19 @@ function alive(
       window.removeEventListener("scroll", scrolled);
       window.removeEventListener("pointermove", watch);
       window.removeEventListener("pointerdown", watch);
+      window.removeEventListener("touchstart", touch);
+      window.removeEventListener("touchmove", touch);
+      window.removeEventListener("devicemotion", motion);
+      window.removeEventListener("deviceorientation", tilt);
+      window.screen.orientation?.removeEventListener("change", turned);
+      document.removeEventListener("copy", copied);
+      window.removeEventListener("offline", offline);
+      window.removeEventListener("online", online);
+      window.clearTimeout(holdTimer);
+      window.clearInterval(purrTimer);
+      window.clearTimeout(strokeTimer);
+      window.clearTimeout(flipTimer);
+      crossTimers.forEach((id) => window.clearTimeout(id));
       fx.replaceChildren();
       gl?.dispose();
     },
@@ -1472,6 +2273,7 @@ export function Mascot({
       react: (text) => api.current?.react(text),
       greet: (ms) => api.current?.greet(ms),
       pause: (on) => api.current?.pause(on),
+      free: () => api.current?.free() ?? false,
     }),
     [],
   );
@@ -1490,6 +2292,7 @@ export function Mascot({
       onPointerMove={(e) => api.current?.drag(e.nativeEvent)}
       onPointerUp={(e) => api.current?.drop(e.nativeEvent)}
       onPointerCancel={(e) => api.current?.drop(e.nativeEvent, true)}
+      onContextMenu={(e) => e.preventDefault()}
       onClick={() => {
         if (!api.current?.dragged()) api.current?.poke();
       }}

@@ -60,6 +60,7 @@ uniform float uLight;
 uniform float uClear;    // the clearing around the title, as an ellipse radius
 uniform vec2 uClearShape;
 uniform float uLooks;    // 3: one look per colour channel; 1: a single look
+uniform vec3 uSpot;      // Hassi's place: xy centre, z radius (0: none)
 
 const vec3 PEARL = vec3(0.961, 0.961, 0.949);
 const vec3 BLANK = vec3(0.992, 0.992, 0.988);
@@ -213,6 +214,8 @@ vec3 scene(vec2 p) {
 
   // The title's clearing: the work comes close but never covers the words.
   float clearing = smoothstep(uClear * 0.45, uClear, length(p * uClearShape));
+  // And around Hassi, so it stands in a space of its own.
+  if (uSpot.z > 0.0) clearing = min(clearing, smoothstep(uSpot.z * 0.8, uSpot.z * 2.1, length(p - uSpot.xy)));
   col = mix(PEARL, col, mix(0.06, 1.0, clearing));
 
   // Opening: the work appears from the middle outwards, like a ripple.

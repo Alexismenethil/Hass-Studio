@@ -148,44 +148,43 @@
   ],
   "works": [
     {
-      "id": "11111111-1111-4111-8111-111111111111",
-      "slug": "golden-pearl",
-      "title": "Golden Pearl",
+      "id": "81830a72-ea81-4027-ba22-fe9924e6ab99",
+      "slug": "ffc-siding-solutions",
+      "title": "FFC Siding Solutions",
       "category_id": "websites",
       "year": 2026,
-      "cover": "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742866/byhass-golden-pearl-web-01.jpg",
-      "video": "https://res.cloudinary.com/dcifl4uyj/video/upload/v1797742879/byhass-golden-pearl-recorrido.mp4",
-      "url": "https://goldenpearlcleaningservices.com",
+      "cover": "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742880/byhass-ffc-siding-web-01.jpg",
+      "video": "https://res.cloudinary.com/dcifl4uyj/video/upload/v1797742889/byhass-ffc-siding-recorrido.mp4",
+      "url": "https://ffcsidingsolutions.com",
       "description": {
-        "es": "Sitio bilingüe y panel propio para una empresa de limpieza residencial: fotografía cálida, servicios contados como capítulos y una cotización guiada en pocos pasos.",
-        "en": "A bilingual website and in-house panel for a residential cleaning company: warm photography, services told as chapters and a guided quote in a few steps."
+        "es": "Web bilingüe para una empresa familiar de revestimientos en Carolina del Norte: casas reales a pantalla completa, seis servicios contados como capítulos y contacto directo desde el teléfono.",
+        "en": "A bilingual website for a family siding company in North Carolina: real homes full-screen, six services told as chapters and direct contact from any phone."
       },
       "challenge": {
-        "es": "Una marca de limpieza que debía sentirse cercana y de confianza, no como un catálogo. Y una dueña que necesitaba editar servicios y textos sin depender de nadie.",
-        "en": "A cleaning brand that had to feel close and trustworthy, not like a catalogue — and an owner who needed to edit services and copy on her own."
+        "es": "Mostrar más de veinte años de oficio con fotos de obra reales, y que un propietario pudiera pedir presupuesto en segundos desde el móvil.",
+        "en": "Show more than twenty years of craft through real job-site photos, and let a homeowner ask for an estimate in seconds from a phone."
       },
       "approach": {
-        "es": "Dirección de arte cálida, tipografía editorial y un recorrido por los servicios ligado al scroll. Por detrás, un panel con acceso seguro de doble factor, borradores, historial y publicación en dos idiomas.",
-        "en": "Warm art direction, editorial type and a scroll-driven tour of the services. Behind it, a panel with two-factor sign-in, drafts, history and bilingual publishing."
+        "es": "Tipografía ligera sobre fotografía de obra, movimiento nativo ligado al scroll y una barra de llamada, SMS y cotización siempre a mano. Contenido editable, imágenes en Cloudinary y rendimiento verificado en móviles.",
+        "en": "Light type over job-site photography, native scroll-linked motion and a call, text and estimate bar always at hand. Editable content, Cloudinary media and performance verified on phones."
       },
       "services": [
-        "Art direction",
         "Web design",
         "Development",
-        "Content panel"
+        "Bilingual content",
+        "Performance"
       ],
       "gallery": [
-        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742866/byhass-golden-pearl-web-01.jpg",
-        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742867/byhass-golden-pearl-web-02.jpg",
-        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742868/byhass-golden-pearl-web-03.jpg",
-        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742869/byhass-golden-pearl-web-04.jpg",
-        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742870/byhass-golden-pearl-web-05.jpg",
-        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742871/byhass-golden-pearl-web-06.jpg",
-        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742872/byhass-golden-pearl-web-07.jpg",
-        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742874/byhass-golden-pearl-movil-01.jpg",
-        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742875/byhass-golden-pearl-movil-02.jpg",
-        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742875/byhass-golden-pearl-movil-03.jpg",
-        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742877/byhass-golden-pearl-movil-04.jpg"
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742880/byhass-ffc-siding-web-01.jpg",
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742881/byhass-ffc-siding-web-02.jpg",
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742882/byhass-ffc-siding-web-03.jpg",
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742882/byhass-ffc-siding-web-04.jpg",
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742884/byhass-ffc-siding-web-05.jpg",
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742885/byhass-ffc-siding-web-06.jpg",
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742886/byhass-ffc-siding-movil-01.jpg",
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742886/byhass-ffc-siding-movil-02.jpg",
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742887/byhass-ffc-siding-movil-03.jpg",
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742888/byhass-ffc-siding-movil-04.jpg"
       ],
       "featured": true,
       "published": true,
@@ -194,39 +193,47 @@
       "sort_order": 0
     },
     {
-      "id": "4b92ae1c-5109-4566-9adc-68a2351fee46",
-      "slug": "edukids",
-      "title": "EduKids",
+      "id": "566471fc-ee4a-4957-8246-084c83f4eb1d",
+      "slug": "subeya",
+      "title": "SubeYA",
       "category_id": "mobile",
       "year": 2026,
-      "cover": "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742925/byhass-edukids-juego-01.jpg",
-      "video": "https://res.cloudinary.com/dcifl4uyj/video/upload/v1797742932/byhass-edukids-recorrido.mp4",
-      "url": "",
+      "cover": "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742891/byhass-subeya-web-01.jpg",
+      "video": "https://res.cloudinary.com/dcifl4uyj/video/upload/v1797742899/byhass-subeya-recorrido.mp4",
+      "url": "https://subeya.site",
       "description": {
-        "es": "Un videojuego educativo para tablets que recorre la Sierra, la Selva y la Costa del Perú: matemática, comunicación y ciencia para 6.° de primaria, 100 % sin internet en el aula.",
-        "en": "An educational game for tablets that travels through Peru's highlands, rainforest and coast: maths, language and science for 6th grade, fully offline in the classroom."
+        "es": "Una app para descubrir los lugares y negocios de Ayacucho y moverse por la ciudad: rutas en el mapa, reels, turismo y una web donde cada negocio publica el suyo.",
+        "en": "An app to discover the places and businesses of Ayacucho and move around the city: routes on the map, reels, tourism and a website where every business publishes its own."
       },
       "challenge": {
-        "es": "Que repasar se sintiera como jugar, en aulas donde no siempre hay internet, y que el docente pudiera seguir el avance de cada niño.",
-        "en": "Make revision feel like play, in classrooms that don't always have internet, and let the teacher follow each child's progress."
+        "es": "Reunir en una sola app lo que una ciudad recomienda de boca en boca —dónde comer, qué visitar, qué combi tomar— y que los negocios locales aparecieran sin intermediarios.",
+        "en": "Bring into one app what a city recommends by word of mouth — where to eat, what to see, which bus to take — and let local businesses appear without middlemen."
       },
       "approach": {
-        "es": "Hecho en Godot, con Kuntur el cóndor y el zorro Atoq como guías, figuritas coleccionables y un mapa que se abre región por región; un panel docente sigue el progreso. La versión 0.10.0 estrena «El quipu de los saberes».",
-        "en": "Built in Godot, with Kuntur the condor and Atoq the fox as guides, collectible stickers and a map that opens region by region; a teacher panel follows progress. Version 0.10.0 introduces “El quipu de los saberes”."
+        "es": "App nativa para Android, con iOS en camino; una API en tiempo real con mapas y rutas; y una web pública donde cada negocio sube sus fotos, con un panel de aprobación detrás.",
+        "en": "A native Android app, with iOS on the way; a real-time API with maps and routes; and a public website where each business uploads its photos, with an approvals panel behind it."
       },
       "services": [
-        "Game design",
-        "UI/UX",
-        "Godot development",
-        "Offline-first"
+        "Product design",
+        "Mobile app",
+        "Web platform",
+        "Maps & routes"
       ],
       "gallery": [
-        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742925/byhass-edukids-juego-01.jpg",
-        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742930/byhass-edukids-juego-06.jpg",
-        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742926/byhass-edukids-juego-02.jpg",
-        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742927/byhass-edukids-juego-03.jpg",
-        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742928/byhass-edukids-juego-04.jpg",
-        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742929/byhass-edukids-juego-05.jpg"
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742891/byhass-subeya-web-01.jpg",
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1791562231/hass-subeya-app-01.jpg",
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742892/byhass-subeya-web-02.jpg",
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742893/byhass-subeya-web-03.jpg",
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742894/byhass-subeya-web-04.jpg",
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1791562232/hass-subeya-app-02.jpg",
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1791562232/hass-subeya-app-03.jpg",
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1791562233/hass-subeya-app-04.jpg",
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1791562234/hass-subeya-app-05.jpg",
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1791562234/hass-subeya-app-06.jpg",
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742895/byhass-subeya-movil-01.jpg",
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742896/byhass-subeya-movil-02.jpg",
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742897/byhass-subeya-movil-03.jpg",
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742898/byhass-subeya-movil-04.jpg"
       ],
       "featured": true,
       "published": true,
@@ -281,55 +288,6 @@
       "sort_order": 2
     },
     {
-      "id": "566471fc-ee4a-4957-8246-084c83f4eb1d",
-      "slug": "subeya",
-      "title": "SubeYA",
-      "category_id": "mobile",
-      "year": 2026,
-      "cover": "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742891/byhass-subeya-web-01.jpg",
-      "video": "https://res.cloudinary.com/dcifl4uyj/video/upload/v1797742899/byhass-subeya-recorrido.mp4",
-      "url": "https://subeya.site",
-      "description": {
-        "es": "Una app para descubrir los lugares y negocios de Ayacucho y moverse por la ciudad: rutas en el mapa, reels, turismo y una web donde cada negocio publica el suyo.",
-        "en": "An app to discover the places and businesses of Ayacucho and move around the city: routes on the map, reels, tourism and a website where every business publishes its own."
-      },
-      "challenge": {
-        "es": "Reunir en una sola app lo que una ciudad recomienda de boca en boca —dónde comer, qué visitar, qué combi tomar— y que los negocios locales aparecieran sin intermediarios.",
-        "en": "Bring into one app what a city recommends by word of mouth — where to eat, what to see, which bus to take — and let local businesses appear without middlemen."
-      },
-      "approach": {
-        "es": "App nativa para Android, con iOS en camino; una API en tiempo real con mapas y rutas; y una web pública donde cada negocio sube sus fotos, con un panel de aprobación detrás.",
-        "en": "A native Android app, with iOS on the way; a real-time API with maps and routes; and a public website where each business uploads its photos, with an approvals panel behind it."
-      },
-      "services": [
-        "Product design",
-        "Mobile app",
-        "Web platform",
-        "Maps & routes"
-      ],
-      "gallery": [
-        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742891/byhass-subeya-web-01.jpg",
-        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1791562231/hass-subeya-app-01.jpg",
-        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742892/byhass-subeya-web-02.jpg",
-        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742893/byhass-subeya-web-03.jpg",
-        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742894/byhass-subeya-web-04.jpg",
-        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1791562232/hass-subeya-app-02.jpg",
-        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1791562232/hass-subeya-app-03.jpg",
-        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1791562233/hass-subeya-app-04.jpg",
-        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1791562234/hass-subeya-app-05.jpg",
-        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1791562234/hass-subeya-app-06.jpg",
-        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742895/byhass-subeya-movil-01.jpg",
-        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742896/byhass-subeya-movil-02.jpg",
-        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742897/byhass-subeya-movil-03.jpg",
-        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742898/byhass-subeya-movil-04.jpg"
-      ],
-      "featured": true,
-      "published": true,
-      "concept": false,
-      "kind": "mobile",
-      "sort_order": 3
-    },
-    {
       "id": "072d12b4-1c38-4521-9962-0852deecf5fa",
       "slug": "venddy",
       "title": "Venddy",
@@ -378,46 +336,88 @@
       "published": true,
       "concept": false,
       "kind": "dashboard",
+      "sort_order": 3
+    },
+    {
+      "id": "4b92ae1c-5109-4566-9adc-68a2351fee46",
+      "slug": "edukids",
+      "title": "EduKids",
+      "category_id": "mobile",
+      "year": 2026,
+      "cover": "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742925/byhass-edukids-juego-01.jpg",
+      "video": "https://res.cloudinary.com/dcifl4uyj/video/upload/v1797742932/byhass-edukids-recorrido.mp4",
+      "url": "",
+      "description": {
+        "es": "Un videojuego educativo para tablets que recorre la Sierra, la Selva y la Costa del Perú: matemática, comunicación y ciencia para 6.° de primaria, 100 % sin internet en el aula.",
+        "en": "An educational game for tablets that travels through Peru's highlands, rainforest and coast: maths, language and science for 6th grade, fully offline in the classroom."
+      },
+      "challenge": {
+        "es": "Que repasar se sintiera como jugar, en aulas donde no siempre hay internet, y que el docente pudiera seguir el avance de cada niño.",
+        "en": "Make revision feel like play, in classrooms that don't always have internet, and let the teacher follow each child's progress."
+      },
+      "approach": {
+        "es": "Hecho en Godot, con Kuntur el cóndor y el zorro Atoq como guías, figuritas coleccionables y un mapa que se abre región por región; un panel docente sigue el progreso. La versión 0.10.0 estrena «El quipu de los saberes».",
+        "en": "Built in Godot, with Kuntur the condor and Atoq the fox as guides, collectible stickers and a map that opens region by region; a teacher panel follows progress. Version 0.10.0 introduces “El quipu de los saberes”."
+      },
+      "services": [
+        "Game design",
+        "UI/UX",
+        "Godot development",
+        "Offline-first"
+      ],
+      "gallery": [
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742925/byhass-edukids-juego-01.jpg",
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742930/byhass-edukids-juego-06.jpg",
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742926/byhass-edukids-juego-02.jpg",
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742927/byhass-edukids-juego-03.jpg",
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742928/byhass-edukids-juego-04.jpg",
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742929/byhass-edukids-juego-05.jpg"
+      ],
+      "featured": true,
+      "published": true,
+      "concept": false,
+      "kind": "mobile",
       "sort_order": 4
     },
     {
-      "id": "81830a72-ea81-4027-ba22-fe9924e6ab99",
-      "slug": "ffc-siding-solutions",
-      "title": "FFC Siding Solutions",
+      "id": "11111111-1111-4111-8111-111111111111",
+      "slug": "golden-pearl",
+      "title": "Golden Pearl",
       "category_id": "websites",
       "year": 2026,
-      "cover": "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742880/byhass-ffc-siding-web-01.jpg",
-      "video": "https://res.cloudinary.com/dcifl4uyj/video/upload/v1797742889/byhass-ffc-siding-recorrido.mp4",
-      "url": "https://ffcsidingsolutions.com",
+      "cover": "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742866/byhass-golden-pearl-web-01.jpg",
+      "video": "https://res.cloudinary.com/dcifl4uyj/video/upload/v1797742879/byhass-golden-pearl-recorrido.mp4",
+      "url": "https://goldenpearlcleaningservices.com",
       "description": {
-        "es": "Web bilingüe para una empresa familiar de revestimientos en Carolina del Norte: casas reales a pantalla completa, seis servicios contados como capítulos y contacto directo desde el teléfono.",
-        "en": "A bilingual website for a family siding company in North Carolina: real homes full-screen, six services told as chapters and direct contact from any phone."
+        "es": "Sitio bilingüe y panel propio para una empresa de limpieza residencial: fotografía cálida, servicios contados como capítulos y una cotización guiada en pocos pasos.",
+        "en": "A bilingual website and in-house panel for a residential cleaning company: warm photography, services told as chapters and a guided quote in a few steps."
       },
       "challenge": {
-        "es": "Mostrar más de veinte años de oficio con fotos de obra reales, y que un propietario pudiera pedir presupuesto en segundos desde el móvil.",
-        "en": "Show more than twenty years of craft through real job-site photos, and let a homeowner ask for an estimate in seconds from a phone."
+        "es": "Una marca de limpieza que debía sentirse cercana y de confianza, no como un catálogo. Y una dueña que necesitaba editar servicios y textos sin depender de nadie.",
+        "en": "A cleaning brand that had to feel close and trustworthy, not like a catalogue — and an owner who needed to edit services and copy on her own."
       },
       "approach": {
-        "es": "Tipografía ligera sobre fotografía de obra, movimiento nativo ligado al scroll y una barra de llamada, SMS y cotización siempre a mano. Contenido editable, imágenes en Cloudinary y rendimiento verificado en móviles.",
-        "en": "Light type over job-site photography, native scroll-linked motion and a call, text and estimate bar always at hand. Editable content, Cloudinary media and performance verified on phones."
+        "es": "Dirección de arte cálida, tipografía editorial y un recorrido por los servicios ligado al scroll. Por detrás, un panel con acceso seguro de doble factor, borradores, historial y publicación en dos idiomas.",
+        "en": "Warm art direction, editorial type and a scroll-driven tour of the services. Behind it, a panel with two-factor sign-in, drafts, history and bilingual publishing."
       },
       "services": [
+        "Art direction",
         "Web design",
         "Development",
-        "Bilingual content",
-        "Performance"
+        "Content panel"
       ],
       "gallery": [
-        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742880/byhass-ffc-siding-web-01.jpg",
-        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742881/byhass-ffc-siding-web-02.jpg",
-        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742882/byhass-ffc-siding-web-03.jpg",
-        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742882/byhass-ffc-siding-web-04.jpg",
-        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742884/byhass-ffc-siding-web-05.jpg",
-        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742885/byhass-ffc-siding-web-06.jpg",
-        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742886/byhass-ffc-siding-movil-01.jpg",
-        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742886/byhass-ffc-siding-movil-02.jpg",
-        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742887/byhass-ffc-siding-movil-03.jpg",
-        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742888/byhass-ffc-siding-movil-04.jpg"
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742866/byhass-golden-pearl-web-01.jpg",
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742867/byhass-golden-pearl-web-02.jpg",
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742868/byhass-golden-pearl-web-03.jpg",
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742869/byhass-golden-pearl-web-04.jpg",
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742870/byhass-golden-pearl-web-05.jpg",
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742871/byhass-golden-pearl-web-06.jpg",
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742872/byhass-golden-pearl-web-07.jpg",
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742874/byhass-golden-pearl-movil-01.jpg",
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742875/byhass-golden-pearl-movil-02.jpg",
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742875/byhass-golden-pearl-movil-03.jpg",
+        "https://res.cloudinary.com/dcifl4uyj/image/upload/v1797742877/byhass-golden-pearl-movil-04.jpg"
       ],
       "featured": true,
       "published": true,

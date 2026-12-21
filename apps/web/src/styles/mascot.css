@@ -17,6 +17,8 @@
   cursor: grab;
   touch-action: pan-y;
   -webkit-tap-highlight-color: transparent;
+  /* A long press pets it: no menu or callout over it. */
+  -webkit-touch-callout: none;
   -webkit-user-select: none;
   user-select: none;
 }
@@ -53,8 +55,9 @@
   height: 8%;
   border-radius: 50%;
   background: radial-gradient(closest-side, rgba(60, 40, 140, 0.26), transparent);
-  scale: calc(1 + var(--lift, 0) * 0.12 + var(--curl, 0) * 0.1);
-  opacity: calc(0.85 + var(--lift, 0) * 0.15);
+  /* Scaled and faded from the script, on its own layer. */
+  opacity: 0.85;
+  will-change: transform, opacity;
   transition:
     left 0.5s,
     right 0.5s;
@@ -72,6 +75,11 @@
 }
 .pet.no-gl .pet-css {
   display: block;
+  transition: filter 0.4s;
+}
+/* Cross, the plainer figure flushes red too. */
+.pet.no-gl[data-mood="angry"] .pet-css {
+  filter: hue-rotate(-28deg) saturate(1.5);
 }
 .pet.no-gl .pet-gl {
   display: none;
@@ -440,8 +448,35 @@
   left: calc(50% - 6px);
 }
 
-/* In the opening it stands beside the title, placed by script; without
-   WebGL there it simply floats beside the title. */
+/* In the opening it is the first thing seen: its own place at the top of
+   the copy, over the title, as big as the screen allows, with a clearing in
+   the bubble around it (the script centres it on the spot). A screen too
+   short for that (a phone on its side) puts it back beside the title.
+   Without WebGL it simply floats beside the title. */
+.lumen-spot {
+  --spot: clamp(150px, 25svh, 250px);
+  order: -1;
+  display: none;
+  width: var(--spot);
+  height: var(--spot);
+  /* The words come up to it, not a whole gap away. */
+  margin-bottom: calc(var(--spot) * -0.08);
+}
+@media (min-height: 600px) {
+  .lumen-spot {
+    display: block;
+  }
+}
+@media (max-width: 767px) {
+  .lumen-spot {
+    --spot: min(52vw, 26svh, 230px);
+  }
+}
+@media (max-width: 767px) and (max-height: 680px) {
+  .lumen-spot {
+    --spot: min(46vw, 22svh);
+  }
+}
 .lumen-pet {
   position: absolute;
   left: 0;
@@ -451,6 +486,9 @@
   height: var(--ps, 200px);
   visibility: hidden;
   will-change: transform;
+}
+.lumen.no-gl .lumen-spot {
+  display: none;
 }
 .lumen.no-gl .lumen-pet {
   left: auto;

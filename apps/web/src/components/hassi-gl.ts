@@ -41,7 +41,10 @@ export type HassiPose = {
   eyeR: [number, number, number, number];
   /** Heart, spiral, squeeze, pixel: 0..1 each. */
   fx: [number, number, number, number];
-  /** Sparkle, and three to spare: 0..1. */
+  /**
+   * Sparkle; anger (a turned-over eye then falls to the nose, a frown, and
+   * the whole figure flushes red); and two to spare: 0..1.
+   */
   fx2: [number, number, number, number];
   /** Blush, screen light, excitement, visibility. */
   mood: [number, number, number, number];
@@ -214,8 +217,9 @@ float eye(vec2 u, float s, vec4 e) {
   float k = abs(shp);
   // Worried, the arch is turned over: its flat side on top, rising to the nose.
   vec2 v = vec2(u.x, shp >= 0.0 ? u.y : -u.y);
-  // The floor: below the arch's middle, sloping down towards the nose.
-  float fy = (-0.058 + 0.217 * s * v.x) * sz;
+  // The floor: below the arch's middle, sloping down towards the nose. Cross,
+  // it slopes the other way, so a turned-over eye frowns.
+  float fy = (-0.058 + 0.217 * s * v.x * (1.0 - 2.0 * clamp(uEyeFx2.y, 0.0, 1.0))) * sz;
   // Blinking presses the eye down flat onto its floor.
   float sq = max(open, 0.07);
   v.y = fy + (v.y - fy) / sq;
@@ -342,6 +346,7 @@ void main() {
 
   // The head: a dome lit from up and to the left, a fine print of dots where
   // the light falls, cheeks, the laptop's light from below, and the eyes.
+  float lit = 0.0;
   if (wH > 0.001) {
     vec3 c = flow(hp * 0.6 + uGaze * vec2(0.12, 0.08), tt, 0.04);
     vec3 nH = normalize(vec3(nq * 0.9, sqrt(max(0.0, 1.0 - dot(nq, nq) * 0.82))));
@@ -378,6 +383,7 @@ void main() {
     c = mix(c, vec3(1.0, 0.97, 0.88), min(glow, 0.6));
     c = mix(c, vec3(1.0), core);
     col = mix(col, c, wH);
+    lit = core * wH;
   }
 
   // The hands: little round mittens of the same light, lit like soft balls,
@@ -398,6 +404,12 @@ void main() {
     col = mix(col, cm, wA);
   }
   col = mix(col, col * 1.06 + 0.03, clamp(uMood.z, 0.0, 1.0) * 0.5);
+  // Cross, it flushes red all over, its light and shade kept, its eyes still white.
+  float flush = clamp(uEyeFx2.y, 0.0, 1.0);
+  if (flush > 0.001) {
+    float lum = dot(col, vec3(0.3, 0.55, 0.15));
+    col = mix(col, vec3(1.0, 0.2, 0.24) * (0.4 + lum * 0.85), flush * 0.58 * (1.0 - lit));
+  }
 
   // The edge: a little soft, with a halo of its own colours round it.
   float a = 1.0 - smoothstep(-px * 1.2, px * 1.2 + 0.006, d);
