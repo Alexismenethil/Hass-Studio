@@ -129,7 +129,7 @@ async function main() {
   for (const [name, value] of Object.entries({ R2_ACCESS_KEY_ID: key.id, R2_SECRET_ACCESS_KEY: key.secret }))
     await vercel(["env", "add", name, "production", "--project", "destello", "--sensitive", "--force", "--yes"], value);
   say("✓ Guardada en Vercel.");
-  say("Publicando; tarda un par de minutos…");
+  say("Publicando; tarda cerca de un minuto…");
   // The very same page that is live, with the key: whatever is half done on this Mac stays here.
   await vercel(["redeploy", new URL(site).host]);
   for (let i = 0; !(await offered(site)); i++) {
@@ -142,7 +142,7 @@ async function main() {
 main().then(
   () => process.exit(0),
   (e: Error) => {
-    console.error(`\n  ✗ ${e.message}\n`);
+    console.error(`\n  ✗ ${e.message === "fetch failed" ? "No hay conexión. Prueba otra vez en un momento." : e.message}\n`);
     process.exit(1);
   },
 );
