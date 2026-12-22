@@ -21,8 +21,10 @@ const config: NextConfig = {
   async headers() {
     return [
       { source: "/:path*", headers: GUARD },
-      // The songs seldom change.
+      // The songs seldom change, and the pictures that things are chosen by not much more.
       { source: "/music/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=31536000" }] },
+      { source: "/pick/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }] },
+      { source: "/fondo.jpg", headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }] },
     ];
   },
 };
