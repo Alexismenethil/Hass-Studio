@@ -11,10 +11,10 @@ import { PageTransition } from "@/components/cinema";
 import { siteUrl } from "@/lib/server/site-url";
 /*
  * Every public page is made ahead of time and served ready from the CDN. It is
- * made again in the background at most every 10 minutes, and at once when the
+ * made again in the background at most every 6 hours, and at once when the
  * admin saves (api/admin/save revalidates the whole site).
  */
-export const revalidate = 600;
+export const revalidate = 21600;
 export const generateStaticParams = () => [{ lang: "en" }, { lang: "es" }];
 export async function generateMetadata({
   params,

@@ -159,6 +159,7 @@ export function Tree({ first, photos }: { first: TreeData; photos: boolean }) {
   // ————— what arrives while one looks
   useEffect(() => {
     if (key === undefined) return;
+    // Every look costs the server a little: often at first, then every minute or so, and in the end not at all until someone touches the tree.
     let quiet = 0;
     const alive = () => {
       quiet = 0;
@@ -167,6 +168,7 @@ export function Tree({ first, photos }: { first: TreeData; photos: boolean }) {
     const id = setInterval(() => {
       const { busy, panel, t } = at.current;
       if (document.hidden || busy || panel || ++quiet > 40) return;
+      if (quiet > 6 && quiet % 3) return;
       void api
         .tree(first.slug, key)
         .then(async (fresh) => {
