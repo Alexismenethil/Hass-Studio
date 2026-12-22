@@ -9,3 +9,5 @@ node_modules/
 output/
 .vercel/
 .vercel
+# Someone else's song: it goes out with the site, not with the code, which anyone can read.
+apps/destello/public/music/navidad.m4a

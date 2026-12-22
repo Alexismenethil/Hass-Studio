@@ -31,6 +31,20 @@
         "3002"
       ],
       "port": 3002
+    },
+    {
+      "name": "destello",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "--filter",
+        "@hass/destello",
+        "exec",
+        "next",
+        "dev",
+        "--port",
+        "3003"
+      ],
+      "port": 3003
     }
   ]
 }
