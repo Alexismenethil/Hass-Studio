@@ -40,6 +40,7 @@ async function serve() {
     const whole = Buffer.concat(parts);
     if (req.url?.startsWith("/r2/")) {
       if (!req.headers.authorization?.startsWith("AWS4-HMAC-SHA256 ")) return res.writeHead(403).end();
+      if (req.method === "PUT" && !req.headers["content-length"]) return res.writeHead(411).end();
       if (req.method === "PUT") photos.set(req.url, whole);
       if (req.method === "DELETE") photos.delete(req.url);
       const there = req.method === "GET" && photos.get(req.url);

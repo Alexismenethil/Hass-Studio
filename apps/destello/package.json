@@ -9,7 +9,8 @@
     "typecheck": "tsc --noEmit",
     "test": "node --import tsx --test src/lib/*.test.ts",
     "format": "prettier --write src tools",
-    "db": "tsx tools/db.ts"
+    "db": "tsx tools/db.ts",
+    "r2": "tsx tools/r2.ts"
   },
   "dependencies": {
     "aws4fetch": "1.0.20",

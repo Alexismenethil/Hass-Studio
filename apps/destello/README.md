@@ -38,3 +38,5 @@ La canción que suena por defecto es `TUNE`, en `src/lib/music.ts`. `music/bucle
 Una foto también puede ser un regalo. Va a un espacio privado de Cloudflare R2, sin los datos de dónde se tomó, y es tan secreta como un mensaje: solo la ve quien tiene la llave del árbol, desde el 25. Si se quita el regalo, se borra.
 
 Hacen falta las cuatro variables `R2_*` de `.env.example`; sin ellas, el resto funciona igual y la opción no aparece.
+
+Para conectarlas en la página publicada, con el espacio privado ya creado, `pnpm --filter @hass/destello r2` pide la llave de Cloudflare (un «Account API token» con «Object Read & Write» solo para ese espacio), la prueba, la guarda en Vercel y publica de nuevo.

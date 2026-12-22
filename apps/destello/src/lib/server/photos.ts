@@ -17,12 +17,20 @@ const where = () => {
 export const canKeep = () => where() !== null;
 
 let hand: AwsClient | null = null;
-async function reach(name: string, init: RequestInit = {}) {
+async function reach(name: string, init: { method?: string; headers?: HeadersInit; body?: Uint8Array<ArrayBuffer> } = {}) {
   const w = where();
   if (!w) throw new Refused("down");
-  hand ??= new AwsClient({ accessKeyId: w.id, secretAccessKey: w.secret, service: "s3", region: "auto", retries: 2 });
+  hand ??= new AwsClient({ accessKeyId: w.id, secretAccessKey: w.secret, service: "s3", region: "auto" });
+  const signal = AbortSignal.timeout(12000);
   try {
-    return await hand.fetch(w.at + name, { ...init, cache: "no-store", signal: AbortSignal.timeout(12000) });
+    for (let i = 0; ; i++) {
+      // Signed there, sent from here: Next sends a request that comes already made without telling its length, and R2 takes none like that.
+      const { headers } = await hand.sign(w.at + name, init);
+      const r = await fetch(w.at + name, { ...init, headers, cache: "no-store", signal });
+      if (i === 2 || (r.status < 500 && r.status !== 429)) return r;
+      await r.body?.cancel();
+      await new Promise((go) => setTimeout(go, 120 * 2 ** i));
+    }
   } catch (e) {
     console.error("destello: photos", init.method ?? "GET", e);
     throw new Refused("down");
